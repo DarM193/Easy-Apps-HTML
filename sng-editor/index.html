@@ -48,13 +48,6 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
 .lib-i .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-i .d{color:var(--mu);font-size:.8rem}
 .pane{display:none}.pane.on{display:block}
-#upd{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:20;max-width:calc(100vw - 20px)}
-#updchip{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:0;box-shadow:0 2px 8px #0003}
-#updchip.new{border-color:var(--ok);color:var(--ok);font-weight:600}
-#updchip.bad{color:var(--mu)}
-#updpanel{display:none;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px;width:300px;max-width:100%;box-shadow:0 4px 16px #0004}
-#updpanel.on{display:block}
-#updpanel input{margin-bottom:6px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;background:#222;color:#fff;padding:9px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
 #toast.on{opacity:.95}
 #shDlg{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:16px;width:min(420px,calc(100vw - 24px))}
@@ -63,18 +56,28 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
 #shDlg button{display:block;width:100%;margin-top:10px}
 #shDlg small{display:block;font-size:.8rem;font-weight:400;opacity:.75}
 </style>
+<style>
+/* Gemeinsames Aussehen der Formular-Apps */
+:root:root{--app:#2f5fc9;--bg:#f4f5f7;--card:#fff;--tx:#1c1e21;--mu:#5f6773;--bd:#d9dce1;--ac:var(--app)}
+@media (prefers-color-scheme:dark){:root:root{--bg:#14161a;--card:#1e2126;--tx:#eceef1;--mu:#9fa6b0;--bd:#363b44;--ac:color-mix(in srgb,var(--app) 50%,#fff)}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--app-card);border-bottom:1px solid var(--app-line);padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+@media (min-width:700px){.app-bar{position:sticky;top:0;z-index:10}}
+@media (max-width:699px){.knopfreihe #app-kopf{flex:1 1 100%}.knopfreihe>button,.knopfreihe>.btn{flex:1 1 auto;justify-content:center;padding-inline:10px}}
+:root:root{--app-card:#fff;--app-line:#d9dce1}@media (prefers-color-scheme:dark){:root:root{--app-card:#1e2126;--app-line:#363b44}}
+body{padding-top:0}.app-bar{padding-top:calc(10px + env(safe-area-inset-top))}button{min-height:44px;font-weight:500}button.sm{min-height:40px;border-radius:10px}.chip{min-height:36px}input[type=text],input[type=number],select,textarea{border-radius:10px;min-height:44px}button.pri,.tabs button.on{background:var(--app);border-color:var(--app);color:#fff;font-weight:600;box-shadow:none}#toast{bottom:24px}
+</style>
 </head>
 <body>
+<header class="app-bar knopfreihe">
+  <h1>SNG-Editor</h1>
+  <button id="bNew">Neu</button>
+  <button id="bOpen">Öffnen</button>
+  <button id="bShare">Teilen</button>
+  <button id="bSave" class="pri" title="Als .sng-Datei speichern">Speichern</button>
+  <input type="file" id="file" multiple hidden>
+</header>
 <div class="wrap">
-  <div class="bar">
-    <h1>SNG-Editor</h1>
-    <button id="bNew">Neu</button>
-    <button id="bOpen">Öffnen…</button>
-    <button id="bSave" class="pri">Als .sng speichern</button>
-    <button id="bShare">Teilen</button>
-    <input type="file" id="file" multiple hidden>
-  </div>
-
   <div class="card">
     <div class="grid">
       <div><label class="f" for="mTitle">Titel</label><input type="text" id="mTitle" placeholder="z. B. Тихая ночь"></div>
@@ -145,17 +148,6 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
   </div>
 </div>
 
-<div id="upd">
-  <div id="updpanel">
-    <label class="f" for="uRepo">Repo (Besitzer/Name)</label><input type="text" id="uRepo" placeholder="benutzer/sng-editor">
-    <label class="f" for="uPath">Datei im Repo</label><input type="text" id="uPath">
-    <label class="f" for="uBranch">Branch</label><input type="text" id="uBranch">
-    <label class="f" for="uTok">Token (nur bei privatem Repo)</label><input type="text" id="uTok" autocomplete="off" placeholder="optional">
-    <div class="row"><button id="uCheck" class="sm">Prüfen</button><button id="uDo" class="sm pri" style="display:none">Update laden</button></div>
-    <p class="hint" id="uMsg"></p>
-  </div>
-  <button id="updchip" class="bad">v?</button>
-</div>
 <dialog id="shDlg" aria-labelledby="shT">
   <h2 id="shT">Lied teilen</h2>
   <div id="shMain">
@@ -176,10 +168,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
 
 <script>
 "use strict";
-const APP_VERSION="1.1.0";
-const DEFAULT_REPO="DarM193/Easy-Apps-HTML";
-const DEFAULT_PATH="sng-editor/index.html";
-const DEFAULT_BRANCH="main";
+const APP_VERSION="1.2.0";
 const DEFAULT_EXTRAS="#Editor=SongBeamer 4.28a\n#Version=3\n#TitleFormat=U";
 
 const $=s=>document.querySelector(s);
@@ -588,41 +577,6 @@ function zipAll(){
   download(makeZip(files),"Lieder.zip");toast(files.length+" Lieder im ZIP");
 }
 
-/* ---------- Update-Fenster ---------- */
-const U={latest:null,text:null};
-function semverGt(a,b){const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<3;i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false}
-function uCfg(){const d={repo:DEFAULT_REPO,path:DEFAULT_PATH,branch:DEFAULT_BRANCH,token:""},c=lsGet("sng.upd",null);return c&&c.repo?c:d}
-function uSave(){lsSet("sng.upd",{repo:$("#uRepo").value.trim(),path:$("#uPath").value.trim()||DEFAULT_PATH,branch:$("#uBranch").value.trim()||DEFAULT_BRANCH,token:$("#uTok").value.trim()})}
-function uState(kind,msg){
-  const c=$("#updchip");c.className=kind==="new"?"new":kind==="bad"?"bad":"";
-  c.textContent=kind==="bad"?"Repo nicht erreichbar":kind==="new"?"Update v"+U.latest:"v"+APP_VERSION+" ✓ aktuell";
-  $("#uMsg").textContent=msg||"";$("#uDo").style.display=kind==="new"?"":"none";
-}
-async function uCheck(){
-  const c=uCfg();
-  if(!c.repo){uState("bad","");return}
-  try{
-    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);
-    const h={Accept:"application/vnd.github.raw+json"};if(c.token)h.Authorization="Bearer "+c.token;
-    const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(c.branch)}`,{headers:h,signal:ctl.signal,cache:"no-store"});
-    clearTimeout(to);
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const text=await r.text();
-    const m=text.match(/const\s+APP_VERSION\s*=\s*"([\d.]+)"/);
-    if(!m)throw new Error("keine Version");
-    U.latest=m[1];U.text=text;
-    if(semverGt(m[1],APP_VERSION))uState("new","Neue Version "+m[1]+" im Repo (installiert: "+APP_VERSION+").");
-    else uState("ok","Neueste Version im Repo: "+m[1]+".");
-  }catch(e){U.latest=null;U.text=null;uState("bad","")}
-}
-function uInstall(){
-  if(!U.text)return;
-  const c=uCfg();
-  if(/^https?:$/.test(location.protocol)){location.replace(location.pathname+"?v="+Date.now());return}
-  download(new Blob([U.text],{type:"text/html"}),"sng-editor.html");
-  toast("Neue Datei geladen. Alte Datei damit ersetzen.");
-}
-
 /* ---------- Events ---------- */
 function bind(){
   $("#mTitle").addEventListener("input",e=>{S.meta.title=e.target.value;persistSoon()});
@@ -688,21 +642,75 @@ function bind(){
     else if(b.dataset.a==="rm"&&window.confirm("„"+it.title+"“ aus der Bibliothek löschen?")){lsSet("sng.lib",lib.filter(x=>x.id!==id));renderLib()}
   });
 
-  $("#updchip").addEventListener("click",()=>$("#updpanel").classList.toggle("on"));
-  ["#uRepo","#uPath","#uBranch","#uTok"].forEach(s=>$(s).addEventListener("change",uSave));
-  $("#uCheck").addEventListener("click",()=>{uSave();uCheck()});
-  $("#uDo").addEventListener("click",uInstall);
 }
 
 function init(){
-  const c=uCfg();$("#uRepo").value=c.repo;$("#uPath").value=c.path;$("#uBranch").value=c.branch;$("#uTok").value=c.token||"";
   const d=lsGet("sng.draft",null);
   if(d&&d.meta&&Array.isArray(d.sections)){
     S.meta=Object.assign(S.meta,d.meta);S.sections=d.sections.map(s=>newSection(s.name,s.text));S.autoOrder=!!d.autoOrder;S.libId=d.libId||null;
   }
-  bind();renderAll();uState("bad","");uCheck();
+  bind();renderAll();try{localStorage.removeItem("sng.upd")}catch(e){}
 }
 init();
+</script>
+<script>
+/* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
+(() => {
+  const A = {"id": "sng-editor", "v": "1.2.0", "at": "header h1", "farbe": "#2f5fc9"};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
+  const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
+  kopf.id = 'app-kopf'; host.id = 'app-version';
+  const st = document.createElement('style');
+  st.textContent = `#app-kopf{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin:0 auto 0 0}#app-kopf>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#app-kopf h1{font:700 19px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;margin:0;padding:0;white-space:nowrap;flex:none}
+#app-home{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:${A.farbe || '#0000'};color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+#app-home:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}#app-home svg{width:22px!important;height:22px!important;color:#fff!important;display:block!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app-version{display:block;line-height:1}@media print{#app-home,#app-version{display:none!important}}`;
+  document.head.append(st);
+  at.before(kopf); col.append(at, host);
+  /* Der Haus-Knopf erscheint nur dort, wo es die Übersicht auch gibt, nicht in einer einzeln gespeicherten Datei */
+  if (A.id !== 'uebersicht' && location.protocol !== 'file:' && new RegExp('/' + A.id + '/(index\\.html)?$').test(location.pathname)) {
+    const h = document.createElement('a'); h.id = 'app-home'; h.href = '../'; h.title = 'Alle Apps'; h.setAttribute('aria-label', 'Zurück zu allen Apps');
+    h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>'; kopf.append(h);
+  }
+  kopf.append(col);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>button{all:unset;position:relative;box-sizing:border-box;cursor:pointer;font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.75;white-space:nowrap}
+button::after{content:"";position:absolute;inset:-4px -10px -10px}button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px;border-radius:4px}
+button.neu{opacity:1;background:#1a7f45;color:#fff;font-weight:600;border-radius:7px;padding:4px 9px;margin-top:3px}</style><button type="button" aria-live="polite"></button>`;
+  const b = r.querySelector('button');
+  const newer = (a, c) => { const x = a.split('.').map(Number), y = c.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '', busy = false, geladen = false;
+  const zeig = (t, titel, gruen) => { b.textContent = t; b.title = titel; b.className = gruen ? 'neu' : ''; host.className = gruen ? 'app-neu' : '' };
+  async function pruefe() {
+    busy = true; zeig('v' + A.v + ' …', 'Neueste Version wird geprüft');
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : '';
+      if (neu) zeig('Update ' + neu, 'Neue Version laden', true); else zeig('v' + A.v + ' ✓ aktuell', 'Antippen, um erneut zu prüfen');
+    } catch { zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    clearTimeout(t); busy = false;
+  }
+  async function lade() {
+    busy = true; zeig('Update wird geladen …', '', true);
+    try {
+      const a = await fetch(web ? location.pathname : RAW + (A.id === 'uebersicht' ? '' : A.id + '/') + 'index.html?t=' + Date.now(), { cache: 'reload' }); if (!a.ok) throw 0;
+      const s = await a.text(), v = (s.match(new RegExp('"id": "' + A.id + '", "v": "([\\d.]+)"')) || [])[1];
+      if (!v || !newer(v, A.v)) { zeig('Update gleich bereit, nochmal tippen', 'GitHub veröffentlicht die neue Version gerade', true); busy = false; return }
+      if (web) { geladen = true; zeig('Update geladen: Seite neu laden', 'Seite neu laden', true) }
+      else {
+        const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([s], { type: 'text/html' })); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+        zeig('Neue Datei geladen: diese öffnen', 'Die neue Datei ersetzt die alte', true);
+      }
+    } catch { neu = ''; zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    busy = false;
+  }
+  b.onclick = () => { if (busy) return; if (geladen) return location.search || location.hash ? location.replace(location.pathname) : location.reload(); neu ? lade() : pruefe() };
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  pruefe();
+})();
 </script>
 </body>
 </html>

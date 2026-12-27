@@ -36,11 +36,22 @@
   pre.preview { white-space:pre-wrap; word-break:break-all; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; max-height:220px; overflow:auto; font-size:.78rem; }
   .hidden { display:none; }
 </style>
+<style>
+/* Gemeinsames Aussehen der Formular-Apps */
+:root:root{--app:#1f7a8c;--bg:#f4f5f7;--card:#fff;--ink:#1c1e21;--muted:#5f6773;--line:#d9dce1;--accent:var(--app)}
+@media (prefers-color-scheme:dark){:root:root{--bg:#14161a;--card:#1e2126;--ink:#eceef1;--muted:#9fa6b0;--line:#363b44;--accent:color-mix(in srgb,var(--app) 50%,#fff)}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--app-card);border-bottom:1px solid var(--app-line);padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+@media (min-width:700px){.app-bar{position:sticky;top:0;z-index:10}}
+@media (max-width:699px){.knopfreihe #app-kopf{flex:1 1 100%}.knopfreihe>button,.knopfreihe>.btn{flex:1 1 auto;justify-content:center;padding-inline:10px}}
+:root:root{--app-card:#fff;--app-line:#d9dce1}@media (prefers-color-scheme:dark){:root:root{--app-card:#1e2126;--app-line:#363b44}}
+body{max-width:none}.app-bar{margin:-16px -16px 14px;padding-top:calc(10px + env(safe-area-inset-top))}.sub,.panel{max-width:868px;margin-inline:auto}.panel{border-radius:14px}button{font-weight:500}button,input,textarea,select{border-radius:10px!important;min-height:44px}input,textarea,select{background:var(--bg)!important}button.primary{background:var(--app);border-color:var(--app);color:#fff;font-weight:600;box-shadow:none}img.thumb.empty{content:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-6 -6 36 36%27 fill=%27none%27 stroke=%27%238a93a0%27 stroke-width=%271.6%27%3E%3Ccircle cx=%2712%27 cy=%278%27 r=%274.500%27/%3E%3Cpath d=%27M3.500 21a8.500 8.500 0 0 1 17 0%27/%3E%3C/svg%3E")}
+</style>
 </head>
 <body>
 
-<h1>Personen-Karteikarten für AnkiDroid</h1>
-<div class="sub">Personen erfassen, Foto dazu, dann als Anki-Import exportieren.</div>
+<header class="app-bar"><h1>Personen-Karteikarten</h1></header>
+<div class="sub">Personen erfassen, Foto dazu, dann als Import für AnkiDroid exportieren.</div>
 
 <div class="panel">
   <h2 style="margin-top:0" id="formTitle">Neue Person</h2>
@@ -391,51 +402,62 @@ function makeZip(files){
 })();
 </script>
 <script>
-/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+/* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
 (() => {
-  const A = {"id": "personen-karteikarten", "v": "1.1.1", "at": ".sub", "pos": "beforeend", "css": "display:inline-block;margin-left:8px;vertical-align:middle", "chip": ""};
-  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
-  const host = document.createElement('span'), at = document.querySelector(A.at);
-  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
-  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const A = {"id": "personen-karteikarten", "v": "1.2.0", "at": "header h1", "farbe": "#1f7a8c"};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
+  const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
+  kopf.id = 'app-kopf'; host.id = 'app-version';
+  const st = document.createElement('style');
+  st.textContent = `#app-kopf{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin:0 auto 0 0}#app-kopf>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#app-kopf h1{font:700 19px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;margin:0;padding:0;white-space:nowrap;flex:none}
+#app-home{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:${A.farbe || '#0000'};color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+#app-home:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}#app-home svg{width:22px!important;height:22px!important;color:#fff!important;display:block!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app-version{display:block;line-height:1}@media print{#app-home,#app-version{display:none!important}}`;
+  document.head.append(st);
+  at.before(kopf); col.append(at, host);
+  /* Der Haus-Knopf erscheint nur dort, wo es die Übersicht auch gibt, nicht in einer einzeln gespeicherten Datei */
+  if (A.id !== 'uebersicht' && location.protocol !== 'file:' && new RegExp('/' + A.id + '/(index\\.html)?$').test(location.pathname)) {
+    const h = document.createElement('a'); h.id = 'app-home'; h.href = '../'; h.title = 'Alle Apps'; h.setAttribute('aria-label', 'Zurück zu allen Apps');
+    h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>'; kopf.append(h);
+  }
+  kopf.append(col);
   const r = host.attachShadow({ mode: 'open' });
-  r.innerHTML = `<style>
-    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
-    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
-    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
-    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
-    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
-    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
-  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
-  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
-  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
-  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
-  let neu = '';
-  async function check() {
-    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+  r.innerHTML = `<style>button{all:unset;position:relative;box-sizing:border-box;cursor:pointer;font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.75;white-space:nowrap}
+button::after{content:"";position:absolute;inset:-4px -10px -10px}button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px;border-radius:4px}
+button.neu{opacity:1;background:#1a7f45;color:#fff;font-weight:600;border-radius:7px;padding:4px 9px;margin-top:3px}</style><button type="button" aria-live="polite"></button>`;
+  const b = r.querySelector('button');
+  const newer = (a, c) => { const x = a.split('.').map(Number), y = c.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '', busy = false, geladen = false;
+  const zeig = (t, titel, gruen) => { b.textContent = t; b.title = titel; b.className = gruen ? 'neu' : ''; host.className = gruen ? 'app-neu' : '' };
+  async function pruefe() {
+    busy = true; zeig('v' + A.v + ' …', 'Neueste Version wird geprüft');
     const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
     try {
       const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
       const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
-      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
-      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
-    } catch { $('m').textContent = 'Repo nicht erreichbar' }
-    clearTimeout(t);
+      neu = newer(v, A.v) ? v : '';
+      if (neu) zeig('Update ' + neu, 'Neue Version laden', true); else zeig('v' + A.v + ' ✓ aktuell', 'Antippen, um erneut zu prüfen');
+    } catch { zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    clearTimeout(t); busy = false;
   }
-  $('c').onclick = () => { dlg.showModal(); check() };
-  $('x').onclick = () => dlg.close();
-  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
-  $('u').onclick = async () => {
-    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
-    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+  async function lade() {
+    busy = true; zeig('Update wird geladen …', '', true);
     try {
-      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
-      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
-      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
-    } catch { $('m').textContent = 'Repo nicht erreichbar' }
-    $('u').disabled = false;
-  };
-  check();
+      const a = await fetch(web ? location.pathname : RAW + (A.id === 'uebersicht' ? '' : A.id + '/') + 'index.html?t=' + Date.now(), { cache: 'reload' }); if (!a.ok) throw 0;
+      const s = await a.text(), v = (s.match(new RegExp('"id": "' + A.id + '", "v": "([\\d.]+)"')) || [])[1];
+      if (!v || !newer(v, A.v)) { zeig('Update gleich bereit, nochmal tippen', 'GitHub veröffentlicht die neue Version gerade', true); busy = false; return }
+      if (web) { geladen = true; zeig('Update geladen: Seite neu laden', 'Seite neu laden', true) }
+      else {
+        const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([s], { type: 'text/html' })); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+        zeig('Neue Datei geladen: diese öffnen', 'Die neue Datei ersetzt die alte', true);
+      }
+    } catch { neu = ''; zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    busy = false;
+  }
+  b.onclick = () => { if (busy) return; if (geladen) return location.search || location.hash ? location.replace(location.pathname) : location.reload(); neu ? lade() : pruefe() };
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  pruefe();
 })();
 </script>
 </body>

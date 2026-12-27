@@ -20,11 +20,13 @@ button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+body,button,select,.file,h1,h2,b.n,.vals b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}button,select,.file{border-radius:10px}header .in{padding-block:10px}
+</style>
 </head>
 <body>
 <style>
 header .in{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
-#ver{font-size:14px;background:none}
 .scope{background:var(--deep)}
 #cv{display:block;width:100%;height:clamp(230px,38vh,380px)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
@@ -36,7 +38,7 @@ header .in{display:flex;justify-content:space-between;align-items:center;padding
 #msg{padding-bottom:14px;min-height:38px}
 #msg.bad{color:var(--cut)}
 </style>
-<header><div class="in"><h1>Gesangs-EQ</h1><button id="ver" type="button">Version</button></div></header>
+<header><div class="in"><h1>Gesangs-EQ</h1></div></header>
 <section class="scope"><div class="in">
 <canvas id="cv" role="img" aria-label="Gemessenes Klangspektrum, Zielklang und empfohlene EQ-Kurve"></canvas>
 <div class="bar">
@@ -101,12 +103,9 @@ dialog::backdrop{background:#000a}dialog p{margin-bottom:10px}
 <li>Klingt es nur mit der Hand am Mikrofonkorb wie in der Dose, hilft kein EQ, sondern Hand weg.</li></ul></details>
 </section>
 </main>
-<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Version</h2><p>Installiert: <b id="vi"></b></p><p id="vr" role="status"></p><div class="act"><button id="upd" type="button" hidden>Update holen</button><button id="cls" type="button">Schließen</button></div></dialog>
 <script>
 {
-const APP_VERSION='1.0.1';
-// Hier liegt die App im Repo. Bei anderem Namen oder Ordner nur diese Zeile ändern.
-const REPO_FILE='https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/gesang-eq/index.html';
+const APP_VERSION='1.1.0';
 const $=i=>document.getElementById(i);
 const de=(x,d=1)=>x.toFixed(d).replace('.',',').replace('-','−');
 const sg=x=>(x>0?'+':'')+de(x)+' dB';
@@ -331,20 +330,67 @@ $('own').onclick=()=>{const m=ready();if(!m)return;st.own=level(m);st.voice='o';
 $('copy').onclick=async()=>{const t=recs.map(r=>r.names.join(' + ')+': '+(r.p.t==='lc'?'LO CUT '+hz(r.f):r.p.t==='ds'?'BDX902 DEESSER '+hz(r.f)+', RANGE ca. '+Math.abs(r.g)+' dB':(r.band?'Band '+r.band:'kein Band frei')+', '+sg(r.g)+' bei '+hz(r.f)+(r.p.t?', Shelf':', Q '+de(r.q)))).join('\n');
  try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert'}catch{$('copy').textContent='Kopieren gesperrt'}setTimeout(()=>$('copy').textContent='Werte kopieren',1800)};
 
-/* ---------- Version und Update aus dem Repo ---------- */
-let fresh=null;$('ver').textContent='Version '+APP_VERSION;$('vi').textContent=APP_VERSION;
-const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
-async function check(){
- $('vr').textContent='Repo wird abgefragt …';$('upd').hidden=true;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
- try{const r=await fetch(REPO_FILE+'?t='+Date.now(),{cache:'no-store',signal:ac.signal});if(!r.ok)throw 0;const t=await r.text(),v=t.match(/APP_VERSION='(\d+\.\d+\.\d+)'/)?.[1];if(!v)throw 0;
-  fresh=t;$('vr').textContent='Im Repo: '+v+(newer(v,APP_VERSION)?' (neu)':', du bist aktuell');$('upd').hidden=!newer(v,APP_VERSION);if(newer(v,APP_VERSION))$('ver').textContent='Update '+v;
- }catch{$('vr').textContent='Repo nicht erreichbar'}clearTimeout(to)}
-$('ver').onclick=()=>{$('dlg').showModal();check()};$('cls').onclick=()=>$('dlg').close();
-$('upd').onclick=()=>{
- if(/\.github\.io$/.test(location.hostname)){location.replace(location.pathname+'?v='+Date.now());return}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fresh],{type:'text/html'}));a.download='gesang-eq.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('vr').textContent='Neue Datei geladen. Öffne ab jetzt diese.'};
-check();show();document.fonts?.ready.then(draw);
+show();document.fonts?.ready.then(draw);
 }
+</script>
+<script>
+/* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
+(() => {
+  const A = {"id": "gesang-eq", "v": "1.1.0", "at": "header h1", "farbe": "#b8432f"};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
+  const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
+  kopf.id = 'app-kopf'; host.id = 'app-version';
+  const st = document.createElement('style');
+  st.textContent = `#app-kopf{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin:0 auto 0 0}#app-kopf>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#app-kopf h1{font:700 19px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;margin:0;padding:0;white-space:nowrap;flex:none}
+#app-home{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:${A.farbe || '#0000'};color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+#app-home:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}#app-home svg{width:22px!important;height:22px!important;color:#fff!important;display:block!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app-version{display:block;line-height:1}@media print{#app-home,#app-version{display:none!important}}`;
+  document.head.append(st);
+  at.before(kopf); col.append(at, host);
+  /* Der Haus-Knopf erscheint nur dort, wo es die Übersicht auch gibt, nicht in einer einzeln gespeicherten Datei */
+  if (A.id !== 'uebersicht' && location.protocol !== 'file:' && new RegExp('/' + A.id + '/(index\\.html)?$').test(location.pathname)) {
+    const h = document.createElement('a'); h.id = 'app-home'; h.href = '../'; h.title = 'Alle Apps'; h.setAttribute('aria-label', 'Zurück zu allen Apps');
+    h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>'; kopf.append(h);
+  }
+  kopf.append(col);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>button{all:unset;position:relative;box-sizing:border-box;cursor:pointer;font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.75;white-space:nowrap}
+button::after{content:"";position:absolute;inset:-4px -10px -10px}button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px;border-radius:4px}
+button.neu{opacity:1;background:#1a7f45;color:#fff;font-weight:600;border-radius:7px;padding:4px 9px;margin-top:3px}</style><button type="button" aria-live="polite"></button>`;
+  const b = r.querySelector('button');
+  const newer = (a, c) => { const x = a.split('.').map(Number), y = c.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '', busy = false, geladen = false;
+  const zeig = (t, titel, gruen) => { b.textContent = t; b.title = titel; b.className = gruen ? 'neu' : ''; host.className = gruen ? 'app-neu' : '' };
+  async function pruefe() {
+    busy = true; zeig('v' + A.v + ' …', 'Neueste Version wird geprüft');
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : '';
+      if (neu) zeig('Update ' + neu, 'Neue Version laden', true); else zeig('v' + A.v + ' ✓ aktuell', 'Antippen, um erneut zu prüfen');
+    } catch { zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    clearTimeout(t); busy = false;
+  }
+  async function lade() {
+    busy = true; zeig('Update wird geladen …', '', true);
+    try {
+      const a = await fetch(web ? location.pathname : RAW + (A.id === 'uebersicht' ? '' : A.id + '/') + 'index.html?t=' + Date.now(), { cache: 'reload' }); if (!a.ok) throw 0;
+      const s = await a.text(), v = (s.match(new RegExp('"id": "' + A.id + '", "v": "([\\d.]+)"')) || [])[1];
+      if (!v || !newer(v, A.v)) { zeig('Update gleich bereit, nochmal tippen', 'GitHub veröffentlicht die neue Version gerade', true); busy = false; return }
+      if (web) { geladen = true; zeig('Update geladen: Seite neu laden', 'Seite neu laden', true) }
+      else {
+        const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([s], { type: 'text/html' })); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+        zeig('Neue Datei geladen: diese öffnen', 'Die neue Datei ersetzt die alte', true);
+      }
+    } catch { neu = ''; zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    busy = false;
+  }
+  b.onclick = () => { if (busy) return; if (geladen) return location.search || location.hash ? location.replace(location.pathname) : location.reload(); neu ? lade() : pruefe() };
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  pruefe();
+})();
 </script>
 </body>
 </html>
