@@ -27,8 +27,8 @@
   .thumb { width:72px; height:72px; border-radius:10px; object-fit:cover; background:var(--line); border:1px solid var(--line); }
   .thumb.empty { display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.75rem; }
   .list { display:grid; gap:10px; }
-  .person { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
-  .person .info { flex:1; min-width:0; }
+  .person { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
+  .person .info { flex:1 1 150px; min-width:0; }
   .person .name { font-weight:600; }
   .person .meta { color:var(--muted); font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hint { font-size:.85rem; color:var(--muted); }
@@ -393,7 +393,7 @@ function makeZip(files){
 <script>
 /* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
 (() => {
-  const A = {"id": "personen-karteikarten", "v": "1.1.0", "at": ".sub", "pos": "beforeend", "css": "display:inline-block;margin-left:8px;vertical-align:middle", "chip": ""};
+  const A = {"id": "personen-karteikarten", "v": "1.1.1", "at": ".sub", "pos": "beforeend", "css": "display:inline-block;margin-left:8px;vertical-align:middle", "chip": ""};
   const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
   const host = document.createElement('span'), at = document.querySelector(A.at);
   host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';

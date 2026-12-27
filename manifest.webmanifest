@@ -1,0 +1,17 @@
+{
+ "name": "Meine Apps",
+ "short_name": "Meine Apps",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#17324d",
+ "theme_color": "#17324d",
+ "icons": [
+  {
+   "src": "vorschau/icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
