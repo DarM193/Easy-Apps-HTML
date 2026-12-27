@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SNG-Editor</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1c1e21;--mu:#6b7280;--bd:#d9dce1;--ac:#2f6fed;--acx:#fff;--er:#c62828;--ok:#2e7d32;--sl:#0f1a2b;--slx:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1e2126;--tx:#eceef1;--mu:#9aa1ab;--bd:#343841;--ac:#5b93ff;--acx:#0b1220;--er:#ef6a6a;--ok:#6fd27a;--sl:#05080f;--slx:#fff}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) 90px env(safe-area-inset-left)}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+h1{font-size:1.25rem;margin:4px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar h1{margin:0 auto 0 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:42px}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.sm{padding:4px 10px;min-height:34px}
+button.dg{color:var(--er)}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px}
+textarea{resize:vertical;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+label.f{display:block;font-size:.8rem;color:var(--mu);margin-bottom:3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1;min-width:0}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap}
+.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.hint{font-size:.82rem;color:var(--mu);margin:6px 0 0}
+.hint.er{color:var(--er)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:.85rem;background:var(--bg);cursor:pointer;min-height:0}
+.sec-h{display:flex;gap:6px;margin-bottom:8px}
+.sec-h .nm{flex:1;min-width:0;font-weight:600}
+.sec-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--mu)}
+.sec-f select{width:auto;padding:4px 6px}
+details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.slide{background:var(--sl);color:var(--slx);border-radius:10px;padding:14px;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.95rem;white-space:pre-wrap;overflow:hidden;position:relative}
+.slide small{position:absolute;left:8px;top:6px;opacity:.55;font-size:.7rem}
+.lib-i{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.lib-i .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-i .d{color:var(--mu);font-size:.8rem}
+.pane{display:none}.pane.on{display:block}
+#upd{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:20;max-width:calc(100vw - 20px)}
+#updchip{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:0;box-shadow:0 2px 8px #0003}
+#updchip.new{border-color:var(--ok);color:var(--ok);font-weight:600}
+#updchip.bad{color:var(--mu)}
+#updpanel{display:none;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px;width:300px;max-width:100%;box-shadow:0 4px 16px #0004}
+#updpanel.on{display:block}
+#updpanel input{margin-bottom:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;background:#222;color:#fff;padding:9px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+#toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1>SNG-Editor</h1>
+    <button id="bNew">Neu</button>
+    <button id="bOpen">Öffnen…</button>
+    <button id="bSave" class="pri">Als .sng speichern</button>
+    <button id="bShare" style="display:none">Teilen</button>
+    <input type="file" id="file" multiple hidden>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div><label class="f" for="mTitle">Titel</label><input type="text" id="mTitle" placeholder="z. B. Тихая ночь"></div>
+      <div><label class="f" for="mAuthor">Autor (optional)</label><input type="text" id="mAuthor"></div>
+      <div><label class="f" for="mCopy">Copyright (optional)</label><input type="text" id="mCopy"></div>
+      <div><label class="f" for="mLang">Sprachen (#LangCount)</label>
+        <select id="mLang"><option>1</option><option>2</option><option>3</option></select></div>
+    </div>
+    <div style="margin-top:10px">
+      <label class="f" for="mOrder">Reihenfolge (#VerseOrder, Komma getrennt)</label>
+      <div class="row"><input type="text" id="mOrder" class="grow"><button id="bAuto" class="sm">Auto</button></div>
+      <div class="chips" id="orderChips"></div>
+      <p class="hint" id="orderHint"></p>
+    </div>
+    <details style="margin-top:6px"><summary>Weitere Kopfzeilen</summary>
+      <textarea id="mExtras" rows="4" spellcheck="false"></textarea>
+      <p class="hint">Eine Zeile je Eintrag, z. B. <code>#Editor=SongBeamer 4.28a</code>. Beim Öffnen alter Dateien bleiben unbekannte Kopfzeilen hier erhalten.</p>
+    </details>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="edit" class="on">Bearbeiten</button>
+    <button data-t="import">Text einfügen</button>
+    <button data-t="prev">Vorschau</button>
+    <button data-t="lib">Bibliothek</button>
+  </div>
+
+  <div class="pane on" id="p-edit">
+    <div id="secs"></div>
+    <div class="row">
+      <button id="aVers">+ Vers</button><button id="aRef">+ Refrain</button>
+      <button id="aBr">+ Bridge</button><button id="aEnd">+ Ende (leer)</button>
+    </div>
+    <p class="hint">Eine Zeile mit <code>---</code> im Text trennt Folien innerhalb eines Abschnitts.</p>
+  </div>
+
+  <div class="pane" id="p-import">
+    <div class="card">
+      <label class="f" for="rawIn">Liedtext einfügen (Strophen durch Leerzeile getrennt)</label>
+      <textarea id="rawIn" rows="12" placeholder="1 куплет:&#10;Zeile 1&#10;Zeile 2&#10;&#10;Refrain:&#10;…"></textarea>
+      <div class="grid" style="margin-top:10px">
+        <div><label class="f" for="oPer">Zeilen pro Folie (0 = nicht teilen)</label>
+          <input type="number" id="oPer" min="0" max="20" value="6"></div>
+        <div><label class="f" for="oMode">Vorhandene Abschnitte</label>
+          <select id="oMode"><option value="replace">ersetzen</option><option value="append">anhängen</option></select></div>
+      </div>
+      <p class="row" style="margin:10px 0 0"><label><input type="checkbox" id="oFix" checked> Lateinische Zwillingsbuchstaben in kyrillischem Text korrigieren (B→В, a→а, o→о …)</label></p>
+      <p class="row" style="margin:6px 0 0"><label><input type="checkbox" id="oClean" checked> Mehrfach-Leerzeichen und Randleerzeichen bereinigen</label></p>
+      <p class="row" style="margin:6px 0 0"><label><input type="checkbox" id="oEnd" checked> Leere Schlussfolie „ending“ anhängen</label></p>
+      <div class="row" style="margin-top:12px"><button id="bImport" class="pri">In Abschnitte umwandeln</button></div>
+      <p class="hint">Erkannt werden Überschriften wie „1 куплет:“, „Vers 2“, „Strophe 3“, „Refrain“, „Припев“, „Bridge“ oder nur „2.“. Ohne Überschrift werden die Strophen als „vers 1, 2, …“ benannt. Identische Blöcke (z. B. Refrain) werden nur einmal angelegt und in der Reihenfolge wiederholt.</p>
+    </div>
+  </div>
+
+  <div class="pane" id="p-prev"><div class="slides" id="slides"></div><p class="hint" id="prevHint"></p></div>
+
+  <div class="pane" id="p-lib">
+    <div class="card">
+      <div class="row"><input type="text" id="libQ" class="grow" placeholder="Suchen…"><button id="bZip" class="sm">Alle als ZIP</button></div>
+      <div id="libList"></div>
+      <p class="hint">Gespeicherte Lieder liegen nur in diesem Browser auf diesem Gerät. Beim Speichern wird automatisch eine Kopie hier abgelegt. Für andere Geräte die .sng-Datei oder das ZIP verwenden.</p>
+    </div>
+    <div class="card">
+      <label class="f" for="encSel">Kodierung beim Öffnen alter Dateien</label>
+      <select id="encSel"><option value="auto">automatisch (UTF-8, sonst Windows-1252)</option><option value="utf-8">UTF-8</option><option value="windows-1251">Windows-1251 (kyrillisch)</option><option value="windows-1252">Windows-1252 (westeuropäisch)</option></select>
+      <p class="hint">Wenn Sonderzeichen oder Kyrillisch nach dem Öffnen kaputt aussehen, hier die passende Kodierung wählen und die Datei erneut öffnen.</p>
+    </div>
+  </div>
+</div>
+
+<div id="upd">
+  <div id="updpanel">
+    <label class="f" for="uRepo">Repo (Besitzer/Name)</label><input type="text" id="uRepo" placeholder="benutzer/sng-editor">
+    <label class="f" for="uPath">Datei im Repo</label><input type="text" id="uPath">
+    <label class="f" for="uBranch">Branch</label><input type="text" id="uBranch">
+    <label class="f" for="uTok">Token (nur bei privatem Repo)</label><input type="text" id="uTok" autocomplete="off" placeholder="optional">
+    <div class="row"><button id="uCheck" class="sm">Prüfen</button><button id="uDo" class="sm pri" style="display:none">Update laden</button></div>
+    <p class="hint" id="uMsg"></p>
+  </div>
+  <button id="updchip" class="bad">v?</button>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const APP_VERSION="1.0.1";
+const DEFAULT_REPO="DarM193/Easy-Apps-HTML";
+const DEFAULT_PATH="sng-editor/index.html";
+const DEFAULT_BRANCH="main";
+const DEFAULT_EXTRAS="#Editor=SongBeamer 4.28a\n#Version=3\n#TitleFormat=U";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let uid=0;
+const S={meta:{title:"",author:"",copyright:"",lang:"1",order:"",extras:DEFAULT_EXTRAS},sections:[],autoOrder:true,libId:null};
+let rawBuf=null;
+
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2600)}
+function newSection(name,text){return{id:++uid,name:name||"",text:text||""}}
+
+/* ---------- Format ---------- */
+function slidesOf(text){
+  return text.replace(/\r/g,"").split(/^[ \t]*-{3,}[ \t]*$/m).map(s=>s.replace(/^\n+|\n+$/g,"")).filter(s=>s.trim()!=="");
+}
+function buildSng(){
+  const m=S.meta,L=[];
+  L.push("#LangCount="+(m.lang||"1"));
+  L.push("#Title="+m.title.trim());
+  if(m.author.trim())L.push("#Author="+m.author.trim());
+  if(m.copyright.trim())L.push("#Copyright="+m.copyright.trim());
+  if(m.order.trim())L.push("#VerseOrder="+m.order.trim());
+  m.extras.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>L.push(s[0]==="#"?s:"#"+s));
+  L.push("---");
+  const parts=[];
+  S.sections.forEach(sec=>{
+    const name=sec.name.trim()||"vers";
+    const sl=slidesOf(sec.text);
+    if(!sl.length){parts.push(name);return}
+    sl.forEach((s,i)=>parts.push(i===0?name+"\n"+s:s));
+  });
+  return L.join("\n")+"\n"+parts.join("\n---\n")+"\n";
+}
+const NAME_RE=/^(vers|verse|strophe|refrain|chorus|bridge|intro|outro|ending|coda|zwischenspiel|interlude|pre-?chorus|stollen|abgesang|tag)(\s*\d+)?$/i;
+function parseSng(text){
+  text=text.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
+  const lines=text.split("\n");
+  const meta={title:"",author:"",copyright:"",lang:"1",order:"",extras:""};
+  const extras=[];let i=0;
+  for(;i<lines.length;i++){
+    const l=lines[i];
+    if(/^\s*-{3,}\s*$/.test(l)){i++;break}
+    if(l[0]==="#"){
+      const ix=l.indexOf("=");const k=(ix>0?l.slice(1,ix):l.slice(1)).trim().toLowerCase();const v=ix>0?l.slice(ix+1).trim():"";
+      if(k==="title")meta.title=v;else if(k==="author")meta.author=v;else if(k==="copyright")meta.copyright=v;
+      else if(k==="langcount")meta.lang=/^[123]$/.test(v)?v:"1";else if(k==="verseorder")meta.order=v;
+      else extras.push(l.trim());
+    }
+  }
+  meta.extras=extras.join("\n");
+  const names=new Set(meta.order.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean));
+  const isName=s=>{s=s.trim();return s!==""&&(names.has(s.toLowerCase())||NAME_RE.test(s))};
+  const blocks=lines.slice(i).join("\n").split(/^[ \t]*-{3,}[ \t]*$/m).map(b=>b.replace(/^\n+|\n+$/g,""));
+  while(blocks.length&&blocks[blocks.length-1].trim()==="")blocks.pop();
+  const secs=[];let cur=null;
+  blocks.forEach(b=>{
+    if(b.trim()==="")return;
+    const ls=b.split("\n");
+    if(isName(ls[0])){cur=newSection(ls[0].trim(),ls.slice(1).join("\n"));secs.push(cur)}
+    else if(cur){cur.text+=(cur.text?"\n---\n":"")+b}
+    else{cur=newSection("vers 1",b);secs.push(cur)}
+  });
+  return{meta,secs};
+}
+
+/* ---------- Text-Import ---------- */
+const LOOK=Object.fromEntries("A:А,B:В,C:С,E:Е,H:Н,K:К,M:М,O:О,P:Р,T:Т,X:Х,a:а,c:с,e:е,o:о,p:р,x:х,y:у".split(",").map(p=>p.split(":")));
+function fixLookalikes(t){
+  return t.split("\n").map(line=>{
+    if(!/[\u0400-\u04FF]/.test(line))return line;
+    return line.replace(/[A-Za-z\u0400-\u04FF]+/g,w=>{
+      const hasCyr=/[\u0400-\u04FF]/.test(w);
+      const onlyLook=/^[A-Za-z]+$/.test(w)&&w.length<=2&&[...w].every(c=>LOOK[c]);
+      if(!hasCyr&&!onlyLook)return w;
+      return w.replace(/[A-Za-z]/g,c=>LOOK[c]||c);
+    });
+  }).join("\n");
+}
+function headingName(line){
+  const s=line.trim().replace(/[:：]+$/,"").trim();let m;
+  if((m=s.match(/^(\d+)\s*[-.)]?\s*(куплет|строфа|vers|verse|strophe)\.?$/i)))return"vers "+m[1];
+  if((m=s.match(/^(куплет|строфа|vers|verse|strophe)\s*(\d+)\.?$/i)))return"vers "+m[2];
+  if((m=s.match(/^(припев|refrain|chorus|kehrvers)\s*(\d*)\.?$/i)))return"refrain"+(m[2]&&m[2]!=="1"?" "+m[2]:"");
+  if((m=s.match(/^(бридж|bridge|brücke)\s*(\d*)\.?$/i)))return"bridge"+(m[2]?" "+m[2]:"");
+  if(/^(intro|вступление)$/i.test(s))return"intro";
+  if(/^(ending|outro|coda|schluss|концовка)$/i.test(s))return"ending";
+  if((m=s.match(/^(\d+)\s*[.)]?$/)))return"vers "+m[1];
+  return null;
+}
+function chunk(text,n){
+  const ls=text.split("\n").filter(l=>l.trim()!=="");
+  if(!n||n<1)return ls.join("\n");
+  const out=[];for(let k=0;k<ls.length;k+=n)out.push(ls.slice(k,k+n).join("\n"));
+  return out.join("\n---\n");
+}
+function importRaw(){
+  let t=$("#rawIn").value.replace(/\r\n?/g,"\n");
+  if(!t.trim()){toast("Kein Text eingefügt");return}
+  if($("#oFix").checked)t=fixLookalikes(t);
+  if($("#oClean").checked)t=t.split("\n").map(l=>l.replace(/[ \t\u00a0]+/g," ").trim()).join("\n");
+  const per=parseInt($("#oPer").value,10)||0;
+  const append=$("#oMode").value==="append";
+  const blocks=t.split(/\n\s*\n+/).map(b=>b.trim()).filter(Boolean);
+  const secs=[],order=[],seen=new Map();let vn=0;
+  const exist=new Set(append?S.sections.map(s=>s.name.toLowerCase()):[]);
+  blocks.forEach(b=>{
+    const ls=b.split("\n");let name=null;
+    const h=headingName(ls[0]);
+    if(h){name=h;ls.shift()}
+    const body=ls.join("\n").trim();
+    if(h){const mm=h.match(/^vers (\d+)$/);if(mm)vn=Math.max(vn,+mm[1])}
+    if(!body){if(name){if(secs.some(s=>s.name===name)||exist.has(name))order.push(name);else{secs.push(newSection(name,""));order.push(name)}}return}
+    const key=body;
+    if(!h&&seen.has(key)){order.push(seen.get(key));return}
+    if(h&&seen.has(key)&&seen.get(key)){order.push(seen.get(key));return}
+    if(!name)name="vers "+(++vn);
+    let base=name,k=2;while(secs.some(s=>s.name===name)||exist.has(name.toLowerCase()))name=base+" "+(k++);
+    secs.push(newSection(name,chunk(body,per)));order.push(name);seen.set(key,name);
+  });
+  if($("#oEnd").checked&&!secs.some(s=>s.name==="ending")&&!exist.has("ending")){secs.push(newSection("ending",""));order.push("ending")}
+  if(append){S.sections.push(...secs);S.meta.order=[S.meta.order.trim(),order.join(",")].filter(Boolean).join(",")}
+  else{S.sections=secs;S.meta.order=order.join(",")}
+  S.autoOrder=false;
+  $("#rawIn").value="";
+  renderAll();setTab("edit");toast(secs.length+" Abschnitte angelegt");
+}
+
+/* ---------- Rendering ---------- */
+function renderMeta(){
+  $("#mTitle").value=S.meta.title;$("#mAuthor").value=S.meta.author;$("#mCopy").value=S.meta.copyright;
+  $("#mLang").value=S.meta.lang;$("#mOrder").value=S.meta.order;$("#mExtras").value=S.meta.extras;
+}
+function nextName(base){
+  if(base==="vers"){let n=1;const all=new Set(S.sections.map(s=>s.name.toLowerCase()));while(all.has("vers "+n))n++;return"vers "+n}
+  const all=new Set(S.sections.map(s=>s.name.toLowerCase()));if(!all.has(base))return base;let n=2;while(all.has(base+" "+n))n++;return base+" "+n;
+}
+function renderSecs(){
+  $("#secs").innerHTML=S.sections.map(s=>{
+    const rows=Math.min(Math.max(s.text.split("\n").length+1,3),14);
+    return `<div class="card sec" data-id="${s.id}">
+<div class="sec-h"><input type="text" class="nm" value="${esc(s.name)}" aria-label="Abschnittsname">
+<button class="sm" data-a="up" title="nach oben">↑</button><button class="sm" data-a="dn" title="nach unten">↓</button>
+<button class="sm" data-a="dup" title="duplizieren">⧉</button><button class="sm dg" data-a="del" title="löschen">✕</button></div>
+<textarea rows="${rows}" spellcheck="false">${esc(s.text)}</textarea>
+<div class="sec-f"><span class="cnt">${slidesOf(s.text).length} Folie(n)</span>
+<span>· neu teilen je</span><select class="per"><option>2</option><option>3</option><option>4</option><option selected>6</option><option>8</option></select><span>Zeilen</span>
+<button class="sm" data-a="split">Teilen</button></div></div>`}).join("")||'<p class="hint">Noch keine Abschnitte. Mit „+ Vers“ beginnen oder unter „Text einfügen“ einen ganzen Liedtext umwandeln.</p>';
+}
+function autoOrder(){if(S.autoOrder){S.meta.order=S.sections.map(s=>s.name.trim()).filter(Boolean).join(",");$("#mOrder").value=S.meta.order}}
+function renderOrder(){
+  const names=new Set(S.sections.map(s=>s.name.trim().toLowerCase()));
+  const ord=S.meta.order.split(",").map(s=>s.trim()).filter(Boolean);
+  const unk=[...new Set(ord.filter(n=>!names.has(n.toLowerCase())))];
+  const used=new Set(ord.map(n=>n.toLowerCase()));
+  const unused=S.sections.map(s=>s.name.trim()).filter(n=>n&&!used.has(n.toLowerCase()));
+  const h=$("#orderHint");
+  if(unk.length){h.className="hint er";h.textContent="In der Reihenfolge, aber kein Abschnitt: "+unk.join(", ")}
+  else if(unused.length){h.className="hint";h.textContent="Nicht in der Reihenfolge: "+unused.join(", ")}
+  else{h.className="hint";h.textContent=S.autoOrder?"Reihenfolge folgt automatisch den Abschnitten.":""}
+  $("#orderChips").innerHTML=S.sections.filter(s=>s.name.trim()).map(s=>`<button class="chip" data-n="${esc(s.name.trim())}">+ ${esc(s.name.trim())}</button>`).join("");
+}
+function renderPrev(){
+  const ord=S.meta.order.split(",").map(s=>s.trim()).filter(Boolean);
+  const list=ord.length?ord:S.sections.map(s=>s.name.trim());
+  const out=[];let miss=[];
+  list.forEach(n=>{
+    const sec=S.sections.find(s=>s.name.trim().toLowerCase()===n.toLowerCase());
+    if(!sec){miss.push(n);return}
+    const sl=slidesOf(sec.text);
+    if(!sl.length)out.push(`<div class="slide"><small>${esc(n)}</small></div>`);
+    sl.forEach(x=>out.push(`<div class="slide"><small>${esc(n)}</small>${esc(x)}</div>`));
+  });
+  $("#slides").innerHTML=out.join("")||'<p class="hint">Nichts zu zeigen.</p>';
+  $("#prevHint").textContent=miss.length?"Fehlende Abschnitte: "+miss.join(", "):out.length+" Folien in Abspielreihenfolge.";
+}
+function renderLib(){
+  const q=$("#libQ").value.trim().toLowerCase();
+  const lib=lsGet("sng.lib",[]).filter(x=>!q||x.title.toLowerCase().includes(q)).sort((a,b)=>b.t-a.t);
+  $("#libList").innerHTML=lib.map(x=>`<div class="lib-i" data-id="${esc(x.id)}"><div class="t">${esc(x.title||"(ohne Titel)")}<div class="d">${new Date(x.t).toLocaleString("de-DE")}</div></div>
+<button class="sm" data-a="open">Öffnen</button><button class="sm" data-a="dl">⭳</button><button class="sm dg" data-a="rm">✕</button></div>`).join("")||'<p class="hint">Noch nichts gespeichert.</p>';
+}
+function renderAll(){renderMeta();renderSecs();renderOrder();persist()}
+function persist(){lsSet("sng.draft",{meta:S.meta,sections:S.sections,autoOrder:S.autoOrder,libId:S.libId})}
+let pt;function persistSoon(){clearTimeout(pt);pt=setTimeout(persist,400)}
+
+function setTab(t){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));
+  if(t==="prev")renderPrev();if(t==="lib")renderLib();
+}
+
+/* ---------- Dateien ---------- */
+function toBytes(text){
+  const body=new TextEncoder().encode(text.replace(/\n/g,"\r\n"));
+  const out=new Uint8Array(body.length+3);out.set([0xEF,0xBB,0xBF],0);out.set(body,3);return out;
+}
+function fileName(title){return(title||"Lied").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"").replace(/\s+/g," ").trim()||"Lied"}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function saveToLib(){
+  const lib=lsGet("sng.lib",[]);
+  if(!S.libId)S.libId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const item={id:S.libId,title:S.meta.title.trim(),sng:buildSng(),t:Date.now()};
+  const ix=lib.findIndex(x=>x.id===S.libId);if(ix>=0)lib[ix]=item;else lib.push(item);
+  lsSet("sng.lib",lib);persist();
+}
+function saveFile(){
+  S.meta.title=$("#mTitle").value;
+  if(!S.meta.title.trim()){toast("Bitte erst einen Titel eingeben");$("#mTitle").focus();return}
+  const text=buildSng();saveToLib();
+  download(new Blob([toBytes(text)],{type:"application/octet-stream"}),fileName(S.meta.title)+".sng");
+  toast("Gespeichert: "+fileName(S.meta.title)+".sng");
+}
+async function shareFile(){
+  const text=buildSng();const f=new File([toBytes(text)],fileName(S.meta.title)+".sng",{type:"text/plain"});
+  try{await navigator.share({files:[f],title:S.meta.title})}catch(e){}
+}
+function decode(buf,enc){
+  const u=new Uint8Array(buf);
+  if(enc==="auto"){
+    if(u[0]===0xEF&&u[1]===0xBB&&u[2]===0xBF)return{text:new TextDecoder("utf-8").decode(u),enc:"UTF-8"};
+    try{return{text:new TextDecoder("utf-8",{fatal:true}).decode(u),enc:"UTF-8"}}catch(e){return{text:new TextDecoder("windows-1252").decode(u),enc:"Windows-1252"}}
+  }
+  return{text:new TextDecoder(enc).decode(u),enc:enc};
+}
+function loadParsed(p,libId){
+  S.meta=p.meta;S.sections=p.secs;S.libId=libId||null;
+  S.autoOrder=!p.meta.order.trim();autoOrder();renderAll();setTab("edit");
+}
+async function openFiles(files){
+  const enc=$("#encSel").value;
+  const list=[...files];if(!list.length)return;
+  for(let k=0;k<list.length;k++){
+    const f=list[k];const buf=await f.arrayBuffer();const d=decode(buf,enc);const p=parseSng(d.text);
+    if(!p.meta.title)p.meta.title=f.name.replace(/\.sng$/i,"");
+    if(k===list.length-1){loadParsed(p,null);toast("Geöffnet: "+f.name+" ("+d.enc+")")}
+    else{ // weitere Dateien direkt in die Bibliothek
+      const prev=JSON.stringify({m:S.meta,s:S.sections,l:S.libId});
+      loadParsed(p,null);saveToLib();
+    }
+  }
+  if(list.length>1)toast(list.length+" Dateien geöffnet, die ersten in der Bibliothek abgelegt");
+}
+
+/* ZIP (ohne Kompression) */
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(files){
+  const enc=new TextEncoder();const now=new Date();
+  const dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+  const dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  const chunks=[],cd=[];let off=0;
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),crc=crc32(f.data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);lh.setUint32(18,f.data.length,true);lh.setUint32(22,f.data.length,true);
+    lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);
+    ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);ch.setUint32(16,crc,true);ch.setUint32(20,f.data.length,true);ch.setUint32(24,f.data.length,true);
+    ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nm);
+    off+=30+nm.length+f.data.length;
+  });
+  let cds=0;cd.forEach(c=>cds+=c.length);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+  return new Blob([...chunks,...cd,new Uint8Array(e.buffer)],{type:"application/zip"});
+}
+function zipAll(){
+  const lib=lsGet("sng.lib",[]);if(!lib.length){toast("Bibliothek ist leer");return}
+  const used=new Set();
+  const files=lib.map(x=>{let n=fileName(x.title)||"Lied",b=n,k=2;while(used.has(n.toLowerCase()))n=b+" "+(k++);used.add(n.toLowerCase());return{name:n+".sng",data:toBytes(x.sng)}});
+  download(makeZip(files),"Lieder.zip");toast(files.length+" Lieder im ZIP");
+}
+
+/* ---------- Update-Fenster ---------- */
+const U={latest:null,text:null};
+function semverGt(a,b){const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<3;i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false}
+function uCfg(){const d={repo:DEFAULT_REPO,path:DEFAULT_PATH,branch:DEFAULT_BRANCH,token:""},c=lsGet("sng.upd",null);return c&&c.repo?c:d}
+function uSave(){lsSet("sng.upd",{repo:$("#uRepo").value.trim(),path:$("#uPath").value.trim()||DEFAULT_PATH,branch:$("#uBranch").value.trim()||DEFAULT_BRANCH,token:$("#uTok").value.trim()})}
+function uState(kind,msg){
+  const c=$("#updchip");c.className=kind==="new"?"new":kind==="bad"?"bad":"";
+  c.textContent=kind==="bad"?"Repo nicht erreichbar":kind==="new"?"Update v"+U.latest:"v"+APP_VERSION+" ✓ aktuell";
+  $("#uMsg").textContent=msg||"";$("#uDo").style.display=kind==="new"?"":"none";
+}
+async function uCheck(){
+  const c=uCfg();
+  if(!c.repo){uState("bad","");return}
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);
+    const h={Accept:"application/vnd.github.raw+json"};if(c.token)h.Authorization="Bearer "+c.token;
+    const r=await fetch(`https://api.github.com/repos/${c.repo}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(c.branch)}`,{headers:h,signal:ctl.signal,cache:"no-store"});
+    clearTimeout(to);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const text=await r.text();
+    const m=text.match(/const\s+APP_VERSION\s*=\s*"([\d.]+)"/);
+    if(!m)throw new Error("keine Version");
+    U.latest=m[1];U.text=text;
+    if(semverGt(m[1],APP_VERSION))uState("new","Neue Version "+m[1]+" im Repo (installiert: "+APP_VERSION+").");
+    else uState("ok","Neueste Version im Repo: "+m[1]+".");
+  }catch(e){U.latest=null;U.text=null;uState("bad","")}
+}
+function uInstall(){
+  if(!U.text)return;
+  const c=uCfg();
+  if(/^https?:$/.test(location.protocol)){location.reload();return}
+  download(new Blob([U.text],{type:"text/html"}),"sng-editor.html");
+  toast("Neue Datei geladen. Alte Datei damit ersetzen.");
+}
+
+/* ---------- Events ---------- */
+function bind(){
+  $("#mTitle").addEventListener("input",e=>{S.meta.title=e.target.value;persistSoon()});
+  $("#mAuthor").addEventListener("input",e=>{S.meta.author=e.target.value;persistSoon()});
+  $("#mCopy").addEventListener("input",e=>{S.meta.copyright=e.target.value;persistSoon()});
+  $("#mLang").addEventListener("change",e=>{S.meta.lang=e.target.value;persistSoon()});
+  $("#mExtras").addEventListener("input",e=>{S.meta.extras=e.target.value;persistSoon()});
+  $("#mOrder").addEventListener("input",e=>{S.meta.order=e.target.value;S.autoOrder=false;renderOrder();persistSoon()});
+  $("#bAuto").addEventListener("click",()=>{S.autoOrder=true;autoOrder();renderOrder();persist()});
+  $("#orderChips").addEventListener("click",e=>{
+    const b=e.target.closest(".chip");if(!b)return;
+    S.meta.order=[S.meta.order.trim().replace(/,$/,""),b.dataset.n].filter(Boolean).join(",");S.autoOrder=false;
+    $("#mOrder").value=S.meta.order;renderOrder();persist();
+  });
+  $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)});
+  $("#bNew").addEventListener("click",()=>{
+    if((S.sections.length||S.meta.title)&&!window.confirm("Aktuellen Entwurf verwerfen und neu beginnen? (Gespeicherte Lieder in der Bibliothek bleiben erhalten.)"))return;
+    S.meta={title:"",author:"",copyright:"",lang:"1",order:"",extras:DEFAULT_EXTRAS};S.sections=[];S.autoOrder=true;S.libId=null;renderAll();setTab("edit");
+  });
+  $("#bOpen").addEventListener("click",()=>$("#file").click());
+  $("#file").addEventListener("change",async e=>{await openFiles(e.target.files);e.target.value=""});
+  $("#bSave").addEventListener("click",saveFile);
+  $("#bShare").addEventListener("click",shareFile);
+  if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[new File(["x"],"a.sng",{type:"text/plain"})]}))$("#bShare").style.display=""}catch(e){}}
+
+  const add=base=>()=>{S.sections.push(newSection(nextName(base),""));autoOrder();renderSecs();renderOrder();persist();const t=document.querySelectorAll("#secs textarea");if(t.length)t[t.length-1].focus()};
+  $("#aVers").addEventListener("click",add("vers"));$("#aRef").addEventListener("click",add("refrain"));
+  $("#aBr").addEventListener("click",add("bridge"));$("#aEnd").addEventListener("click",add("ending"));
+
+  $("#secs").addEventListener("input",e=>{
+    const card=e.target.closest(".sec");if(!card)return;const s=S.sections.find(x=>x.id==card.dataset.id);if(!s)return;
+    if(e.target.classList.contains("nm")){s.name=e.target.value;autoOrder();renderOrder()}
+    else if(e.target.tagName==="TEXTAREA"){s.text=e.target.value;card.querySelector(".cnt").textContent=slidesOf(s.text).length+" Folie(n)"}
+    persistSoon();
+  });
+  $("#secs").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-a]");if(!b)return;
+    const card=b.closest(".sec");const ix=S.sections.findIndex(x=>x.id==card.dataset.id);if(ix<0)return;const s=S.sections[ix];
+    const a=b.dataset.a;
+    if(a==="up"&&ix>0)[S.sections[ix-1],S.sections[ix]]=[S.sections[ix],S.sections[ix-1]];
+    else if(a==="dn"&&ix<S.sections.length-1)[S.sections[ix+1],S.sections[ix]]=[S.sections[ix],S.sections[ix+1]];
+    else if(a==="dup")S.sections.splice(ix+1,0,newSection(nextName(s.name.replace(/\s*\d+$/,"")||"vers"),s.text));
+    else if(a==="del"){if(!window.confirm("Abschnitt „"+(s.name||"ohne Namen")+"“ löschen?"))return;S.sections.splice(ix,1)}
+    else if(a==="split"){const n=parseInt(card.querySelector(".per").value,10);s.text=chunk(s.text.split(/^[ \t]*-{3,}[ \t]*$/m).join("\n"),n)}
+    autoOrder();renderSecs();renderOrder();persist();
+  });
+  $("#bImport").addEventListener("click",importRaw);
+
+  $("#libQ").addEventListener("input",renderLib);
+  $("#bZip").addEventListener("click",zipAll);
+  $("#libList").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-a]");if(!b)return;const id=b.closest(".lib-i").dataset.id;
+    const lib=lsGet("sng.lib",[]);const it=lib.find(x=>x.id===id);if(!it)return;
+    if(b.dataset.a==="open"){loadParsed(parseSng(it.sng),it.id);toast("Geöffnet: "+it.title)}
+    else if(b.dataset.a==="dl")download(new Blob([toBytes(it.sng)],{type:"application/octet-stream"}),fileName(it.title)+".sng");
+    else if(b.dataset.a==="rm"&&window.confirm("„"+it.title+"“ aus der Bibliothek löschen?")){lsSet("sng.lib",lib.filter(x=>x.id!==id));renderLib()}
+  });
+
+  $("#updchip").addEventListener("click",()=>$("#updpanel").classList.toggle("on"));
+  ["#uRepo","#uPath","#uBranch","#uTok"].forEach(s=>$(s).addEventListener("change",uSave));
+  $("#uCheck").addEventListener("click",()=>{uSave();uCheck()});
+  $("#uDo").addEventListener("click",uInstall);
+}
+
+function init(){
+  const c=uCfg();$("#uRepo").value=c.repo;$("#uPath").value=c.path;$("#uBranch").value=c.branch;$("#uTok").value=c.token||"";
+  const d=lsGet("sng.draft",null);
+  if(d&&d.meta&&Array.isArray(d.sections)){
+    S.meta=Object.assign(S.meta,d.meta);S.sections=d.sections.map(s=>newSection(s.name,s.text));S.autoOrder=!!d.autoOrder;S.libId=d.libId||null;
+  }
+  bind();renderAll();uState("bad","");uCheck();
+}
+init();
+</script>
+</body>
+</html>
