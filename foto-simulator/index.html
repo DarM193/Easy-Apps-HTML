@@ -4507,5 +4507,53 @@ document.fonts.ready.then(() => { window.claude?.hot?.snapshot?.(() => ({ Z }));
 
 }
 </script>
+<script>
+/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+(() => {
+  const A = {"id": "foto-simulator", "v": "1.1.0", "at": "header h1", "pos": "afterend", "css": "", "chip": ""};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
+  const host = document.createElement('span'), at = document.querySelector(A.at);
+  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
+  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>
+    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
+    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
+    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
+  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
+  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
+  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '';
+  async function check() {
+    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
+      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    clearTimeout(t);
+  }
+  $('c').onclick = () => { dlg.showModal(); check() };
+  $('x').onclick = () => dlg.close();
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  $('u').onclick = async () => {
+    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
+    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+    try {
+      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
+      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    $('u').disabled = false;
+  };
+  check();
+})();
+</script>
 </body>
 </html>

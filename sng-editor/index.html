@@ -155,7 +155,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
 
 <script>
 "use strict";
-const APP_VERSION="1.0.1";
+const APP_VERSION="1.0.2";
 const DEFAULT_REPO="DarM193/Easy-Apps-HTML";
 const DEFAULT_PATH="sng-editor/index.html";
 const DEFAULT_BRANCH="main";
@@ -471,7 +471,7 @@ async function uCheck(){
 function uInstall(){
   if(!U.text)return;
   const c=uCfg();
-  if(/^https?:$/.test(location.protocol)){location.reload();return}
+  if(/^https?:$/.test(location.protocol)){location.replace(location.pathname+"?v="+Date.now());return}
   download(new Blob([U.text],{type:"text/html"}),"sng-editor.html");
   toast("Neue Datei geladen. Alte Datei damit ersetzen.");
 }

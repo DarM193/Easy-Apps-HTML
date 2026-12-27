@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Personen-Karteikarten für AnkiDroid</title>
 <style>
-  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#6b7385; --accent:#2f6fd6; --line:#dde1ea; --danger:#c0392b; }
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#6b7385; --accent:#2f6fd6; --line:#dde1ea; --danger:#c0392b; --note:#fff7e0; color-scheme:light dark; }
+  @media (prefers-color-scheme:dark){ :root { --bg:#14171c; --card:#1f242c; --ink:#eceff4; --muted:#a3acbb; --accent:#2f6fd6; --line:#3a424e; --danger:#ff8a7c; --note:#3b3214; } }
+  button { min-height:44px; } input, textarea, select { font-size:16px !important; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.4; }
   h1 { font-size:1.35rem; margin:0 0 4px; }
@@ -15,23 +17,23 @@
   .grid { display:grid; gap:12px; grid-template-columns:1fr; }
   @media (min-width:640px){ .grid { grid-template-columns:1fr 1fr; } .full { grid-column:1 / -1; } }
   label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
-  input, textarea { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input, textarea { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
   textarea { min-height:80px; resize:vertical; }
-  button { font:inherit; padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button { font:inherit; padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button.danger { color:var(--danger); }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .photo-box { display:flex; gap:12px; align-items:center; }
-  .thumb { width:72px; height:72px; border-radius:10px; object-fit:cover; background:#eceff5; border:1px solid var(--line); }
+  .thumb { width:72px; height:72px; border-radius:10px; object-fit:cover; background:var(--line); border:1px solid var(--line); }
   .thumb.empty { display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.75rem; }
   .list { display:grid; gap:10px; }
-  .person { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; }
+  .person { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
   .person .info { flex:1; min-width:0; }
   .person .name { font-weight:600; }
   .person .meta { color:var(--muted); font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hint { font-size:.85rem; color:var(--muted); }
-  .notice { font-size:.85rem; background:#fff7e0; border:1px solid #f0d98a; border-radius:8px; padding:8px 10px; margin-top:8px; }
-  pre.preview { white-space:pre-wrap; word-break:break-all; background:#fafbfd; border:1px solid var(--line); border-radius:8px; padding:10px; max-height:220px; overflow:auto; font-size:.78rem; }
+  .notice { font-size:.85rem; background:var(--note); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; }
+  pre.preview { white-space:pre-wrap; word-break:break-all; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; max-height:220px; overflow:auto; font-size:.78rem; }
   .hidden { display:none; }
 </style>
 </head>
@@ -69,7 +71,7 @@
     </div>
     <div>
       <label for="rolle">Ehe / Partnerschaft</label>
-      <select id="rolle" style="width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)">
+      <select id="rolle" style="width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
         <option value="">–</option>
         <option value="Ehemann">Ehemann</option>
         <option value="Ehefrau">Ehefrau</option>
@@ -104,6 +106,8 @@
 <div class="panel">
   <h2 style="margin-top:0">Gespeicherte Personen (<span id="count">0</span>)</h2>
   <div id="list" class="list"></div>
+  <p class="hint">Die Personen liegen nur in diesem Browser. Eine Sicherung schützt sie und bringt sie auf ein anderes Gerät. Sie enthält alle Daten und Fotos, also gib sie nicht weiter.</p>
+  <div class="row"><button type="button" id="bakBtn">Sicherung speichern</button><button type="button" id="resBtn">Sicherung einlesen</button><input type="file" id="resFile" accept=".json,application/json" class="hidden"><span id="bakMsg" class="hint" role="status"></span></div>
 </div>
 
 <div class="panel">
@@ -113,11 +117,12 @@
     <button type="button" class="primary" id="copyBtn">Text kopieren</button>
     <button type="button" id="dlBtn">Datei herunterladen (.txt)</button>
   </div>
-  <div id="exportNote" class="notice hidden">Kopieren oder Herunterladen hat in dieser Vorschau nicht geklappt. Markiere den Text unten und kopiere ihn von Hand.</div>
+  <div id="exportNote" class="notice hidden">Kopieren oder Herunterladen hat nicht geklappt. Markiere den Text unten und kopiere ihn von Hand.</div>
   <h2>Vorschau</h2>
   <pre class="preview" id="preview"></pre>
   <h2>Fotos</h2>
-  <p class="hint">Die Fotos müssen einzeln in den AnkiDroid-Medienordner (z. B. <code>AnkiDroid/collection.media</code>) kopiert werden. Die Dateinamen stehen unten. Speichern geht nur, wenn die Seite als lokale Datei geöffnet ist.</p>
+  <p class="hint">Die Fotos gehören in den Medienordner von AnkiDroid (z. B. <code>AnkiDroid/collection.media</code>). Lade sie als ZIP, entpacke es und kopiere die Bilder dorthin. Die Dateinamen nicht ändern.</p>
+  <div class="row" style="margin-bottom:10px"><button type="button" id="zipBtn">Alle Fotos als ZIP</button></div>
   <div id="photos" class="list"></div>
 </div>
 
@@ -261,7 +266,7 @@
   }
 
   function renderPhotos() {
-    var box = $("photos"); box.innerHTML = "";
+    var box = $("photos"); box.innerHTML = ""; $("zipBtn").disabled = !people.some(function (p) { return p.photo; });
     var withPhoto = people.filter(function (p) { return p.photo; });
     if (!withPhoto.length) { box.innerHTML = '<div class="hint">Keine Fotos vorhanden.</div>'; return; }
     withPhoto.forEach(function (p) {
@@ -320,11 +325,117 @@
     } catch (e) { $("exportNote").classList.remove("hidden"); }
   });
 
+  /* ZIP ohne Kompression, Fotos sind schon JPEG */
+  const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(files){
+  const enc=new TextEncoder();const now=new Date();
+  const dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+  const dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  const chunks=[],cd=[];let off=0;
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),crc=crc32(f.data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);lh.setUint32(18,f.data.length,true);lh.setUint32(22,f.data.length,true);
+    lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);
+    ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);ch.setUint32(16,crc,true);ch.setUint32(20,f.data.length,true);ch.setUint32(24,f.data.length,true);
+    ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nm);
+    off+=30+nm.length+f.data.length;
+  });
+  let cds=0;cd.forEach(c=>cds+=c.length);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+  return new Blob([...chunks,...cd,new Uint8Array(e.buffer)],{type:"application/zip"});
+}
+  function save(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  $("zipBtn").addEventListener("click", function () {
+    var files = people.filter(function (p) { return p.photo; }).map(function (p) {
+      return { name: fileName(p), data: Uint8Array.from(atob(p.photo.split(",")[1]), function (c) { return c.charCodeAt(0); }) };
+    });
+    if (files.length) save(makeZip(files), "personen-fotos.zip");
+  });
+  $("bakBtn").addEventListener("click", function () {
+    if (!people.length) { $("bakMsg").textContent = "Noch nichts zu sichern."; return; }
+    save(new Blob([JSON.stringify({ app: "personen-karteikarten", people: people })], { type: "application/json" }), "personen-sicherung.json");
+    $("bakMsg").textContent = "Sicherung gespeichert.";
+  });
+  $("resBtn").addEventListener("click", function () { $("resFile").click(); });
+  $("resFile").addEventListener("change", function (ev) {
+    var f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    f.text().then(function (t) {
+      var j = JSON.parse(t); if (!j || !Array.isArray(j.people)) throw 0;
+      var n = 0, S = function (v) { return typeof v === "string" ? v : ""; };
+      j.people.forEach(function (p) {
+        if (!p || !S(p.name) || !/^[a-z0-9]{4,40}$/.test(p.id || "")) return;
+        var q = { id: p.id, photo: /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo || "") ? p.photo : "" };
+        ["name","birth","employer","status","rolle","children","skills","where","story"].forEach(function (k) { q[k] = S(p[k]); });
+        people = people.filter(function (x) { return x.id !== q.id; }); people.push(q); n++;
+      });
+      store(); renderAll(); $("bakMsg").textContent = n + (n === 1 ? " Person eingelesen." : " Personen eingelesen.");
+    }).catch(function () { $("bakMsg").textContent = "Das ist keine Sicherung dieser App."; });
+  });
+
   function renderAll() { renderList(); renderPhotos(); renderExport(); }
 
   load();
   clearForm();
   renderAll();
+})();
+</script>
+<script>
+/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+(() => {
+  const A = {"id": "personen-karteikarten", "v": "1.1.0", "at": ".sub", "pos": "beforeend", "css": "display:inline-block;margin-left:8px;vertical-align:middle", "chip": ""};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
+  const host = document.createElement('span'), at = document.querySelector(A.at);
+  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
+  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>
+    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
+    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
+    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
+  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
+  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
+  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '';
+  async function check() {
+    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
+      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    clearTimeout(t);
+  }
+  $('c').onclick = () => { dlg.showModal(); check() };
+  $('x').onclick = () => dlg.close();
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  $('u').onclick = async () => {
+    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
+    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+    try {
+      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
+      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    $('u').disabled = false;
+  };
+  check();
 })();
 </script>
 </body>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIFARE Dump Editor</title>
+<style>
+  :root{
+    --bg:#F5F6F7; --surface:#FFFFFF; --surface-alt:#EFF1F3; --border:#DADEE2;
+    --text:#1B1F23; --text-dim:#5B6670; --accent:#A8690A; --accent-soft:#FBEBD2;
+    --trailer:#0E7490; --trailer-soft:#DFF3F4; --danger:#C0392B; --danger-soft:#FBE3E0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color-scheme: light;
+    box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#13171B; --surface:#1B2126; --surface-alt:#222930; --border:#2B333A;
+      --text:#E7EAEC; --text-dim:#8B96A0; --accent:#F0A830; --accent-soft:#3A2E14;
+      --trailer:#4FC3C0; --trailer-soft:#17302F; --danger:#E0675F; --danger-soft:#3A1F1C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#13171B; --surface:#1B2126; --surface-alt:#222930; --border:#2B333A;
+    --text:#E7EAEC; --text-dim:#8B96A0; --accent:#F0A830; --accent-soft:#3A2E14;
+    --trailer:#4FC3C0; --trailer-soft:#17302F; --danger:#E0675F; --danger-soft:#3A1F1C;
+    color-scheme: dark;
+  }
+  *,*::before,*::after{box-sizing:inherit;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.4;}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);}
+
+  .topbar{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);
+    padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;}
+  .topbar h1{font-size:15px;font-weight:600;margin:0 auto 0 0;letter-spacing:.01em;}
+  .btn{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);
+    padding:7px 12px;border-radius:7px;cursor:pointer;}
+  .btn:hover{border-color:var(--accent);}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#1B1200;font-weight:600;}
+  .btn-ghost{background:transparent;}
+  input[type=file]{display:none;}
+
+  main{max-width:760px;margin:0 auto;padding:16px 14px 60px;}
+
+  .summary{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:18px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;}
+  .summary div span{display:block;}
+  .summary .k{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;}
+  .summary .v{font-family:var(--mono);font-size:14px;word-break:break-all;}
+
+  .sector{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;}
+  .sector-header{padding:9px 14px;font-size:12px;font-weight:600;color:var(--text-dim);background:var(--surface-alt);
+    border-bottom:1px solid var(--border);}
+  .block-row{padding:8px 14px;border-bottom:1px solid var(--border);display:grid;
+    grid-template-columns:72px 1fr 110px;gap:8px;align-items:center;}
+  .block-row:last-child{border-bottom:none;}
+  .block-row.trailer{background:var(--trailer-soft);}
+  .block-label{font-size:12px;color:var(--text-dim);}
+  .badge{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;margin-top:3px;}
+  .badge.trailer{background:var(--trailer);color:#06201F;}
+  .badge.mfg{background:var(--accent);color:#1B1200;}
+  .hex-input{font-family:var(--mono);font-size:13px;width:100%;padding:6px 8px;border:1px solid var(--border);
+    border-radius:6px;background:var(--bg);color:var(--text);letter-spacing:.02em;}
+  .hex-input.invalid{border-color:var(--danger);background:var(--danger-soft);}
+  .ascii-preview{font-family:var(--mono);font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .trailer-fields{padding:0 14px 10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+  .trailer-fields label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.03em;}
+  .trailer-fields input{display:block;margin-top:3px;width:100%;font-family:var(--mono);font-size:12px;
+    padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);}
+  .trailer-fields input.invalid{border-color:var(--danger);background:var(--danger-soft);}
+  .key-badge{display:inline-block;font-size:10px;color:var(--accent);margin-top:3px;}
+
+  .bad{color:var(--danger);font-weight:600}
+  .hint{font-size:14px;color:var(--text-dim);margin:0 0 16px;}
+
+  @media (max-width:480px){
+    .block-row{grid-template-columns:1fr;}
+    .block-label{display:flex;align-items:center;gap:6px;}
+    .ascii-preview{overflow:visible;white-space:normal;}
+    .trailer-fields{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>MIFARE Dump Editor</h1>
+  <label class="btn" for="fileInput">Datei laden</label>
+  <input type="file" id="fileInput" accept=".json,.mct,.txt">
+  <button class="btn btn-ghost" id="emptyBtn">Leere Karte</button>
+  <button class="btn btn-ghost" id="sampleBtn">Beispielkarte</button>
+  <button class="btn btn-primary" id="exportBtn">Als JSON exportieren</button>
+</div>
+<main>
+  <p class="hint">Bearbeitet Dumps im MIFARE-Classic-Tool-Format (.json mit „blocks“). Sektor-Trailer (Key A / Access Bits / Key B) sind hervorgehoben und lassen sich auch feldweise bearbeiten. Die Beispielkarte ist frei erfunden. Alles bleibt auf deinem Gerät.</p>
+  <p class="hint" id="msg" role="status"></p>
+  <div class="summary" id="summary"></div>
+  <div id="sectors"></div>
+</main>
+<script>
+/* Zwei eingebaute Karten: leer und frei erfunden. Beide gehören zu keiner echten Karte. */
+const EMPTY_TRAILER = "FFFFFFFFFFFFFF078069FFFFFFFFFFFF";
+function emptyCard(){
+  const blocks = {};
+  for (let i=0;i<64;i++) blocks[i] = i%4===3 ? EMPTY_TRAILER : "0".repeat(32);
+  blocks[0] = "0000000000080400" + "0".repeat(16);
+  return blocks;
+}
+function sampleCard(){
+  const text = t => [...t.padEnd(16," ")].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("").toUpperCase();
+  return { ...emptyCard(),
+    0: "DEADBEEF22080400" + text("ERFUNDEN").slice(0,16),
+    1: text("MUSTERKARTE 0001"), 2: text("MAX MUSTERMANN"),
+    4: "640000009BFFFFFF6400000004FB04FB", 5: text("GUTHABEN 100"),
+    7: "112233445566FF078069665544332211" };
+}
+const newState = blocks => ({ meta:{Created:"MifareClassicTool",FileType:"mfcard"}, blocks });
+let state = newState(emptyCard());
+let currentFilename = "leere-karte.json";
+let downloadsApi = null;
+window.claude?.use?.("downloads").then(d=>downloadsApi=d).catch(()=>{});
+function say(text, bad){ const m=document.getElementById("msg"); m.textContent=text; m.className="hint"+(bad?" bad":""); m.scrollIntoView({block:"nearest"}); }
+const isHex = (s,n) => s.length===n && /^[0-9A-F]+$/.test(s);
+/* Access Bits stehen doppelt auf der Karte, einmal davon umgekehrt */
+function accessOk(a){
+  if(!isHex(a,8)) return false;
+  const [x,y,z]=[0,2,4].map(i=>parseInt(a.substr(i,2),16));
+  return ((x&15)^15)===(y>>4) && ((x>>4)^15)===(z&15) && ((y&15)^15)===(z>>4);
+}
+function bccOk(b){ return [0,2,4,6].reduce((s,i)=>s^parseInt(b.substr(i,2),16),0)===parseInt(b.substr(8,2),16); }
+
+const KNOWN_KEYS = {
+  "FFFFFFFFFFFF":"Standard", "A0A1A2A3A4A5":"MAD-Schlüssel A", "B0B1B2B3B4B5":"MAD-Schlüssel B",
+  "D3F7D3F7D3F7":"NDEF-Schlüssel", "000000000000":"Null-Schlüssel"
+};
+
+const cleanHex = v => String(v).toUpperCase().replace(/[^0-9A-F-]/g,"").slice(0,32);
+function hexToAscii(hex){
+  let out="";
+  for(let i=0;i<hex.length;i+=2){
+    const b=parseInt(hex.substr(i,2),16);
+    out += (b>=32&&b<=126) ? String.fromCharCode(b) : "·";
+  }
+  return out;
+}
+function escapeHtml(s){ return s.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function buildSectorLayout(indices){
+  const maxIndex = Math.max(...indices);
+  const idxSet = new Set(indices);
+  const sectors = [];
+  if (maxIndex < 128){
+    const sectorCount = Math.ceil((maxIndex+1)/4);
+    for(let s=0;s<sectorCount;s++){
+      const blocks=[]; for(let b=0;b<4;b++){const i=s*4+b; if(idxSet.has(i)) blocks.push(i);}
+      if(blocks.length) sectors.push({sector:s, blocks});
+    }
+  } else {
+    for(let s=0;s<32;s++){
+      const blocks=[]; for(let b=0;b<4;b++){const i=s*4+b; if(idxSet.has(i)) blocks.push(i);}
+      if(blocks.length) sectors.push({sector:s, blocks});
+    }
+    for(let s=0;s<8;s++){
+      const blocks=[]; for(let b=0;b<16;b++){const i=128+s*16+b; if(idxSet.has(i)) blocks.push(i);}
+      if(blocks.length) sectors.push({sector:32+s, blocks});
+    }
+  }
+  return sectors;
+}
+
+let trailerIndices = new Set();
+
+function cardTypeLabel(n){
+  if(n===20) return "MIFARE Mini (320 Byte, 20 Blöcke)";
+  if(n===64) return "MIFARE Classic 1K (1024 Byte, 64 Blöcke)";
+  if(n===128) return "MIFARE Classic 2K (2048 Byte, 128 Blöcke)";
+  if(n===256) return "MIFARE Classic 4K (4096 Byte, 256 Blöcke)";
+  return n + " Blöcke (Format nicht eindeutig)";
+}
+
+function renderSummary(indices){
+  const el = document.getElementById("summary");
+  let html = `<div><span class="k">Kartentyp</span><span class="v">${cardTypeLabel(indices.length)}</span></div>
+  <div><span class="k">Dateiname</span><span class="v">${escapeHtml(currentFilename)}</span></div>`;
+  if (state.blocks["0"] && state.blocks["0"].length===32){
+    const b0 = state.blocks["0"];
+    html += `<div><span class="k">UID</span><span class="v">${b0.slice(0,8)}</span></div>
+    <div><span class="k">BCC</span><span class="v">${b0.slice(8,10)}${bccOk(b0)?"":" (passt nicht zur UID)"}</span></div>
+    <div><span class="k">SAK</span><span class="v">${b0.slice(10,12)}</span></div>
+    <div><span class="k">ATQA</span><span class="v">${b0.slice(12,16)}</span></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function blockRowHtml(idx){
+  const hex = state.blocks[String(idx)] || "00000000000000000000000000000000".slice(0,32);
+  const isTrailer = trailerIndices.has(idx);
+  const isMfg = idx===0;
+  let badges = "";
+  if (isMfg) badges += `<span class="badge mfg">Hersteller</span>`;
+  if (isTrailer) badges += `<span class="badge trailer">Trailer</span>`;
+  let row = `<div class="block-row${isTrailer?" trailer":""}" data-block="${idx}">
+    <div class="block-label">Block ${idx}<br>${badges}</div>
+    <input class="hex-input${isHex(hex,32)?"":" invalid"}" aria-label="Block ${idx}" data-role="main" data-block="${idx}" maxlength="32" spellcheck="false" value="${hex}">
+    <div class="ascii-preview">${escapeHtml(hexToAscii(hex))}</div>
+  </div>`;
+  if (isTrailer){
+    const keyA = hex.slice(0,12), access = hex.slice(12,20), keyB = hex.slice(20,32);
+    const labelA = KNOWN_KEYS[keyA] || "";
+    const labelB = KNOWN_KEYS[keyB] || "";
+    row += `<div class="trailer-fields" data-block="${idx}">
+      <label>Key A<input data-role="keyA" data-block="${idx}" maxlength="12" spellcheck="false" value="${keyA}">
+        <span class="key-badge" data-badge="keyA">${labelA}</span></label>
+      <label>Access Bits<input data-role="access" data-block="${idx}" maxlength="8" spellcheck="false" value="${access}">
+        <span class="key-badge" data-badge="access">${accessOk(access)?"":"Ungültig: sperrt den Sektor"}</span></label>
+      <label>Key B<input data-role="keyB" data-block="${idx}" maxlength="12" spellcheck="false" value="${keyB}">
+        <span class="key-badge" data-badge="keyB">${labelB}</span></label>
+    </div>`;
+  }
+  return row;
+}
+
+function render(){
+  const indices = Object.keys(state.blocks).map(Number).sort((a,b)=>a-b);
+  const layout = buildSectorLayout(indices);
+  trailerIndices = new Set(layout.map(s=>s.blocks[s.blocks.length-1]));
+  renderSummary(indices);
+  document.getElementById("sectors").innerHTML = layout.map(s=>
+    `<div class="sector"><div class="sector-header">Sektor ${s.sector}</div>${s.blocks.map(blockRowHtml).join("")}</div>`
+  ).join("");
+}
+
+function setMainValue(idx, hex){
+  state.blocks[String(idx)] = hex;
+  const input = document.querySelector(`.hex-input[data-block="${idx}"]`);
+  if (input){ input.value = hex; input.classList.remove("invalid"); }
+  const preview = input ? input.parentElement.querySelector(".ascii-preview") : null;
+  if (preview) preview.textContent = hexToAscii(hex);
+  if (idx===0) renderSummary(Object.keys(state.blocks).map(Number).sort((a,b)=>a-b));
+}
+
+document.getElementById("sectors").addEventListener("input", (e)=>{
+  const t = e.target;
+  if (!t.dataset.role) return;
+  const idx = parseInt(t.dataset.block,10);
+  let val = t.value.toUpperCase().replace(/[^0-9A-F]/g,"");
+
+  if (t.dataset.role === "main"){
+    val = val.slice(0,32); t.value = val;
+    if (val.length===32){
+      state.blocks[String(idx)] = val;
+      t.classList.remove("invalid");
+      t.parentElement.querySelector(".ascii-preview").textContent = hexToAscii(val);
+      if (trailerIndices.has(idx)){
+        const row = document.querySelector(`.trailer-fields[data-block="${idx}"]`);
+        if (row){
+          row.querySelector('[data-role="keyA"]').value = val.slice(0,12);
+          row.querySelector('[data-role="access"]').value = val.slice(12,20);
+          row.querySelector('[data-role="keyB"]').value = val.slice(20,32);
+          row.querySelector('[data-badge="access"]').textContent = accessOk(val.slice(12,20)) ? "" : "Ungültig: sperrt den Sektor";
+          row.querySelector('[data-badge="keyA"]').textContent = KNOWN_KEYS[val.slice(0,12)] || "";
+          row.querySelector('[data-badge="keyB"]').textContent = KNOWN_KEYS[val.slice(20,32)] || "";
+        }
+      }
+      if (idx===0) renderSummary(Object.keys(state.blocks).map(Number).sort((a,b)=>a-b));
+    } else { t.classList.add("invalid"); }
+    return;
+  }
+
+  const expected = t.dataset.role==="access" ? 8 : 12;
+  val = val.slice(0,expected); t.value = val;
+  if (val.length!==expected){ t.classList.add("invalid"); return; }
+  t.classList.remove("invalid");
+  const row = document.querySelector(`.trailer-fields[data-block="${idx}"]`);
+  const keyA = row.querySelector('[data-role="keyA"]').value;
+  const access = row.querySelector('[data-role="access"]').value;
+  const keyB = row.querySelector('[data-role="keyB"]').value;
+  if (keyA.length===12 && access.length===8 && keyB.length===12){
+    setMainValue(idx, keyA+access+keyB);
+    row.querySelector('[data-badge="access"]').textContent = accessOk(access) ? "" : "Ungültig: sperrt den Sektor";
+    row.querySelector('[data-badge="keyA"]').textContent = KNOWN_KEYS[keyA] || "";
+    row.querySelector('[data-badge="keyB"]').textContent = KNOWN_KEYS[keyB] || "";
+  }
+});
+
+document.getElementById("fileInput").addEventListener("change", async (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  try{
+    const text = (await file.text()).trim();
+    let blocks = {}, meta = {Created:"MifareClassicTool", FileType:"mfcard"};
+    if (text.startsWith("{")){
+      const obj = JSON.parse(text);
+      if (!obj.blocks) throw new Error('Kein "blocks"-Feld im JSON gefunden.');
+      Object.keys(obj.blocks).forEach(k=> { if (/^\d{1,3}$/.test(k) && +k<256) blocks[k] = cleanHex(obj.blocks[k]); });
+      meta.Created = obj.Created || meta.Created;
+      meta.FileType = obj.FileType || meta.FileType;
+    } else {
+      let next = 0;
+      text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+        const h = l.match(/^\+\s*Sector:\s*(\d+)/i);
+        if (h){ const n=+h[1]; next = n<32 ? n*4 : 128+(n-32)*16; return; }
+        if (l.startsWith("+")) return;
+        if (!/^[0-9A-Fa-f-]{32}$/.test(l)) throw new Error("Zeile ist kein Block mit 32 Hex-Zeichen.");
+        blocks[String(next++)] = cleanHex(l);
+      });
+    }
+    if (!Object.keys(blocks).length) throw new Error("Keine Blöcke gefunden.");
+    state = { meta, blocks };
+    currentFilename = file.name;
+    render(); say("Geladen: " + file.name);
+  } catch(err){
+    say("Datei konnte nicht gelesen werden: " + err.message, true);
+  }
+  e.target.value = "";
+});
+
+function load(blocks, name){ state = newState(blocks); currentFilename = name; render(); say(""); }
+document.getElementById("emptyBtn").addEventListener("click", ()=>load(emptyCard(), "leere-karte.json"));
+document.getElementById("sampleBtn").addEventListener("click", ()=>load(sampleCard(), "beispielkarte.json"));
+
+document.getElementById("exportBtn").addEventListener("click", async ()=>{
+  const invalid = document.querySelectorAll(".hex-input.invalid, .trailer-fields input.invalid");
+  if (invalid.length){ say("Es gibt noch ungültige Felder (rot markiert). Bitte zuerst korrigieren.", true); return; }
+  const out = { Created: state.meta.Created, FileType: state.meta.FileType, blocks: {} };
+  Object.keys(state.blocks).map(Number).sort((a,b)=>a-b).forEach(k=> out.blocks[String(k)] = state.blocks[String(k)]);
+  const jsonStr = JSON.stringify(out, null, 2);
+  const base = currentFilename.replace(/\.[^.]+$/,"");
+  const filename = base + "_edited.json";
+
+  try{
+    if (downloadsApi) await downloadsApi.save({ filename, data: jsonStr });
+    else {
+      const l=document.createElement("a"); l.href=URL.createObjectURL(new Blob([jsonStr],{type:"application/json"})); l.download=filename;
+      document.body.append(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(l.href),60000);
+    }
+    say("Exportiert: " + filename);
+  } catch(err){
+    if (err && err.code !== "declined") say("Export fehlgeschlagen: " + (err.message||err.code), true);
+  }
+});
+
+render();
+</script>
+<script>
+/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+(() => {
+  const A = {"id": "mifare-editor", "v": "1.1.0", "at": ".topbar h1", "pos": "afterend", "css": "", "chip": ""};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
+  const host = document.createElement('span'), at = document.querySelector(A.at);
+  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
+  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>
+    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
+    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
+    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
+  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
+  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
+  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '';
+  async function check() {
+    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
+      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    clearTimeout(t);
+  }
+  $('c').onclick = () => { dlg.showModal(); check() };
+  $('x').onclick = () => dlg.close();
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  $('u').onclick = async () => {
+    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
+    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+    try {
+      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
+      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    $('u').disabled = false;
+  };
+  check();
+})();
+</script>
+</body>
+</html>

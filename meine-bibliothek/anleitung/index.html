@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Datenbank für Meine Bibliothek</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171013);--ink:light-dark(#24141a,#f3e9ec);--mut:light-dark(#6f5a62,#b9a4ac);--line:light-dark(#e2d8dc,#3a2b31);--wine:#5a1230;--rose:#f9d9e0;--soft:light-dark(#fbf1f3,#231a1e);--link:light-dark(#a01c44,#ff9db4)}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--wine);color:var(--rose);padding:36px 0}
+.in{max-width:760px;margin:auto;padding-inline:18px}
+h1{font-size:34px;line-height:1.1;margin:0 0 12px;color:#fff}h2{font-size:24px;line-height:1.2;margin:44px 0 10px}
+p{margin:0 0 14px}a{color:var(--link)}header a{color:#fff}
+ol,ul{padding-left:24px;margin:0 0 14px}li{margin-bottom:8px}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 14px;max-height:300px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+button{font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:0;background:var(--wine);color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ff6680;outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.key output{flex:1 1 240px;font:16px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.warn{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:18px 0 40px;color:var(--mut);font-size:15px}
+</style></head><body>
+<header><div class="in"><h1>Eigene Datenbank für „Meine Bibliothek“</h1><p>Mit einer eigenen Datenbank bei Cloudflare sind Bücher, Notizen und Lesestand auf Handy, Tablet und PC gleich. Der kostenlose Tarif reicht dafür, und es geht komplett im Browser. Die App funktioniert auch ohne.</p><p style="margin:0"><a href="../">Zur App</a></p></div></header>
+<main class="in">
+<h2>Vorher wissen</h2>
+<ul>
+<li><b>Platz:</b> Eine kostenlose Datenbank fasst 500 MB. Das reicht für etwa 350 MB Bücher, also viele E-Books, aber nur wenige große PDFs oder Comics.</li>
+<li><b>Tageslimit:</b> 100.000 Aufrufe am Tag sind frei. Beim normalen Lesen kommst du da nicht heran.</li>
+<li><b>Wer mitlesen kann:</b> Die Bücher liegen unverschlüsselt in deinem Cloudflare-Konto. Wer deinen Schlüssel hat, kommt an alles. Gib ihn nicht weiter.</li>
+<li><b>Urheberrecht:</b> Nutze die Datenbank nur für deine eigenen Bücher, nicht zum Verteilen an andere.</li>
+</ul>
+
+<h2>1. Konto anlegen</h2>
+<p>Registriere dich bei <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a> und bestätige deine E-Mail-Adresse. Schalte am besten auch die Anmeldung in zwei Schritten ein.</p>
+
+<h2>2. Datenbank erstellen</h2>
+<ol>
+<li>Öffne im Menü <b>D1 SQL database</b>.</li>
+<li>Wähle <b>Create Database</b>, nenne sie <code>bibliothek</code> und bestätige mit <b>Create</b>.</li>
+</ol>
+<p>Tabellen musst du keine anlegen, das macht das Programm aus Schritt 5 selbst.</p>
+
+<h2>3. Worker erstellen</h2>
+<p>Der Worker ist das kleine Programm zwischen App und Datenbank.</p>
+<ol>
+<li>Öffne <b>Workers &amp; Pages</b> und wähle <b>Create application</b>.</li>
+<li>Nimm <b>Start with Hello World!</b>, dann <b>Get started</b>.</li>
+<li>Nenne ihn <code>bibliothek</code> und wähle <b>Deploy</b>.</li>
+</ol>
+
+<h2>4. Datenbank und Schlüssel eintragen</h2>
+<ol>
+<li>Öffne den Worker, dann den Reiter <b>Bindings</b>.</li>
+<li>Wähle <b>Add binding</b>, dann <b>D1 database</b>. Bei <b>Variable name</b> kommt genau <code>DB</code> hinein. Wähle deine Datenbank <code>bibliothek</code> aus und bestätige.</li>
+<li>Erzeuge hier einen Schlüssel und bewahre ihn auf, zum Beispiel im Passwortmanager. Er entsteht nur in deinem Browser und wird nirgendwohin gesendet.</li>
+</ol>
+<div class="key"><output id="k" aria-label="Erzeugter Schlüssel">Noch kein Schlüssel erzeugt</output><button id="kg" type="button">Schlüssel erzeugen</button><button id="kc" type="button" disabled>Kopieren</button></div>
+<ol start="4">
+<li>Öffne im Worker <b>Settings</b>, dann bei <b>Variables and Secrets</b> auf <b>Add</b>.</li>
+<li>Wähle den Typ <b>Secret</b>. Bei <b>Variable name</b> kommt genau <code>SCHLUESSEL</code> hinein, bei <b>Value</b> dein Schlüssel. Bestätige mit <b>Deploy</b>.</li>
+</ol>
+
+<h2>5. Programm einfügen</h2>
+<ol>
+<li>Öffne beim Worker <b>Edit code</b> (das Symbol <b>&lt;/&gt;</b>).</li>
+<li>Lösche alles in <code>worker.js</code> und füge das Programm von hier ein.</li>
+<li>Speichere und veröffentliche es mit <b>Deploy</b>. Gibt es nur <b>Save</b>, wähle danach unter <b>Deployments</b> die neue Version und <b>Deploy version</b>.</li>
+</ol>
+<p><button id="wc" type="button">Programm kopieren</button></p>
+<pre id="w" tabindex="0">/* Meine Bibliothek: Abgleich über Cloudflare Workers und D1.
+   Benötigt im Worker:  Binding  DB          (D1-Datenbank)
+                        Secret   SCHLUESSEL  (dein Zugangsschlüssel, mindestens 16 Zeichen)
+   Die Tabellen legt der Worker beim ersten Aufruf selbst an. Lizenz: MIT */
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+  'Access-Control-Max-Age': '86400'
+};
+const json = (o, status = 200) =&gt; new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const fail = (status, fehler) =&gt; json({ fehler }, status);
+
+let tables;
+const setup = db =&gt; tables ||= db.batch([
+  db.prepare('CREATE TABLE IF NOT EXISTS books (id TEXT PRIMARY KEY, t INTEGER NOT NULL, dead INTEGER NOT NULL DEFAULT 0, name TEXT, parts INTEGER, meta TEXT)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS parts (id TEXT NOT NULL, n INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (id, n))'),
+  db.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)')
+]).catch(e =&gt; { tables = null; throw e });
+
+async function allowed(request, key) {
+  const sha = async s =&gt; new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [a, b] = await Promise.all([sha(request.headers.get('Authorization') || ''), sha('Bearer ' + key)]);
+  let d = 0; for (let i = 0; i &lt; a.length; i++) d |= a[i] ^ b[i];
+  return d === 0;
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (!env.DB) return fail(500, 'Das Binding DB fehlt.');
+    if (!env.SCHLUESSEL || env.SCHLUESSEL.length &lt; 16) return fail(500, 'Das Secret SCHLUESSEL fehlt oder ist kürzer als 16 Zeichen.');
+    if (!await allowed(request, env.SCHLUESSEL)) return fail(401, 'Falscher Schlüssel.');
+    try {
+      await setup(env.DB);
+      const url = new URL(request.url), [what, rawId, rawN] = url.pathname.split('/').filter(Boolean), m = request.method;
+      const id = decodeURIComponent(rawId || ''), n = Number(rawN), db = env.DB;
+
+      if (what === 'state' &amp;&amp; m === 'GET') {
+        const [books, days] = await db.batch([db.prepare('SELECT id, t, dead FROM books'), db.prepare("SELECT v FROM kv WHERE k = 'days'")]);
+        return json({ books: books.results, days: JSON.parse(days.results[0]?.v || '{}') });
+      }
+      if (what === 'days' &amp;&amp; m === 'PUT') {
+        const v = JSON.stringify(await request.json()); if (v.length &gt; 1e6) return fail(413, 'Zu groß.');
+        await db.prepare("INSERT INTO kv (k, v) VALUES ('days', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(v).run();
+        return json({ ok: true });
+      }
+      if (!id || id.length &gt; 200) return fail(404, 'Unbekannte Adresse.');
+
+      if (what === 'book' &amp;&amp; m === 'GET') {
+        const b = await db.prepare('SELECT t, name, parts, meta FROM books WHERE id = ? AND dead = 0').bind(id).first();
+        return b ? json({ ...b, meta: JSON.parse(b.meta) }) : fail(404, 'Buch nicht gefunden.');
+      }
+      if (what === 'book' &amp;&amp; m === 'PUT') {
+        const b = await request.json(), meta = JSON.stringify(b.meta);
+        if (!Number.isFinite(b.t) || !b.meta) return fail(400, 'Ungültige Daten.');
+        if (meta.length &gt; 1.8e6) return fail(413, 'Zu viele Notizen für einen Eintrag.');
+        // Nur eine neuere Fassung überschreibt die vorhandene
+        await db.prepare(`INSERT INTO books (id, t, dead, name, parts, meta) VALUES (?1, ?2, 0, ?3, ?4, ?5)
+          ON CONFLICT (id) DO UPDATE SET t = excluded.t, dead = 0, name = COALESCE(excluded.name, name), parts = COALESCE(excluded.parts, parts), meta = excluded.meta
+          WHERE excluded.t &gt; books.t`).bind(id, b.t, b.name ?? null, b.parts ?? null, meta).run();
+        return json({ ok: true });
+      }
+      if (what === 'book' &amp;&amp; m === 'DELETE') {
+        const t = Number(url.searchParams.get('t')) || Date.now();
+        await db.batch([
+          db.prepare('DELETE FROM parts WHERE id = ?1 AND EXISTS (SELECT 1 FROM books WHERE id = ?1 AND t &lt;= ?2)').bind(id, t),
+          db.prepare('UPDATE books SET dead = 1, t = ?2, meta = NULL, name = NULL, parts = NULL WHERE id = ?1 AND t &lt;= ?2').bind(id, t)
+        ]);
+        return json({ ok: true });
+      }
+      if (what === 'part' &amp;&amp; Number.isInteger(n) &amp;&amp; n &gt;= 0) {
+        if (m === 'GET') {
+          const p = await db.prepare('SELECT data FROM parts WHERE id = ? AND n = ?').bind(id, n).first();
+          return p ? new Response(p.data, { headers: { ...CORS, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } }) : fail(404, 'Teil fehlt.');
+        }
+        if (m === 'PUT') {
+          const data = await request.text(); if (!data || data.length &gt; 1.5e6) return fail(413, 'Teil zu groß.');
+          await db.prepare('INSERT INTO parts (id, n, data) VALUES (?, ?, ?) ON CONFLICT (id, n) DO UPDATE SET data = excluded.data').bind(id, n, data).run();
+          return json({ ok: true });
+        }
+      }
+      return fail(404, 'Unbekannte Adresse.');
+    } catch (e) {
+      return fail(/full|size|limit/i.test(e.message) ? 507 : 500, String(e.message || e));
+    }
+  }
+};
+</pre>
+
+<h2>6. In der App verbinden</h2>
+<ol>
+<li>Kopiere die Adresse des Workers. Sie sieht so aus: <code>https://bibliothek.dein-name.workers.dev</code></li>
+<li>Öffne die App, dann das Zahnrad oben rechts.</li>
+<li>Trage unter <b>Eigene Datenbank</b> Adresse und Schlüssel ein und tippe auf <b>Speichern und abgleichen</b>.</li>
+<li>Wiederhole das auf jedem Gerät mit derselben Adresse und demselben Schlüssel.</li>
+</ol>
+<p>Danach gleicht die App von selbst ab: beim Öffnen, beim Schließen eines Buchs und während des Lesens. Löschst du ein Buch, verschwindet es auch auf den anderen Geräten.</p>
+<p class="warn">Ändere dasselbe Buch nicht auf zwei Geräten gleichzeitig ohne Internet. Pro Buch gewinnt die zuletzt geänderte Fassung, Notizen der älteren gehen dann verloren. Speichere ab und zu eine Sicherung in den Einstellungen.</p>
+
+<h2>Wenn etwas nicht klappt</h2>
+<div class="scroll"><table>
+<tr><th>Meldung</th><th>Lösung</th></tr>
+<tr><td>Die Datenbank ist nicht erreichbar.</td><td>Adresse prüfen. Sie beginnt mit <code>https://</code> und endet meist auf <code>workers.dev</code>. Einige Minuten nach dem Anlegen noch einmal versuchen.</td></tr>
+<tr><td>Der Schlüssel stimmt nicht.</td><td>Schlüssel neu kopieren, ohne Leerzeichen. In Cloudflare muss der Typ <b>Secret</b> und der Name <code>SCHLUESSEL</code> sein.</td></tr>
+<tr><td>Das Binding DB fehlt.</td><td>Schritt 4 wiederholen. Der Name muss genau <code>DB</code> lauten, groß geschrieben.</td></tr>
+<tr><td>Die Datenbank ist voll.</td><td>Große Bücher in der App löschen.</td></tr>
+</table></div>
+<p style="margin-top:14px"><b>Schlüssel verraten?</b> Erzeuge einen neuen, trage ihn in Cloudflare beim Secret ein und danach auf allen Geräten.</p>
+
+<h2>Andere Anbieter</h2>
+<p>Die App ist nicht an Cloudflare gebunden. Jeder Server mit HTTPS geht, der diese Aufrufe beantwortet, CORS erlaubt und den Schlüssel als <code>Authorization: Bearer …</code> prüft. Dafür musst du programmieren können; das Programm oben dient als Vorlage.</p>
+<div class="scroll"><table>
+<tr><th>Aufruf</th><th>Aufgabe</th></tr>
+<tr><td><code>GET /state</code></td><td>Liste aller Bücher mit <code>id</code>, Änderungszeit <code>t</code> und <code>dead</code> (gelöscht), dazu die Lesezeiten <code>days</code></td></tr>
+<tr><td><code>GET, PUT, DELETE /book/{id}</code></td><td>Titel, Notizen und Lesestand eines Buchs</td></tr>
+<tr><td><code>GET, PUT /part/{id}/{n}</code></td><td>Teil <code>n</code> der Buchdatei als Base64, je 700 KB</td></tr>
+<tr><td><code>PUT /days</code></td><td>Lesezeiten pro Tag</td></tr>
+</table></div>
+</main>
+<footer><div class="in">Stand: 27. Dezember 2026. Menünamen und Grenzen können sich bei Cloudflare ändern. Quellen: <a href="https://developers.cloudflare.com/d1/get-started/">D1 einrichten</a>, <a href="https://developers.cloudflare.com/workers/configuration/secrets/">Secrets</a>, <a href="https://developers.cloudflare.com/workers/platform/pricing/">Preise und Freimengen</a>, <a href="https://developers.cloudflare.com/d1/platform/limits/">Grenzen von D1</a></div></footer>
+<script>{
+const $=i=>document.getElementById(i);
+const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Kopiert'}catch{b.textContent='Bitte von Hand markieren'}setTimeout(()=>b.textContent=o,1800)};
+$('kg').onclick=()=>{const a=crypto.getRandomValues(new Uint8Array(24));$('k').textContent=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_');$('kc').disabled=false};
+$('kc').onclick=()=>copy($('kc'),$('k').textContent);$('wc').onclick=()=>copy($('wc'),$('w').textContent);
+}</script></body></html>

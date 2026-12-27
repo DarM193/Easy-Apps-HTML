@@ -380,7 +380,7 @@ td:first-child{font-weight:700;white-space:nowrap}
     </div>
     <div class="fig route" id="route" role="img" aria-label="Linienplan der sieben Bereiche: 1 Was ist KI?, 2 Wie Maschinen lernen, 3 Sprach-KI von innen, 4 Wie ein Chatbot entsteht, 5 Harness und Agenten, 6 Andere KI-Arten, 7 Grenzen und Risiken"></div>
     <div class="bereiche" id="bereiche"></div>
-    <p class="fuss">Alle Mitmach-Demos sind vereinfachte Simulationen mit Beispielwerten, es läuft keine echte KI im Hintergrund. Das Tool sendet keine Daten. Stand: November 2026 · Version 1</p>
+    <p class="fuss">Alle Mitmach-Demos sind vereinfachte Simulationen mit Beispielwerten, es läuft keine echte KI im Hintergrund. Das Tool sendet keine Eingaben, es fragt nur bei GitHub nach einer neuen Version. Stand: Dezember 2026</p>
   </section>
 
   <!-- Tour -->
@@ -1144,10 +1144,10 @@ KI.KACHELN.push(
     kurz: 'Je höher das Risiko einer Anwendung, desto strenger die Pflichten.',
     e: ['Die EU hat ein Gesetz für KI: den AI Act. Er teilt KI-Anwendungen nach Risiko ein. Manches ist verboten, etwa staatliche Sozialpunkte-Systeme. Für riskante Anwendungen gelten strenge Pflichten, einfache müssen vor allem offenlegen, dass KI im Spiel ist.',
         'Wie bei Maschinen und CE-Kennzeichnung: Je gefährlicher, desto mehr Prüfung und Dokumentation.'],
-    t: ['Der AI Act ist seit August 2024 in Kraft, seine Pflichten greifen schrittweise. Hochrisiko-KI, etwa als Sicherheitsbauteil von Maschinen, braucht Risikomanagement, Dokumentation, Protokollierung und menschliche Aufsicht. Für große Basismodelle gibt es eigene Pflichten.',
+    t: ['Der AI Act ist seit August 2024 in Kraft, seine Pflichten greifen schrittweise. Hochrisiko-KI, etwa bei der Auswahl von Bewerbern, braucht Risikomanagement, Dokumentation, Protokollierung und menschliche Aufsicht. Diese Pflichten wurden 2026 verschoben und gelten ab 2. Dezember 2027, für KI in regulierten Produkten ab 2. August 2028. Transparenzpflichten gelten seit 2. August 2026.',
         'Wie die Risikobeurteilung nach Maschinenrichtlinie: Gefahren erkennen, bewerten, Maßnahmen dokumentieren.'],
     p: ['Risikoklassen: unannehmbar (verboten), hoch (Konformitätsbewertung), begrenzt (Transparenzpflichten, z. B. für Chatbots und Deepfakes), minimal. Basismodelle (GPAI): technische Dokumentation und Urheberrechts-Strategie, bei systemischem Risiko zusätzliche Prüfungen.',
-        'Für die Industrie wichtig: das Zusammenspiel mit der Maschinenverordnung und Vorgaben zur Cybersicherheit. Fristen und Details können sich ändern – den aktuellen Stand bei offiziellen EU-Stellen prüfen.'],
+        'Verschoben hat die Fristen der Digital Omnibus (Verordnung (EU) 2026/1744). Er nimmt KI in Maschinen weitgehend von den Pflichten des AI Act aus; dort zählt vor allem die Maschinenverordnung, die ab 20. Januar 2027 gilt. Fristen und Details können sich ändern – den aktuellen Stand bei offiziellen EU-Stellen prüfen.'],
     begriffe: ['ai-act', 'dsgvo'],
     verwandt: ['bias', 'deepfakes', 'datenschutz']
   }
@@ -1289,7 +1289,7 @@ KI.GLOSSAR = [
   { id: 'xai', g: 'E', b: 'Black Box, Explainable AI (XAI), Interpretierbarkeit', d: 'Bei großen Netzen ist schwer nachvollziehbar, warum sie etwas ausgeben (Black Box). XAI und Interpretierbarkeits-Forschung schauen ins Innere, um Entscheidungen erklärbar zu machen.' },
   { id: 'dsgvo', g: 'E', b: 'Datenschutz (DSGVO)', d: 'Eingaben können beim Anbieter gespeichert werden. Persönliche oder vertrauliche Daten gehören nur in Dienste, die das erlauben.' },
   { id: 'urheberrecht', g: 'E', b: 'Urheberrecht', d: 'Offene Frage, wie Trainingsdaten und KI-Erzeugnisse rechtlich zu behandeln sind; wird weltweit verhandelt und vor Gericht geklärt.' },
-  { id: 'ai-act', g: 'E', b: 'EU AI Act (KI-Verordnung)', d: 'EU-Gesetz, das KI-Anwendungen nach Risiko einstuft und Pflichten festlegt. Seit August 2024 in Kraft, die Pflichten greifen schrittweise.' },
+  { id: 'ai-act', g: 'E', b: 'EU AI Act (KI-Verordnung)', d: 'EU-Gesetz, das KI-Anwendungen nach Risiko einstuft und Pflichten festlegt. Seit August 2024 in Kraft, die Pflichten greifen schrittweise. Für Hochrisiko-KI gelten sie nach einer Verschiebung ab Dezember 2027.' },
   { id: 'c2pa', g: 'E', b: 'Wasserzeichen / Herkunftsnachweis (C2PA)', d: 'Technische Kennzeichnung, die zeigt, dass ein Bild oder Video mit KI erzeugt oder bearbeitet wurde.' },
   { id: 'energie', g: 'E', b: 'Energiebedarf', d: 'Training und Betrieb großer Modelle brauchen viel Strom und Kühlung in Rechenzentren.' }
 ];
@@ -2023,7 +2023,7 @@ window.KIDemos = (() => {
       '<div><h3>Erklär-Stufe</h3>' + STUFEN_SCHALTER + '</div>' +
       '<div><h3>Schriftgröße</h3><div class="seg" role="group" aria-label="Schriftgröße"><button type="button" data-schrift="1">Normal</button><button type="button" data-schrift="2">Groß</button><button type="button" data-schrift="3">Sehr groß</button></div></div>' +
       '<div class="modal-actions" style="margin-top:0"><button type="button" class="btn btn-small" data-intro-seite="0">Einführung zeigen</button><button type="button" class="btn btn-small" data-reset>Fortschritt zurücksetzen</button></div>' +
-      '<div><h3>Über dieses Tool</h3><p class="muted">Version 1, Stand November 2026. Alle Demos sind vereinfachte Simulationen mit Beispielwerten; es läuft keine echte KI im Hintergrund, und das Tool sendet keine Daten. Stufe, Schriftgröße und Fortschritt merkt sich nur dein Browser.</p>' +
+      '<div><h3>Über dieses Tool</h3><p class="muted">Stand Dezember 2026. Alle Demos sind vereinfachte Simulationen mit Beispielwerten; es läuft keine echte KI im Hintergrund, und das Tool sendet keine Eingaben. Stufe, Schriftgröße und Fortschritt merkt sich nur dein Browser.</p>' +
       '<ul class="quellen"><li><a href="https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/" target="_blank" rel="noopener">MCP-Blog: MCP joins the Agentic AI Foundation</a></li>' +
       '<li><a href="https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents" target="_blank" rel="noopener">Linux Foundation: Agent2Agent-Projekt</a></li>' +
       '<li><a href="https://agentskills.io/home" target="_blank" rel="noopener">agentskills.io: Agent Skills</a></li>' +
@@ -2118,6 +2118,54 @@ window.KIDemos = (() => {
   if (!state.intro) zeigeIntro(0);
 }
 
+</script>
+<script>
+/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+(() => {
+  const A = {"id": "ki-landkarte", "v": "1.1.0", "at": ".fuss", "pos": "beforeend", "css": "display:inline-block;margin-left:8px", "chip": ""};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
+  const host = document.createElement('span'), at = document.querySelector(A.at);
+  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
+  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>
+    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
+    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
+    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
+  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
+  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
+  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '';
+  async function check() {
+    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
+      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    clearTimeout(t);
+  }
+  $('c').onclick = () => { dlg.showModal(); check() };
+  $('x').onclick = () => dlg.close();
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  $('u').onclick = async () => {
+    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
+    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+    try {
+      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
+      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    $('u').disabled = false;
+  };
+  check();
+})();
 </script>
 </body>
 </html>

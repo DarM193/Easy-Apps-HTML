@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lichtpult</title>
+<link rel="icon" href="data:,">
+<!--
+  Lichtpult – virtuelle Bühne für die Funk-DMX-Knoten (ESP32, Art-Net)
+  Läuft auf der Zentrale (http://<IP-der-Zentrale>/) oder lokal im Browser (Demo-Modus).
+  Lizenz: MIT
+-->
+<style>
+:root{
+  --bg:#111318; --panel:#181b21; --panel2:#1f232b; --line:#2b3039; --text:#e9eaee; --mut:#8d94a0;
+  --acc:#4c8dff; --ok:#3ecf7a; --warn:#f0b43c; --bad:#ff5c5c; --r:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.3)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{background:#2a3f66;border-color:var(--acc)}
+button.danger{border-color:#5a2a2a;color:#ffb3b3}
+button.small{padding:4px 8px;font-size:13px}
+input[type=text],input[type=number],select{background:#0d0f13;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+input[type=number]{width:76px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+label.chk{display:flex;align-items:center;gap:8px}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 2px;font-weight:650;letter-spacing:.2px}
+.conn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.dot.ok{background:var(--ok)} .dot.demo{background:var(--warn)}
+.master{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;max-width:340px}
+.master span{font-size:13px;color:var(--mut);white-space:nowrap}
+#btnBlack.on{background:#7a1f1f;border-color:#ff5c5c;color:#fff}
+#btnEdit.on{background:#5a4210;border-color:var(--warn);color:#fff}
+main{display:grid;grid-template-columns:1fr 370px;min-height:0}
+@media (max-aspect-ratio:1/1){ main{grid-template-columns:1fr;grid-template-rows:1fr 46%} }
+#stageWrap{position:relative;min-height:0;overflow:hidden;background:#0b0c0f}
+#stage{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.zoomBtns{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoomBtns button{width:42px;height:42px;padding:0;font-size:20px;background:rgba(31,35,43,.9)}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,22,28,.95);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;display:none;max-width:90%;text-align:center}
+.editBadge{position:absolute;left:10px;top:10px;background:rgba(90,66,16,.9);border:1px solid var(--warn);border-radius:8px;padding:4px 10px;font-size:13px;display:none}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+@media (max-aspect-ratio:1/1){ aside{border-left:0;border-top:1px solid var(--line)} }
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;background:none;padding:11px 4px;color:var(--mut);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--text);border-bottom-color:var(--acc);background:none}
+.tab{display:none;overflow:auto;padding:12px;min-height:0;flex:1}
+.tab.on{display:block}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:16px 0 8px;font-weight:600}
+h3:first-child{margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.grow{flex:1}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 10px;border-radius:999px;font-size:14px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sw{height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.15);padding:0;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;color:rgba(0,0,0,.75);font-weight:600;text-shadow:0 0 3px rgba(255,255,255,.4)}
+.slider{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:8px;margin:2px 0}
+.slider span:first-child{font-size:13px;color:var(--mut)}
+.slider span:last-child{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.big input[type=range]{height:40px}
+#hue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border-radius:8px;height:30px;-webkit-appearance:none;appearance:none}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:34px;border-radius:6px;background:#fff;border:2px solid #333}
+#hue::-moz-range-thumb{width:20px;height:30px;border-radius:6px;background:#fff;border:2px solid #333}
+table.dmx{width:100%;border-collapse:collapse;font-size:13px}
+table.dmx td{padding:3px 4px;border-bottom:1px solid var(--line)}
+table.dmx td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.fixrow{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.fixrow .name{font-weight:600}
+.warnbox{background:#3a2c10;border:1px solid #7a5a16;color:#ffd890;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+.scene{display:flex;gap:6px;align-items:center}
+.scene .nm{flex:1;font-weight:600}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin:12px 0 6px}
+.node{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.sig{font-variant-numeric:tabular-nums;font-size:13px}
+.hidden{display:none!important}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#dlg.on{display:flex}
+#dlg .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:420px;width:100%}
+#dlg p{margin:0 0 12px}
+#dlg input{width:100%;font-size:18px;margin-bottom:12px}
+#dlg .row{justify-content:flex-end}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>💡 Lichtpult</h1>
+    <div class="conn"><div class="dot" id="connDot"></div><span id="connText">…</span></div>
+    <div class="master"><span>Master</span><input type="range" id="master" min="0" max="100" value="100"><span id="masterVal">100 %</span></div>
+    <button id="btnBlack" title="Alles dunkel (Blackout)">Blackout</button>
+    <button id="btnEdit" title="Scheinwerfer und Objekte verschieben/drehen">✥ Bearbeiten</button>
+  </header>
+  <main>
+    <div id="stageWrap">
+      <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="editBadge" id="editBadge">Bearbeiten: Ziehen = verschieben · Griff = drehen</div>
+      <div class="toast" id="toast"></div>
+      <div class="zoomBtns">
+        <button id="zIn" title="Vergrößern">+</button>
+        <button id="zOut" title="Verkleinern">−</button>
+        <button id="zFit" title="Alles zeigen">⤢</button>
+      </div>
+    </div>
+    <aside>
+      <div class="tabs">
+        <button data-tab="licht" class="on">Licht</button>
+        <button data-tab="szenen">Szenen</button>
+        <button data-tab="aufbau">Aufbau</button>
+        <button data-tab="knoten">Knoten</button>
+      </div>
+
+      <!-- ============ LICHT ============ -->
+      <div class="tab on" id="tab-licht">
+        <h3>Auswahl</h3>
+        <div class="row">
+          <button id="selAll" class="small">Alle</button>
+          <button id="selNone" class="small">Keine</button>
+          <button id="selMulti" class="small">Mehrfachauswahl</button>
+          <span class="mut grow" id="selInfo"></span>
+        </div>
+        <div class="chips" id="groupChips" style="margin-top:8px"></div>
+
+        <div id="ctrl">
+          <h3>Helligkeit</h3>
+          <div class="slider big"><span>Dimmer</span><input type="range" id="cI" min="0" max="100"><span id="cIv"></span></div>
+          <div class="row"><button class="small" data-int="0">0 %</button><button class="small" data-int="25">25 %</button><button class="small" data-int="50">50 %</button><button class="small" data-int="75">75 %</button><button class="small" data-int="100">100 %</button></div>
+
+          <div id="colorSec">
+            <h3>Farbe</h3>
+            <div class="swatches" id="swatches"></div>
+            <div class="slider" style="margin-top:10px"><span>Farbton</span><input type="range" id="hue" min="0" max="359"><span id="hueV"></span></div>
+            <div class="slider"><span>Sättigung</span><input type="range" id="sat" min="0" max="100"><span id="satV"></span></div>
+            <details id="fineDet"><summary>Feineinstellung (einzelne Farben)</summary>
+              <div id="fineSliders"></div>
+            </details>
+          </div>
+          <div id="strobeSec">
+            <h3>Strobe</h3>
+            <div class="slider"><span>Strobe</span><input type="range" id="cSt" min="0" max="255"><span id="cStv"></span></div>
+            <p class="mut" style="margin:2px 0">0 = aus. Der Bereich hängt vom Gerät ab.</p>
+          </div>
+          <details id="dmxDet"><summary>DMX-Werte des Scheinwerfers</summary><div id="dmxTable"></div></details>
+        </div>
+        <p class="mut" id="noSel">Tippe auf der Bühne einen Scheinwerfer an.</p>
+      </div>
+
+      <!-- ============ SZENEN ============ -->
+      <div class="tab" id="tab-szenen">
+        <h3>Überblendzeit</h3>
+        <div class="slider"><span>Zeit</span><input type="range" id="fade" min="0" max="100" value="15"><span id="fadeV"></span></div>
+        <h3>Szenen</h3>
+        <div id="sceneList"></div>
+        <div class="row" style="margin-top:10px">
+          <input type="text" id="sceneName" class="grow" placeholder="Name, z. B. Lobpreis">
+          <button class="pri" id="sceneAdd">Speichern</button>
+        </div>
+        <p class="mut">Speichert den aktuellen Zustand aller Scheinwerfer.</p>
+        <h3>Schnell</h3>
+        <div class="row">
+          <button id="allOff">Alles aus (mit Überblendung)</button>
+        </div>
+      </div>
+
+      <!-- ============ AUFBAU ============ -->
+      <div class="tab" id="tab-aufbau">
+        <h3>Raum</h3>
+        <div class="card">
+          <div class="row">
+            <button id="bgImport">Raumplan laden</button>
+            <input type="file" id="bgFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/*" class="hidden">
+            <button id="bgRemove" class="danger small">Plan entfernen</button>
+          </div>
+          <p class="mut" id="bgInfo"></p>
+          <div id="bgCtl">
+            <div class="row"><button id="calib">Maßstab: zwei Punkte antippen</button></div>
+            <div class="row"><span class="mut">Breite des Plans</span><input type="number" id="bgW" step="0.01" min="0.5"><span class="mut">m</span></div>
+            <div class="slider"><span>Deckkraft</span><input type="range" id="bgOp" min="10" max="100"><span id="bgOpV"></span></div>
+            <label class="chk"><input type="checkbox" id="bgInv"> Plan dunkel darstellen</label>
+          </div>
+          <div id="roomCtl">
+            <div class="row"><span class="mut">Raum ohne Plan:</span></div>
+            <div class="row"><input type="number" id="roomW" step="0.1" min="2"><span class="mut">m breit ×</span><input type="number" id="roomD" step="0.1" min="2"><span class="mut">m tief</span></div>
+          </div>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" id="showGrid"> Raster (1 m) anzeigen</label>
+        </div>
+
+        <h3>Scheinwerfer</h3>
+        <div id="addrWarn"></div>
+        <div id="fixList"></div>
+        <div class="row"><select id="newFixProf" class="grow"></select><button id="fixAdd" class="pri">+ Hinzufügen</button></div>
+
+        <h3>Bühne & Traversen</h3>
+        <div id="objList"></div>
+        <div class="row"><button id="objAdd">+ Fläche / Traverse</button></div>
+
+        <h3>Gruppen</h3>
+        <div id="groupList"></div>
+        <div class="row"><input type="text" id="groupName" class="grow" placeholder="Name der Gruppe"><button id="groupAdd">Auswahl als Gruppe</button></div>
+
+        <h3>Geräteprofile</h3>
+        <div class="row"><select id="profSel" class="grow"></select><button id="profNew" class="small">Neu</button><button id="profDup" class="small">Kopie</button></div>
+        <div id="profEdit" class="card" style="margin-top:8px"></div>
+
+        <h3>Daten</h3>
+        <div class="row">
+          <button id="exp">Exportieren</button>
+          <button id="imp">Importieren</button>
+          <input type="file" id="impFile" accept=".json,application/json" class="hidden">
+          <button id="saveNow">Auf Zentrale speichern</button>
+        </div>
+        <p class="mut" id="saveInfo"></p>
+        <div class="row"><span class="mut">Zentrale (nur nötig, wenn das Pult nicht von der Zentrale geladen wurde):</span></div>
+        <div class="row"><input type="text" id="hostIn" class="grow" placeholder="z. B. 192.168.0.50"><button id="hostSet">Verbinden</button></div>
+        <details><summary>Werkseinstellungen</summary>
+          <div class="row"><button id="resetAll" class="danger">Bühne auf Beispiel zurücksetzen</button></div>
+        </details>
+      </div>
+
+      <!-- ============ KNOTEN ============ -->
+      <div class="tab" id="tab-knoten">
+        <h3>Funkknoten</h3>
+        <div id="nodeList"><p class="mut">Nur verfügbar, wenn das Pult mit der Zentrale verbunden ist.</p></div>
+        <p class="mut">Signal: besser als −65 dBm gut, −65 bis −75 ok, darunter schwach. Ein Tipp auf „Einrichten“ öffnet die Einstellungen des Knotens.</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="dlg"><div class="box"><p id="dlgMsg"></p><input type="text" id="dlgIn" inputmode="decimal"><div class="row"><button id="dlgNo">Abbrechen</button><button id="dlgOk" class="pri">OK</button></div></div></div>
+<script>
+"use strict";
+/* Eigene Dialoge statt der Browser-Dialoge – funktionieren überall, auch eingebettet */
+function dlg(msg,withInput,def){
+  return new Promise(res=>{
+    const d=$('dlg'), inp=$('dlgIn');
+    $('dlgMsg').textContent=msg; inp.classList.toggle('hidden',!withInput); inp.value=def||'';
+    d.classList.add('on'); if(withInput) setTimeout(()=>inp.focus(),50);
+    const done=v=>{ d.classList.remove('on'); $('dlgOk').onclick=$('dlgNo').onclick=inp.onkeydown=null; res(v); };
+    $('dlgOk').onclick=()=>done(withInput?inp.value:true);
+    $('dlgNo').onclick=()=>done(withInput?null:false);
+    inp.onkeydown=e=>{ if(e.key==='Enter') done(inp.value); };
+  });
+}
+const askYes=msg=>dlg(msg,false), askText=(msg,def)=>dlg(msg,true,def);
+/* =====================================================================
+   Grunddaten
+   ===================================================================== */
+const ROLES = {
+  dim:'Dimmer', r:'Rot', g:'Grün', b:'Blau', w:'Weiß', a:'Amber', uv:'UV', strobe:'Strobe', fix:'Fester Wert', zero:'Ungenutzt (0)'
+};
+const COLOR_ROLES = ['r','g','b','w','a','uv'];
+
+const DEFAULT_PROFILES = {
+  rootpar6: { name:'Cameo Root PAR 6 – 6 Kanäle', shape:'par', size:0.35, beam:36,
+    note:'Am Gerät den 6-Kanal-Modus ohne Delay wählen. Reihenfolge bitte einmal prüfen.',
+    ch:[{r:'r'},{r:'g'},{r:'b'},{r:'w'},{r:'a'},{r:'uv'}] },
+  hlx9: { name:'Stairville HL-x9 RGBW – 8 Kanäle', shape:'flood', size:0.35, beam:40,
+    note:'8-Kanal-Modus laut Anleitung: R, G, B, W, Farbmuster, Strobe, Programm, Dimmer.',
+    ch:[{r:'r'},{r:'g'},{r:'b'},{r:'w'},{r:'fix',v:0},{r:'strobe'},{r:'fix',v:0},{r:'dim'}] },
+  ts40: { name:'Cameo TS 40 WW – 1 Kanal', shape:'spot', size:0.3, beam:26,
+    note:'Kleinsten DMX-Modus (nur Dimmer) am Gerät wählen.',
+    ch:[{r:'dim'}] },
+  powerbar16: { name:'Litecraft PowerBar4 – 16 Kanäle', shape:'bar', size:1.07, beam:40,
+    note:'4 Segmente × RGBW. Modus und Reihenfolge am Gerät prüfen.',
+    ch:[{r:'r'},{r:'g'},{r:'b'},{r:'w'},{r:'r'},{r:'g'},{r:'b'},{r:'w'},{r:'r'},{r:'g'},{r:'b'},{r:'w'},{r:'r'},{r:'g'},{r:'b'},{r:'w'}] },
+  rgb: { name:'Allgemein RGB – 3 Kanäle', shape:'par', size:0.3, beam:30, ch:[{r:'r'},{r:'g'},{r:'b'}] },
+  rgbw: { name:'Allgemein RGBW – 4 Kanäle', shape:'par', size:0.3, beam:30, ch:[{r:'r'},{r:'g'},{r:'b'},{r:'w'}] },
+  dimmer: { name:'Allgemein Dimmer – 1 Kanal', shape:'spot', size:0.3, beam:30, ch:[{r:'dim'}] }
+};
+
+function defaultShow(){
+  const f = [];
+  const add=(name,prof,addr,x,y,rot)=>f.push({id:uid(),name,prof,addr,x,y,rot});
+  add('PAR 1','rootpar6',1, 0.8,3.0, 90);
+  add('PAR 2','rootpar6',13,0.8,4.2, 90);
+  add('PAR 3','rootpar6',25,11.2,3.0,270);
+  add('PAR 4','rootpar6',37,11.2,4.2,270);
+  add('PAR 5','rootpar6',49,6.0,8.4, 0);
+  add('HL-x9 1','hlx9',61,2.2,1.35,180);
+  add('HL-x9 2','hlx9',69,9.8,1.35,180);
+  add('TS40 1','ts40',77,4.2,5.35,0);
+  add('TS40 2','ts40',81,6.0,5.35,0);
+  add('TS40 3','ts40',85,7.8,5.35,0);
+  add('PowerBar 1','powerbar16',91, 3.9,1.35,0);
+  add('PowerBar 2','powerbar16',111,6.0,1.35,0);
+  add('PowerBar 3','powerbar16',131,8.1,1.35,0);
+  return {
+    v:1,
+    room:{ w:12, d:9, grid:true, bg:null },
+    objects:[
+      {id:uid(),label:'Bühne',x:1.5,y:0.3,w:9,h:3.6,kind:'area'},
+      {id:uid(),label:'Bühnentraverse',x:1.6,y:1.2,w:8.8,h:0.3,kind:'truss'},
+      {id:uid(),label:'Fronttraverse',x:3.2,y:5.2,w:5.6,h:0.3,kind:'truss'}
+    ],
+    profiles: JSON.parse(JSON.stringify(DEFAULT_PROFILES)),
+    fixtures:f, groups:[], scenes:[], live:{}, fade:1.5, master:1
+  };
+}
+
+/* =====================================================================
+   Zustand
+   ===================================================================== */
+let show = null;
+let sel = new Set();
+let multi = false;
+let editMode = false;
+let blackout = false;
+let calib = null;              // {pts:[]}
+let bgUrl = null;              // aktuelle Bildquelle des Plans
+let bgLocalData = null;        // dataURL, solange nicht auf Zentrale
+let fadeJob = null;
+const $ = id => document.getElementById(id);
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg,ms=2200){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',ms); }
+
+function prof(fx){ return show.profiles[fx.prof] || {name:'?',shape:'par',size:0.3,beam:30,ch:[]}; }
+function has(fx,role){ return prof(fx).ch.some(c=>c.r===role); }
+function hasColor(fx){ return prof(fx).ch.some(c=>COLOR_ROLES.includes(c.r)); }
+function st(fx){
+  let s = show.live[fx.id];
+  if(!s){ s = show.live[fx.id] = {i:0,r:0,g:0,b:0,w:0,a:0,uv:0,st:0}; applyPreset(fx,s,'weiss'); }
+  return s;
+}
+
+/* =====================================================================
+   Speichern: lokal + Zentrale
+   ===================================================================== */
+const LS_KEY='lichtpult.show.v1', LS_HOST='lichtpult.host';
+function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
+function lsSet(k,v){ try{localStorage.setItem(k,v);return true;}catch(e){return false;} }
+
+let saveTimer=null, remoteDirty=false;
+function changed(structural){
+  if(structural) remoteDirty=true;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveAll,1200);
+}
+function showForStore(withBg){
+  const s = JSON.parse(JSON.stringify(show));
+  if(s.room.bg){
+    if(withBg && bgLocalData) s.room.bg.data = bgLocalData;
+    else delete s.room.bg.data;
+  }
+  return s;
+}
+async function saveAll(){
+  const ok = lsSet(LS_KEY, JSON.stringify(showForStore(true)));
+  if(!ok) lsSet(LS_KEY, JSON.stringify(showForStore(false)));
+  if(api.ok){
+    try{
+      if(bgLocalData && show.room.bg && show.room.bg.src!=='server'){
+        await uploadBg(bgLocalData);
+      }
+      await fetch(api.base+'/api/show',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(showForStore(false))});
+      remoteDirty=false;
+      $('saveInfo').textContent='Auf der Zentrale gespeichert: '+new Date().toLocaleTimeString('de-DE');
+    }catch(e){ $('saveInfo').textContent='Speichern auf der Zentrale fehlgeschlagen – lokal gesichert.'; }
+  } else {
+    $('saveInfo').textContent = 'Im Browser gespeichert (keine Zentrale verbunden).';
+  }
+}
+async function uploadBg(dataUrl){
+  const blob = await (await fetch(dataUrl)).blob();
+  const fd = new FormData();
+  const ext = (blob.type.split('/')[1]||'bin').replace('svg+xml','svg');
+  fd.append('file', blob, 'plan.'+ext);
+  await fetch(api.base+'/api/bg',{method:'POST',body:fd});
+  show.room.bg.src='server';
+}
+
+/* =====================================================================
+   Verbindung zur Zentrale
+   ===================================================================== */
+const api = { ok:false, base:'', host:'' };
+let ws=null, wsOk=false;
+
+function pickHost(){
+  const manual = lsGet(LS_HOST);
+  if(location.protocol==='http:' && location.hostname) return location.host;
+  return manual || '';
+}
+async function probe(host){
+  if(!host) return false;
+  if(location.protocol==='https:') return false;   // Browser sperrt http-Zugriffe aus https-Seiten
+  const base = location.host===host ? '' : 'http://'+host;
+  try{
+    const ctl = new AbortController(); const t=setTimeout(()=>ctl.abort(),2500);
+    const r = await fetch(base+'/api/config',{signal:ctl.signal}); clearTimeout(t);
+    if(!r.ok) return false;
+    const c = await r.json();
+    api.ok=true; api.base=base; api.host=host; api.cfg=c;
+    return true;
+  }catch(e){ return false; }
+}
+function connectWs(){
+  if(!api.ok) return;
+  const h = api.host.split(':')[0];
+  try{ ws = new WebSocket('ws://'+h+':81/'); }catch(e){ setTimeout(connectWs,2000); return; }
+  ws.binaryType='arraybuffer';
+  ws.onopen=()=>{ wsOk=true; lastSent=null; connUi(); };
+  ws.onclose=()=>{ wsOk=false; connUi(); setTimeout(connectWs,2000); };
+  ws.onerror=()=>{ try{ws.close();}catch(e){} };
+}
+function connUi(){
+  const d=$('connDot'), t=$('connText');
+  d.className='dot'+(wsOk?' ok':(api.ok?'':' demo'));
+  t.textContent = wsOk ? ('Verbunden · '+(api.cfg?api.cfg.name:api.host)) : (api.ok ? 'Verbinde …' : 'Demo (ohne Zentrale)');
+}
+
+/* =====================================================================
+   DMX berechnen und senden
+   ===================================================================== */
+let lastSent=null, lastSendT=0;
+function effInt(s){ return blackout ? 0 : s.i * show.master; }
+function buildDmx(){
+  const out = new Uint8Array(512);
+  for(const fx of show.fixtures){
+    const p=prof(fx), s=st(fx), I=effInt(s);
+    const hasDim = p.ch.some(c=>c.r==='dim');
+    const k = hasDim ? 1 : I;
+    p.ch.forEach((c,idx)=>{
+      const a = fx.addr-1+idx; if(a<0||a>511) return;
+      let v=0;
+      switch(c.r){
+        case 'dim': v=I*255; break;
+        case 'r': case 'g': case 'b': case 'w': case 'a': case 'uv': v=s[c.r]*k; break;
+        case 'strobe': v=(I>0? s.st:0); break;
+        case 'fix': v=c.v||0; break;
+        default: v=0;
+      }
+      out[a]=clamp(Math.round(v),0,255);
+    });
+  }
+  return out;
+}
+function sendLoop(t){
+  if(fadeJob) stepFade(t);
+  const now = performance.now();
+  if(wsOk && ws && ws.readyState===1){
+    const d = buildDmx();
+    let diff = !lastSent;
+    if(!diff) for(let i=0;i<512;i++){ if(d[i]!==lastSent[i]){diff=true;break;} }
+    if((diff && now-lastSendT>33) || now-lastSendT>1000){
+      const pkt=new Uint8Array(514); pkt[0]=0; pkt[1]=0; pkt.set(d,2);
+      ws.send(pkt.buffer); lastSent=d; lastSendT=now;
+    }
+  }
+  requestAnimationFrame(sendLoop);
+}
+
+/* =====================================================================
+   Farben
+   ===================================================================== */
+const PRESETS = [
+  {k:'rot',n:'Rot',c:[255,0,0]},{k:'orange',n:'Orange',c:[255,90,0]},{k:'gelb',n:'Gelb',c:[255,190,0]},
+  {k:'gruen',n:'Grün',c:[0,255,0]},{k:'cyan',n:'Cyan',c:[0,255,220]},{k:'blau',n:'Blau',c:[0,0,255]},
+  {k:'lila',n:'Lila',c:[120,0,255]},{k:'magenta',n:'Magenta',c:[255,0,200]},{k:'pink',n:'Pink',c:[255,40,110]},
+  {k:'weiss',n:'Weiß',c:[245,248,255]},{k:'warm',n:'Warm',c:[255,206,150]},{k:'uv',n:'UV',c:[110,40,255]}
+];
+function applyPreset(fx,s,key){
+  const hw=has(fx,'w'), ha=has(fx,'a'), hu=has(fx,'uv');
+  s.w=0; s.a=0; s.uv=0;
+  const p = PRESETS.find(x=>x.k===key);
+  if(key==='weiss'){ if(hw){s.r=s.g=s.b=0;s.w=255;} else {s.r=s.g=s.b=255;} return; }
+  if(key==='warm'){
+    if(hw&&ha){s.r=s.g=s.b=0;s.w=255;s.a=150;}
+    else if(hw){s.r=200;s.g=70;s.b=0;s.w=255;}
+    else {s.r=255;s.g=150;s.b=60;}
+    return;
+  }
+  if(key==='uv'){ if(hu){s.r=s.g=s.b=0;s.uv=255;} else {s.r=90;s.g=0;s.b=255;} return; }
+  if(key==='orange' && ha){ s.r=255; s.g=30; s.b=0; s.a=255; return; }
+  [s.r,s.g,s.b]=p.c;
+}
+function rgb2hsv(r,g,b){
+  r/=255; g/=255; b/=255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
+  let h=0;
+  if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
+  return {h, s: mx? d/mx : 0, v:mx};
+}
+function hsv2rgb(h,s,v){
+  const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c;
+  let r,g,b;
+  if(h<60)[r,g,b]=[c,x,0]; else if(h<120)[r,g,b]=[x,c,0]; else if(h<180)[r,g,b]=[0,c,x];
+  else if(h<240)[r,g,b]=[0,x,c]; else if(h<300)[r,g,b]=[x,0,c]; else [r,g,b]=[c,0,x];
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+// Anzeigefarbe auf der virtuellen Bühne (ohne Helligkeit)
+function dispRGB(fx,s){
+  if(!hasColor(fx)) return [255,214,170];
+  let r=s.r + s.w + s.a + s.uv*0.3, g=s.g + s.w*0.97 + s.a*0.55, b=s.b + s.w*0.92 + s.uv*0.75;
+  const m=Math.max(r,g,b,1);
+  if(m>255){ r=r*255/m; g=g*255/m; b=b*255/m; }
+  // auf volle Sättigung der Darstellung strecken
+  const m2=Math.max(r,g,b);
+  if(m2>0){ const f=255/m2; r*=f; g*=f; b*=f; }
+  return [Math.round(r),Math.round(g),Math.round(b)];
+}
+function colorAmount(fx,s){
+  if(!hasColor(fx)) return 1;
+  return clamp(Math.max(s.r,s.g,s.b,s.w,s.a,s.uv)/255,0,1);
+}
+
+/* =====================================================================
+   Virtuelle Bühne (SVG, Maßeinheit Meter)
+   ===================================================================== */
+const svg = $('stage');
+const view = {x:-1, y:-1, s:60};          // s = Pixel pro Meter
+let els = {};                              // Element-Referenzen je Scheinwerfer
+
+function svgSize(){ const r=svg.getBoundingClientRect(); return {w:r.width||600,h:r.height||400,l:r.left,t:r.top}; }
+function applyView(){
+  const z=svgSize();
+  svg.setAttribute('viewBox',`${view.x} ${view.y} ${z.w/view.s} ${z.h/view.s}`);
+}
+function toWorld(cx,cy){ const z=svgSize(); return {x:view.x+(cx-z.l)/view.s, y:view.y+(cy-z.t)/view.s}; }
+function bgBox(){
+  const bg=show.room.bg; if(!bg) return null;
+  return {x:bg.x||0, y:bg.y||0, w:bg.wm, h:bg.wm*bg.ar};
+}
+function contentBounds(){
+  let x0=0,y0=0,x1=show.room.w,y1=show.room.d;
+  const b=bgBox(); if(b){x0=b.x;y0=b.y;x1=b.x+b.w;y1=b.y+b.h;}
+  for(const f of show.fixtures){x0=Math.min(x0,f.x-.5);y0=Math.min(y0,f.y-.5);x1=Math.max(x1,f.x+.5);y1=Math.max(y1,f.y+.5);}
+  return {x0,y0,x1,y1};
+}
+function fitView(){
+  const z=svgSize(), b=contentBounds(), pad=0.8;
+  const w=b.x1-b.x0+2*pad, h=b.y1-b.y0+2*pad;
+  view.s = Math.min(z.w/w, z.h/h);
+  view.x = b.x0-pad - (z.w/view.s - w)/2;
+  view.y = b.y0-pad - (z.h/view.s - h)/2;
+  applyView();
+}
+function zoomAt(f,cx,cy){
+  const z=svgSize(); if(cx==null){cx=z.l+z.w/2;cy=z.t+z.h/2;}
+  const p=toWorld(cx,cy);
+  view.s=clamp(view.s*f,8,600);
+  view.x=p.x-(cx-z.l)/view.s; view.y=p.y-(cy-z.t)/view.s;
+  applyView();
+}
+
+function dirVec(rot){ const a=rot*Math.PI/180; return {x:Math.sin(a), y:-Math.cos(a)}; }
+
+function renderStage(){
+  const R=show.room, b=bgBox();
+  let h='<defs>';
+  for(const fx of show.fixtures) h+=`<linearGradient id="g_${fx.id}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></linearGradient>`;
+  h+='</defs>';
+  // Raum / Plan
+  if(b && bgUrl){
+    const inv = R.bg.inv!==false, op=(R.bg.op??70)/100;
+    h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${inv?'#15171c':'#fff'}" opacity="${inv?1:op*0.9}"/>`;
+    h+=`<image href="${esc(bgUrl)}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none" opacity="${op}" style="pointer-events:none;${inv?'filter:invert(1) hue-rotate(180deg)':''}"/>`;
+  } else {
+    h+=`<rect x="0" y="0" width="${R.w}" height="${R.d}" fill="#15171c" stroke="#3a404b" stroke-width="0.06"/>`;
+  }
+  if(R.grid){
+    const gb = b || {x:0,y:0,w:R.w,h:R.d};
+    let p='';
+    for(let x=Math.ceil(gb.x); x<=gb.x+gb.w; x++) p+=`M${x} ${gb.y}V${gb.y+gb.h}`;
+    for(let y=Math.ceil(gb.y); y<=gb.y+gb.h; y++) p+=`M${gb.x} ${y}H${gb.x+gb.w}`;
+    h+=`<path d="${p}" stroke="${b?'#4c8dff':'#262a32'}" stroke-opacity="${b?0.25:1}" stroke-width="0.015" fill="none" style="pointer-events:none"/>`;
+  }
+  // Flächen/Traversen
+  for(const o of show.objects){
+    const truss=o.kind==='truss';
+    h+=`<g data-obj="${o.id}" class="obj">`;
+    h+=`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${truss?'#4a5160':'#1d2027'}" fill-opacity="${truss?0.9:0.75}" stroke="${editMode&&sel.has('o:'+o.id)?'#f0b43c':(truss?'#7a8394':'#3a404b')}" stroke-width="${truss?0.03:0.04}" ${truss?'stroke-dasharray="0.15 0.08"':''}/>`;
+    if(!truss) h+=`<text x="${o.x+0.15}" y="${o.y+0.35}" font-size="0.28" fill="#6c7380" style="pointer-events:none">${esc(o.label)}</text>`;
+    h+=`</g>`;
+  }
+  // Lichtkegel
+  h+='<g id="beams" style="pointer-events:none">';
+  for(const fx of show.fixtures){
+    const p=prof(fx), d=dirVec(fx.rot||0), L=p.shape==='bar'?2.2:3.6;
+    const half=(p.beam||30)/2*Math.PI/180, sp=Math.tan(half)*L;
+    const n={x:-d.y,y:d.x};
+    const w0=p.shape==='bar'?p.size/2:0.08;
+    const pts=[[fx.x+n.x*w0,fx.y+n.y*w0],[fx.x+d.x*L+n.x*(sp+w0),fx.y+d.y*L+n.y*(sp+w0)],[fx.x+d.x*L-n.x*(sp+w0),fx.y+d.y*L-n.y*(sp+w0)],[fx.x-n.x*w0,fx.y-n.y*w0]];
+    h+=`<path id="beam_${fx.id}" d="M${pts.map(q=>q[0].toFixed(3)+' '+q[1].toFixed(3)).join('L')}Z" fill="url(#g_${fx.id})"/>`;
+  }
+  h+='</g>';
+  // Scheinwerfer
+  for(const fx of show.fixtures){
+    const p=prof(fx), selc=sel.has(fx.id);
+    h+=`<g data-fx="${fx.id}" transform="translate(${fx.x} ${fx.y}) rotate(${fx.rot||0})" style="cursor:pointer">`;
+    const stroke = selc ? '#ffffff' : '#5b6270', sw = selc?0.06:0.03;
+    if(p.shape==='bar') h+=`<rect id="body_${fx.id}" x="${-p.size/2}" y="-0.09" width="${p.size}" height="0.18" rx="0.04" stroke="${stroke}" stroke-width="${sw}"/>`;
+    else if(p.shape==='flood') h+=`<rect id="body_${fx.id}" x="-0.2" y="-0.14" width="0.4" height="0.28" rx="0.05" stroke="${stroke}" stroke-width="${sw}"/>`;
+    else if(p.shape==='spot') h+=`<rect id="body_${fx.id}" x="-0.13" y="-0.22" width="0.26" height="0.44" rx="0.06" stroke="${stroke}" stroke-width="${sw}"/>`;
+    else h+=`<circle id="body_${fx.id}" r="0.19" stroke="${stroke}" stroke-width="${sw}"/>`;
+    // Richtungsmarke
+    h+=`<path d="M-0.07 ${p.shape==='bar'?-0.09:-0.2} L0 ${p.shape==='bar'?-0.2:-0.31} L0.07 ${p.shape==='bar'?-0.09:-0.2}Z" fill="${selc?'#fff':'#8d94a0'}"/>`;
+    // unsichtbare, größere Trefferfläche für Finger
+    h+=`<circle r="${Math.max(0.35,p.shape==='bar'?p.size/2:0)}" fill="transparent"/>`;
+    h+=`</g>`;
+    const ly = fx.y + (p.shape==='bar'?0.42:0.5);
+    h+=`<text x="${fx.x}" y="${ly}" font-size="0.22" text-anchor="middle" fill="${selc?'#fff':'#aab0bb'}" style="pointer-events:none;paint-order:stroke" stroke="#0b0c0f" stroke-width="0.06">${esc(fx.name)}</text>`;
+    h+=`<text x="${fx.x}" y="${ly+0.22}" font-size="0.16" text-anchor="middle" fill="#6c7380" style="pointer-events:none">${fx.addr}</text>`;
+  }
+  // Drehgriff
+  if(editMode && sel.size===1){
+    const fx=show.fixtures.find(f=>sel.has(f.id));
+    if(fx){
+      const d=dirVec(fx.rot||0), hx=fx.x+d.x*0.9, hy=fx.y+d.y*0.9;
+      h+=`<line x1="${fx.x}" y1="${fx.y}" x2="${hx}" y2="${hy}" stroke="#f0b43c" stroke-width="0.03" style="pointer-events:none"/>`;
+      h+=`<circle data-rot="${fx.id}" cx="${hx}" cy="${hy}" r="0.17" fill="#f0b43c" stroke="#111" stroke-width="0.03" style="cursor:grab"/>`;
+    }
+  }
+  // Größengriff für Flächen
+  if(editMode){
+    for(const o of show.objects) if(sel.has('o:'+o.id))
+      h+=`<rect data-resize="${o.id}" x="${o.x+o.w-0.15}" y="${o.y+o.h-0.15}" width="0.3" height="0.3" fill="#f0b43c" stroke="#111" stroke-width="0.03"/>`;
+  }
+  // Kalibrierpunkte
+  if(calib) for(const q of calib.pts) h+=`<circle cx="${q.x}" cy="${q.y}" r="0.12" fill="#ff5c5c" stroke="#fff" stroke-width="0.03"/>`;
+  svg.innerHTML=h;
+  els={};
+  for(const fx of show.fixtures){
+    const g=svg.querySelector('#g_'+fx.id);
+    els[fx.id]={body:svg.querySelector('#body_'+fx.id), beam:svg.querySelector('#beam_'+fx.id), stops:g?g.querySelectorAll('stop'):[], grad:g};
+  }
+  updateGradients();
+  updateColors();
+}
+function updateGradients(){
+  for(const fx of show.fixtures){
+    const e=els[fx.id]; if(!e||!e.grad) continue;
+    const p=prof(fx), d=dirVec(fx.rot||0), L=p.shape==='bar'?2.2:3.6;
+    e.grad.setAttribute('x1',fx.x); e.grad.setAttribute('y1',fx.y);
+    e.grad.setAttribute('x2',fx.x+d.x*L); e.grad.setAttribute('y2',fx.y+d.y*L);
+  }
+}
+function updateColors(){
+  for(const fx of show.fixtures){
+    const e=els[fx.id]; if(!e) continue;
+    const s=st(fx), I=effInt(s)*colorAmount(fx,s), c=dispRGB(fx,s);
+    const col=`rgb(${c[0]},${c[1]},${c[2]})`;
+    // Gehäuse: dunkel, wenn aus – farbig, wenn an
+    const k=0.25+0.75*I;
+    e.body.setAttribute('fill', I>0.01 ? `rgb(${Math.round(c[0]*k)},${Math.round(c[1]*k)},${Math.round(c[2]*k)})` : '#23262d');
+    if(e.stops.length){
+      e.stops[0].setAttribute('stop-color',col); e.stops[1].setAttribute('stop-color',col);
+      e.stops[0].setAttribute('stop-opacity',(0.6*I).toFixed(3));
+    }
+  }
+}
+
+/* ---------- Zeigersteuerung: tippen, ziehen, drehen, verschieben, zoomen */
+const ptrs=new Map();
+let drag=null;   // {kind:'pan'|'fx'|'rot'|'obj'|'resize'|'pinch', ...}
+function hitInfo(target){
+  const r=target.closest('[data-rot]'); if(r) return {kind:'rot',id:r.dataset.rot};
+  const z=target.closest('[data-resize]'); if(z) return {kind:'resize',id:z.dataset.resize};
+  const f=target.closest('[data-fx]'); if(f) return {kind:'fx',id:f.dataset.fx};
+  const o=target.closest('[data-obj]'); if(o) return {kind:'obj',id:o.dataset.obj};
+  return {kind:'none'};
+}
+svg.addEventListener('pointerdown',e=>{
+  svg.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){
+    const [a,b]=[...ptrs.values()];
+    drag={kind:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),s0:view.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,w0:toWorld((a.x+b.x)/2,(a.y+b.y)/2)};
+    return;
+  }
+  const w=toWorld(e.clientX,e.clientY);
+  if(calib){ calib.pts.push(w); renderStage(); if(calib.pts.length===2) finishCalib(); return; }
+  const hi=hitInfo(e.target);
+  drag={kind:hi.kind,id:hi.id,sx:e.clientX,sy:e.clientY,w0:w,moved:false,vx:view.x,vy:view.y};
+  if(editMode && hi.kind==='fx'){
+    if(!sel.has(hi.id)){ if(!multi) sel.clear(); sel.add(hi.id); renderStage(); renderPanel(); }
+    drag.start = show.fixtures.filter(f=>sel.has(f.id)).map(f=>({f,x:f.x,y:f.y}));
+  } else if(editMode && hi.kind==='obj'){
+    const key='o:'+hi.id;
+    if(!sel.has(key)){ sel.clear(); sel.add(key); renderStage(); renderPanel(); }
+    const o=show.objects.find(x=>x.id===hi.id); drag.o=o; drag.ox=o.x; drag.oy=o.y;
+  } else if(hi.kind==='resize'){
+    const o=show.objects.find(x=>x.id===hi.id); drag.o=o; drag.ow=o.w; drag.oh=o.h;
+  } else if(hi.kind==='obj' || hi.kind==='none'){
+    drag.kind='pan';
+    drag.wasEmpty=true;
+  }
+});
+svg.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!drag) return;
+  if(drag.kind==='pinch' && ptrs.size>=2){
+    const [a,b]=[...ptrs.values()];
+    const d=Math.hypot(a.x-b.x,a.y-b.y), z=svgSize();
+    view.s=clamp(drag.s0*d/drag.d0,8,600);
+    const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+    view.x=drag.w0.x-(cx-z.l)/view.s; view.y=drag.w0.y-(cy-z.t)/view.s;
+    applyView(); return;
+  }
+  const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+  if(!drag.moved && Math.hypot(dx,dy)>6) drag.moved=true;
+  if(!drag.moved) return;
+  const w=toWorld(e.clientX,e.clientY);
+  if(drag.kind==='pan'){
+    view.x=drag.vx-dx/view.s; view.y=drag.vy-dy/view.s; applyView();
+  } else if(drag.kind==='fx' && editMode){
+    const ddx=w.x-drag.w0.x, ddy=w.y-drag.w0.y;
+    for(const q of drag.start){ q.f.x=Math.round((q.x+ddx)*20)/20; q.f.y=Math.round((q.y+ddy)*20)/20; }
+    renderStage();
+  } else if(drag.kind==='rot'){
+    const fx=show.fixtures.find(f=>f.id===drag.id);
+    let a=Math.atan2(w.x-fx.x, -(w.y-fx.y))*180/Math.PI; if(a<0)a+=360;
+    fx.rot=Math.round(a/5)*5%360; renderStage();
+  } else if(drag.kind==='obj' && editMode){
+    drag.o.x=Math.round((drag.ox+w.x-drag.w0.x)*20)/20; drag.o.y=Math.round((drag.oy+w.y-drag.w0.y)*20)/20; renderStage();
+  } else if(drag.kind==='resize'){
+    drag.o.w=Math.max(0.2,Math.round((drag.ow+w.x-drag.w0.x)*20)/20); drag.o.h=Math.max(0.1,Math.round((drag.oh+w.y-drag.w0.y)*20)/20); renderStage();
+  }
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);
+  if(!drag) return;
+  if(drag.kind==='pinch'){ if(ptrs.size<2) drag=null; return; }
+  if(!drag.moved){
+    if(drag.kind==='fx'){
+      if(editMode){ if(!multi){ sel.clear(); sel.add(drag.id);} }
+      else if(multi){ sel.has(drag.id)?sel.delete(drag.id):sel.add(drag.id); }
+      else { sel.clear(); sel.add(drag.id); }
+      renderStage(); renderPanel();
+    } else if(drag.wasEmpty && !multi){
+      if(sel.size){ sel.clear(); renderStage(); renderPanel(); }
+    }
+  } else if(['fx','rot','obj','resize'].includes(drag.kind)){
+    changed(true); if(curTab==='aufbau') renderSetup();
+  }
+  drag=null;
+}
+svg.addEventListener('pointerup',endPtr);
+svg.addEventListener('pointercancel',endPtr);
+svg.addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY); },{passive:false});
+$('zIn').onclick=()=>zoomAt(1.3); $('zOut').onclick=()=>zoomAt(1/1.3); $('zFit').onclick=fitView;
+window.addEventListener('resize',()=>applyView());
+
+/* =====================================================================
+   Panel: Licht
+   ===================================================================== */
+let curTab='licht';
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab));
+  curTab=b.dataset.tab; renderPanel();
+});
+function selFx(){ return show.fixtures.filter(f=>sel.has(f.id)); }
+function setForSel(fn){
+  stopFade();
+  for(const fx of selFx()) fn(st(fx),fx);
+  updateColors(); changed(false);
+}
+function renderPanel(){
+  if(curTab==='licht') renderLicht();
+  else if(curTab==='szenen') renderScenes();
+  else if(curTab==='aufbau') renderSetup();
+  else if(curTab==='knoten') pollNodes();
+}
+function renderLicht(){
+  const fs=selFx();
+  $('selMulti').classList.toggle('on',multi);
+  $('selInfo').textContent = fs.length ? (fs.length===1?fs[0].name:fs.length+' ausgewählt') : '';
+  $('groupChips').innerHTML = show.groups.map(g=>`<button class="chip small" data-grp="${g.id}">${esc(g.name)}</button>`).join('');
+  $('ctrl').classList.toggle('hidden',!fs.length);
+  $('noSel').classList.toggle('hidden',!!fs.length);
+  if(!fs.length) return;
+  const f0=fs[0], s0=st(f0);
+  $('cI').value=Math.round(s0.i*100); $('cIv').textContent=Math.round(s0.i*100)+' %';
+  const anyColor=fs.some(hasColor);
+  $('colorSec').classList.toggle('hidden',!anyColor);
+  if(anyColor){
+    const fc=fs.find(hasColor), sc=st(fc);
+    const hsv=rgb2hsv(sc.r,sc.g,sc.b);
+    $('hue').value=Math.round(hsv.h); $('hueV').textContent=Math.round(hsv.h)+'°';
+    $('sat').value=Math.round(hsv.s*100); $('satV').textContent=Math.round(hsv.s*100)+' %';
+    const roles=COLOR_ROLES.filter(r=>fs.some(f=>has(f,r)));
+    $('fineSliders').innerHTML=roles.map(r=>`<div class="slider"><span>${ROLES[r]}</span><input type="range" min="0" max="255" data-role="${r}" value="${sc[r]}"><span>${sc[r]}</span></div>`).join('');
+  }
+  const anyStrobe=fs.some(f=>has(f,'strobe'));
+  $('strobeSec').classList.toggle('hidden',!anyStrobe);
+  if(anyStrobe){ const fsb=fs.find(f=>has(f,'strobe')); $('cSt').value=st(fsb).st; $('cStv').textContent=st(fsb).st; }
+  renderDmxTable();
+}
+function renderDmxTable(){
+  const fs=selFx();
+  if(fs.length!==1 || !$('dmxDet').open){ $('dmxTable').innerHTML=''; return; }
+  const fx=fs[0], d=buildDmx(), p=prof(fx);
+  $('dmxTable').innerHTML='<table class="dmx">'+p.ch.map((c,i)=>`<tr><td>Kanal ${fx.addr+i}</td><td>${ROLES[c.r]||c.r}</td><td>${d[fx.addr-1+i]??''}</td></tr>`).join('')+'</table>';
+}
+$('dmxDet').addEventListener('toggle',renderDmxTable);
+$('swatches').innerHTML=PRESETS.map(p=>{ const l=0.3*p.c[0]+0.59*p.c[1]+0.11*p.c[2];
+  return `<button class="sw" data-pre="${p.k}" style="background:rgb(${p.c});color:${l<110?'rgba(255,255,255,.9)':'rgba(0,0,0,.75)'};text-shadow:none">${p.n}</button>`; }).join('');
+$('swatches').onclick=e=>{ const b=e.target.closest('[data-pre]'); if(!b)return;
+  setForSel((s,fx)=>{ applyPreset(fx,s,b.dataset.pre); if(s.i===0) s.i=1; }); renderLicht(); };
+$('cI').oninput=e=>{ const v=e.target.value/100; setForSel(s=>s.i=v); $('cIv').textContent=e.target.value+' %'; };
+document.querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{ const v=b.dataset.int/100; setForSel(s=>s.i=v); renderLicht(); });
+function hueSat(){
+  const h=+$('hue').value, s=$('sat').value/100;
+  $('hueV').textContent=h+'°'; $('satV').textContent=Math.round(s*100)+' %';
+  setForSel((st_,fx)=>{
+    if(!hasColor(fx)) return;
+    const [r,g,b]=hsv2rgb(h,s,1);
+    // Weißanteil auf die W-LED legen, wenn vorhanden (sattere, hellere Mischung)
+    if(has(fx,'w')){ const wv=Math.min(r,g,b); st_.r=r-wv; st_.g=g-wv; st_.b=b-wv; st_.w=wv; }
+    else { st_.r=r; st_.g=g; st_.b=b; st_.w=0; }
+    st_.a=0; st_.uv=0;
+  });
+}
+$('hue').oninput=()=>{ if(+$('sat').value===0) $('sat').value=100; hueSat(); }; $('sat').oninput=hueSat;
+$('fineSliders').addEventListener('input',e=>{
+  const r=e.target.dataset.role; if(!r) return;
+  const v=+e.target.value; e.target.nextElementSibling.textContent=v;
+  setForSel((s,fx)=>{ if(has(fx,r)) s[r]=v; });
+});
+$('cSt').oninput=e=>{ const v=+e.target.value; $('cStv').textContent=v; setForSel((s,fx)=>{ if(has(fx,'strobe')) s.st=v; }); };
+$('selAll').onclick=()=>{ show.fixtures.forEach(f=>sel.add(f.id)); [...sel].filter(k=>k.startsWith('o:')).forEach(k=>sel.delete(k)); renderStage(); renderPanel(); };
+$('selNone').onclick=()=>{ sel.clear(); renderStage(); renderPanel(); };
+$('selMulti').onclick=()=>{ multi=!multi; renderLicht(); toast(multi?'Mehrfachauswahl: Antippen fügt hinzu oder entfernt':'Einzelauswahl'); };
+$('groupChips').onclick=e=>{ const b=e.target.closest('[data-grp]'); if(!b)return;
+  const g=show.groups.find(x=>x.id===b.dataset.grp); sel=new Set(g.fixtures.filter(id=>show.fixtures.some(f=>f.id===id))); renderStage(); renderPanel(); };
+
+/* Master & Blackout */
+$('master').oninput=e=>{ show.master=e.target.value/100; $('masterVal').textContent=e.target.value+' %'; updateColors(); changed(false); };
+$('btnBlack').onclick=()=>{ blackout=!blackout; $('btnBlack').classList.toggle('on',blackout); updateColors(); };
+$('btnEdit').onclick=()=>{
+  editMode=!editMode; $('btnEdit').classList.toggle('on',editMode); $('editBadge').style.display=editMode?'block':'none';
+  if(!editMode) [...sel].filter(k=>k.startsWith('o:')).forEach(k=>sel.delete(k));
+  renderStage();
+};
+
+/* =====================================================================
+   Szenen
+   ===================================================================== */
+function fadeSec(){ const v=+$('fade').value; return v/10; }
+$('fade').oninput=()=>{ show.fade=fadeSec(); $('fadeV').textContent=show.fade.toFixed(1)+' s'; changed(false); };
+function renderScenes(){
+  $('fade').value=Math.round((show.fade??1.5)*10); $('fadeV').textContent=(show.fade??1.5).toFixed(1)+' s';
+  $('sceneList').innerHTML = show.scenes.length ? show.scenes.map(s=>`
+    <div class="card scene">
+      <span class="nm">${esc(s.name)}</span>
+      <button class="pri" data-go="${s.id}">Abrufen</button>
+      <button class="small" data-upd="${s.id}" title="Mit aktuellem Zustand überschreiben">⟳</button>
+      <button class="small danger" data-del="${s.id}" title="Löschen">✕</button>
+    </div>`).join('') : '<p class="mut">Noch keine Szenen gespeichert.</p>';
+}
+$('sceneList').onclick=async e=>{
+  const go=e.target.closest('[data-go]'), up=e.target.closest('[data-upd]'), del=e.target.closest('[data-del]');
+  if(go){ const s=show.scenes.find(x=>x.id===go.dataset.go); startFade(s.states, show.fade??1.5); toast('Szene „'+s.name+'“'); }
+  if(up){ const s=show.scenes.find(x=>x.id===up.dataset.upd); s.states=JSON.parse(JSON.stringify(show.live)); changed(true); toast('Szene aktualisiert'); }
+  if(del){ const s=show.scenes.find(x=>x.id===del.dataset.del); if(await askYes('Szene „'+s.name+'“ löschen?')){ show.scenes=show.scenes.filter(x=>x!==s); changed(true); renderScenes(); } }
+};
+$('sceneAdd').onclick=()=>{
+  const n=$('sceneName').value.trim()||('Szene '+(show.scenes.length+1));
+  show.fixtures.forEach(st);
+  show.scenes.push({id:uid(),name:n,states:JSON.parse(JSON.stringify(show.live))});
+  $('sceneName').value=''; changed(true); renderScenes(); toast('Szene gespeichert');
+};
+$('allOff').onclick=()=>{ const to={}; for(const fx of show.fixtures){ to[fx.id]={...st(fx),i:0}; } startFade(to, show.fade??1.5); };
+
+const KEYS=['i','r','g','b','w','a','uv','st'];
+function startFade(target,sec){
+  const from={};
+  for(const fx of show.fixtures) from[fx.id]={...st(fx)};
+  if(sec<=0){ for(const id in target) if(show.live[id]) Object.assign(show.live[id],target[id]); updateColors(); renderPanel(); changed(false); return; }
+  fadeJob={from,to:target,t0:performance.now(),dur:sec*1000};
+}
+function stepFade(t){
+  const k=clamp((performance.now()-fadeJob.t0)/fadeJob.dur,0,1);
+  for(const id in fadeJob.to){
+    const a=fadeJob.from[id], b=fadeJob.to[id], s=show.live[id]; if(!a||!s) continue;
+    for(const key of KEYS){
+      const va=a[key]??0, vb=b[key]??0;
+      s[key]= key==='i' ? va+(vb-va)*k : Math.round(va+(vb-va)*k);
+    }
+  }
+  updateColors();
+  if(k>=1){ fadeJob=null; renderPanel(); changed(false); }
+}
+function stopFade(){ fadeJob=null; }
+
+/* =====================================================================
+   Aufbau
+   ===================================================================== */
+function addrConflicts(){
+  const msgs=[], used=new Array(513).fill(null);
+  for(const fx of show.fixtures){
+    const n=prof(fx).ch.length, end=fx.addr+n-1;
+    if(fx.addr<1||end>512){ msgs.push(`${fx.name}: Adresse ${fx.addr}–${end} liegt außerhalb von 1–512.`); continue; }
+    for(let a=fx.addr;a<=end;a++){
+      if(used[a] && used[a]!==fx){ msgs.push(`${fx.name} überschneidet sich mit ${used[a].name} (Kanal ${a}).`); break; }
+      used[a]=fx;
+    }
+  }
+  return msgs;
+}
+function profOptions(selected){
+  return Object.entries(show.profiles).map(([k,p])=>`<option value="${k}" ${k===selected?'selected':''}>${esc(p.name)}</option>`).join('');
+}
+function renderSetup(){
+  const R=show.room, bg=R.bg;
+  $('bgInfo').textContent = bg ? (`Plan: ${bg.name||'Bild'} · ${bg.wm.toFixed(2)} × ${(bg.wm*bg.ar).toFixed(2)} m`) : 'Kein Raumplan geladen. Lade die SVG- oder PNG-Datei aus dem Aufmaß-Tool.';
+  $('bgCtl').classList.toggle('hidden',!bg); $('bgRemove').classList.toggle('hidden',!bg);
+  $('roomCtl').classList.toggle('hidden',!!bg);
+  if(bg){ $('bgW').value=bg.wm.toFixed(2); $('bgOp').value=bg.op??70; $('bgOpV').textContent=(bg.op??70)+' %'; $('bgInv').checked=bg.inv!==false; }
+  $('roomW').value=R.w; $('roomD').value=R.d; $('showGrid').checked=!!R.grid;
+
+  const warn=addrConflicts();
+  $('addrWarn').innerHTML = warn.length ? `<div class="warnbox">⚠ ${warn.map(esc).join('<br>⚠ ')}</div>` : '';
+  $('fixList').innerHTML = show.fixtures.map(fx=>{
+    const n=prof(fx).ch.length;
+    return `<div class="card">
+      <div class="fixrow"><input type="text" value="${esc(fx.name)}" data-fxname="${fx.id}"><button class="small danger" data-fxdel="${fx.id}">✕</button></div>
+      <div class="row"><select data-fxprof="${fx.id}" class="grow">${profOptions(fx.prof)}</select></div>
+      <div class="row"><span class="mut">Adresse</span><input type="number" min="1" max="512" value="${fx.addr}" data-fxaddr="${fx.id}"><span class="mut">bis ${fx.addr+n-1} · ${n} Kan.</span></div>
+    </div>`;}).join('');
+  $('newFixProf').innerHTML=profOptions('rootpar6');
+
+  $('objList').innerHTML = show.objects.map(o=>`<div class="card">
+      <div class="fixrow"><input type="text" value="${esc(o.label)}" data-objname="${o.id}"><button class="small danger" data-objdel="${o.id}">✕</button></div>
+      <div class="row"><select data-objkind="${o.id}"><option value="area" ${o.kind!=='truss'?'selected':''}>Fläche</option><option value="truss" ${o.kind==='truss'?'selected':''}>Traverse</option></select>
+      <input type="number" step="0.05" value="${o.w}" data-objw="${o.id}"><span class="mut">×</span><input type="number" step="0.05" value="${o.h}" data-objh="${o.id}"><span class="mut">m</span></div>
+    </div>`).join('') || '<p class="mut">Keine Flächen.</p>';
+
+  $('groupList').innerHTML = show.groups.map(g=>`<div class="card scene"><span class="nm">${esc(g.name)}</span><span class="mut">${g.fixtures.length} Geräte</span><button class="small danger" data-grpdel="${g.id}">✕</button></div>`).join('') || '<p class="mut">Noch keine Gruppen.</p>';
+
+  const ps=$('profSel'), cur=ps.value && show.profiles[ps.value] ? ps.value : Object.keys(show.profiles)[0];
+  ps.innerHTML=profOptions(cur); renderProfEdit(cur);
+  $('hostIn').value = lsGet(LS_HOST)||'';
+}
+function renderProfEdit(key){
+  const p=show.profiles[key]; if(!p){ $('profEdit').innerHTML=''; return; }
+  const used=show.fixtures.filter(f=>f.prof===key).length;
+  $('profEdit').innerHTML=`
+    <div class="row"><input type="text" class="grow" value="${esc(p.name)}" data-pf="name"></div>
+    ${p.note?`<p class="mut">${esc(p.note)}</p>`:''}
+    <div class="row"><span class="mut">Form</span><select data-pf="shape">${[['par','PAR (rund)'],['flood','Fluter'],['spot','Spot'],['bar','Leiste']].map(([k,n])=>`<option value="${k}" ${p.shape===k?'selected':''}>${n}</option>`).join('')}</select>
+      <span class="mut">Abstrahlwinkel</span><input type="number" min="5" max="120" value="${p.beam}" data-pf="beam"><span class="mut">°</span></div>
+    ${p.shape==='bar'?`<div class="row"><span class="mut">Länge</span><input type="number" step="0.01" value="${p.size}" data-pf="size"><span class="mut">m</span></div>`:''}
+    <h3>Kanäle</h3>
+    ${p.ch.map((c,i)=>`<div class="row"><span class="mut" style="width:22px">${i+1}</span>
+      <select data-ch="${i}" class="grow">${Object.entries(ROLES).map(([k,n])=>`<option value="${k}" ${c.r===k?'selected':''}>${n}</option>`).join('')}</select>
+      ${c.r==='fix'?`<input type="number" min="0" max="255" value="${c.v||0}" data-chv="${i}">`:''}
+      <button class="small" data-chdel="${i}">✕</button></div>`).join('')}
+    <div class="row"><button class="small" id="chAdd">+ Kanal</button>
+      ${used?`<span class="mut">Benutzt von ${used} Gerät(en)</span>`:`<button class="small danger" id="profDel">Profil löschen</button>`}</div>`;
+}
+// Scheinwerferliste
+$('fixList').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.fxname){ show.fixtures.find(f=>f.id===t.dataset.fxname).name=t.value; }
+  if(t.dataset.fxprof){ show.fixtures.find(f=>f.id===t.dataset.fxprof).prof=t.value; delete show.live[t.dataset.fxprof]; }
+  if(t.dataset.fxaddr){ show.fixtures.find(f=>f.id===t.dataset.fxaddr).addr=clamp(parseInt(t.value)||1,1,512); }
+  changed(true); renderStage(); renderSetup();
+});
+$('fixList').addEventListener('click',async e=>{
+  const d=e.target.closest('[data-fxdel]'); if(!d) return;
+  const fx=show.fixtures.find(f=>f.id===d.dataset.fxdel);
+  if(!await askYes(fx.name+' entfernen?')) return;
+  show.fixtures=show.fixtures.filter(f=>f!==fx); delete show.live[fx.id]; sel.delete(fx.id);
+  changed(true); renderStage(); renderSetup();
+});
+$('fixAdd').onclick=()=>{
+  const key=$('newFixProf').value, p=show.profiles[key];
+  let addr=1; for(const f of show.fixtures) addr=Math.max(addr,f.addr+prof(f).ch.length);
+  const c={x:view.x+svgSize().w/view.s/2, y:view.y+svgSize().h/view.s/2};
+  const fx={id:uid(),name:p.name.split('–')[0].trim()+' '+(show.fixtures.filter(f=>f.prof===key).length+1),prof:key,addr:Math.min(addr,512),x:Math.round(c.x*10)/10,y:Math.round(c.y*10)/10,rot:0};
+  show.fixtures.push(fx); sel=new Set([fx.id]);
+  changed(true); renderStage(); renderSetup(); toast('Hinzugefügt – im Bearbeiten-Modus an die richtige Stelle ziehen');
+};
+// Flächen
+$('objList').addEventListener('change',e=>{
+  const t=e.target, id=t.dataset.objname||t.dataset.objkind||t.dataset.objw||t.dataset.objh; if(!id) return;
+  const o=show.objects.find(x=>x.id===id);
+  if(t.dataset.objname) o.label=t.value;
+  if(t.dataset.objkind) o.kind=t.value;
+  if(t.dataset.objw) o.w=Math.max(0.1,+t.value);
+  if(t.dataset.objh) o.h=Math.max(0.05,+t.value);
+  changed(true); renderStage();
+});
+$('objList').addEventListener('click',e=>{
+  const d=e.target.closest('[data-objdel]'); if(!d) return;
+  show.objects=show.objects.filter(o=>o.id!==d.dataset.objdel); changed(true); renderStage(); renderSetup();
+});
+$('objAdd').onclick=()=>{
+  const c={x:view.x+svgSize().w/view.s/2, y:view.y+svgSize().h/view.s/2};
+  show.objects.push({id:uid(),label:'Traverse',kind:'truss',x:Math.round(c.x-1.5),y:Math.round(c.y),w:3,h:0.3});
+  changed(true); renderStage(); renderSetup(); toast('Im Bearbeiten-Modus verschieben, gelber Griff = Größe');
+};
+// Gruppen
+$('groupAdd').onclick=()=>{
+  const ids=selFx().map(f=>f.id); if(!ids.length){ toast('Erst Scheinwerfer auswählen'); return; }
+  show.groups.push({id:uid(),name:$('groupName').value.trim()||('Gruppe '+(show.groups.length+1)),fixtures:ids});
+  $('groupName').value=''; changed(true); renderSetup();
+};
+$('groupList').onclick=e=>{ const d=e.target.closest('[data-grpdel]'); if(!d)return; show.groups=show.groups.filter(g=>g.id!==d.dataset.grpdel); changed(true); renderSetup(); };
+// Profile
+$('profSel').onchange=e=>renderProfEdit(e.target.value);
+$('profNew').onclick=()=>{ const k='p_'+uid(); show.profiles[k]={name:'Neues Profil',shape:'par',size:0.3,beam:30,ch:[{r:'dim'},{r:'r'},{r:'g'},{r:'b'}]}; changed(true); $('profSel').innerHTML=profOptions(k); renderProfEdit(k); };
+$('profDup').onclick=()=>{ const s=$('profSel').value, k='p_'+uid(); show.profiles[k]=JSON.parse(JSON.stringify(show.profiles[s])); show.profiles[k].name+=' (Kopie)'; changed(true); $('profSel').innerHTML=profOptions(k); renderProfEdit(k); };
+$('profEdit').addEventListener('change',e=>{
+  const key=$('profSel').value, p=show.profiles[key], t=e.target;
+  if(t.dataset.pf){ const f=t.dataset.pf; p[f]= (f==='beam'||f==='size') ? +t.value : t.value; }
+  if(t.dataset.ch!=null){ p.ch[+t.dataset.ch]={r:t.value,...(t.value==='fix'?{v:0}:{})}; }
+  if(t.dataset.chv!=null){ p.ch[+t.dataset.chv].v=clamp(+t.value,0,255); }
+  changed(true); renderStage(); renderSetup();
+});
+$('profEdit').addEventListener('click',async e=>{
+  const key=$('profSel').value, p=show.profiles[key];
+  if(e.target.id==='chAdd'){ p.ch.push({r:'zero'}); }
+  else if(e.target.dataset.chdel!=null){ p.ch.splice(+e.target.dataset.chdel,1); }
+  else if(e.target.id==='profDel'){ if(!await askYes('Profil löschen?'))return; delete show.profiles[key]; $('profSel').value=''; }
+  else return;
+  changed(true); renderStage(); renderSetup();
+});
+// Raum
+$('roomW').onchange=e=>{ show.room.w=Math.max(2,+e.target.value); changed(true); renderStage(); };
+$('roomD').onchange=e=>{ show.room.d=Math.max(2,+e.target.value); changed(true); renderStage(); };
+$('showGrid').onchange=e=>{ show.room.grid=e.target.checked; changed(true); renderStage(); };
+$('bgImport').onclick=()=>$('bgFile').click();
+$('bgFile').onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return; e.target.value='';
+  const dataUrl=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+  const img=new Image();
+  img.onload=()=>{
+    let iw=img.naturalWidth||1000, ih=img.naturalHeight||700;
+    const old=show.room.bg;
+    const wm = old ? old.wm : show.room.w;
+    show.room.bg={name:file.name, ar:ih/iw, wm, x:0, y:0, op:old?old.op:70, src:'local'};
+    bgLocalData=dataUrl; bgUrl=dataUrl;
+    changed(true); renderStage(); fitView(); renderSetup();
+    toast('Plan geladen – jetzt den Maßstab festlegen',3500);
+  };
+  img.onerror=()=>toast('Bild konnte nicht gelesen werden');
+  img.src=dataUrl;
+};
+$('bgRemove').onclick=async ()=>{
+  if(!await askYes('Raumplan entfernen?')) return;
+  show.room.bg=null; bgUrl=null; bgLocalData=null;
+  if(api.ok) try{ await fetch(api.base+'/api/bgdel',{method:'POST'}); }catch(e){}
+  changed(true); renderStage(); renderSetup();
+};
+$('bgW').onchange=e=>{ const bg=show.room.bg; if(!bg)return; bg.wm=Math.max(0.5,+e.target.value); changed(true); renderStage(); };
+$('bgOp').oninput=e=>{ show.room.bg.op=+e.target.value; $('bgOpV').textContent=e.target.value+' %'; renderStage(); changed(true); };
+$('bgInv').onchange=e=>{ show.room.bg.inv=e.target.checked; renderStage(); changed(true); };
+$('calib').onclick=()=>{
+  calib={pts:[]}; toast('Tippe zwei Punkte im Plan an, deren Abstand du kennst (z. B. zwei Raumecken).',5000);
+  if(curTab!=='aufbau'){}
+};
+function finishCalib(){
+  const [a,b]=calib.pts; const dm=Math.hypot(a.x-b.x,a.y-b.y);
+  setTimeout(async ()=>{
+    const inp=await askText('Wirklicher Abstand der beiden Punkte in Metern (z. B. 8,45):','');
+    const real=parseFloat(String(inp||'').replace(',','.'));
+    if(real>0 && dm>0.001){
+      const f=real/dm, bg=show.room.bg;
+      // Maßstab um Punkt A, damit A an seiner Stelle bleibt
+      bg.x=a.x+(bg.x-a.x)*f; bg.y=a.y+(bg.y-a.y)*f; bg.wm*=f;
+      changed(true); toast('Maßstab gesetzt: '+bg.wm.toFixed(2)+' m Breite');
+    }
+    calib=null; renderStage(); renderSetup(); fitView();
+  },50);
+}
+// Daten
+$('exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify(showForStore(true),null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='lichtpult-buehne.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('imp').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return; e.target.value='';
+  try{
+    const s=JSON.parse(await f.text());
+    if(!s.fixtures||!s.profiles) throw new Error();
+    if(!await askYes('Aktuelle Bühne durch die Datei ersetzen?')) return;
+    loadShow(s); changed(true); toast('Importiert');
+  }catch(err){ toast('Keine gültige Lichtpult-Datei'); }
+};
+$('saveNow').onclick=()=>{ if(!api.ok){ toast('Keine Zentrale verbunden – lokal gespeichert'); } saveAll(); };
+$('hostSet').onclick=async()=>{
+  const h=$('hostIn').value.trim(); lsSet(LS_HOST,h);
+  if(location.protocol==='https:'){ toast('Diese Seite läuft über https – öffne das Pult direkt über http://'+h,5000); return; }
+  if(await probe(h)){ connectWs(); connUi(); toast('Zentrale gefunden'); } else toast('Zentrale nicht erreichbar');
+};
+$('resetAll').onclick=async ()=>{ if(await askYes('Wirklich alles auf das Beispiel zurücksetzen?')){ loadShow(defaultShow()); changed(true); } };
+
+/* =====================================================================
+   Knoten
+   ===================================================================== */
+let nodeTimer=null;
+async function pollNodes(){
+  clearTimeout(nodeTimer);
+  if(curTab!=='knoten') return;
+  if(!api.ok){ $('nodeList').innerHTML='<p class="mut">Nur verfügbar, wenn das Pult mit der Zentrale verbunden ist.</p>'; return; }
+  try{
+    const list=await (await fetch(api.base+'/api/nodes')).json();
+    list.sort((a,b)=>(b.central-a.central)||a.name.localeCompare(b.name));
+    const q=r=>r>-65?'#3ecf7a':r>-75?'#f0b43c':'#ff5c5c';
+    $('nodeList').innerHTML = list.length ? list.map(n=>{
+      const art = n.central ? 'Zentrale' : (n.artAge<0||n.artAge>4e9 ? 'noch keine Daten' : n.artAge<3000 ? 'empfängt Daten' : 'seit '+Math.round(n.artAge/1000)+' s nichts');
+      return `<div class="card node"><div class="dot" style="background:${q(n.rssi)}"></div>
+        <div><b>${esc(n.name)}</b><div class="mut">${esc(n.ip)} · ${art} · FW ${esc(n.fw||'?')}</div></div>
+        <div style="text-align:right"><div class="sig">${n.rssi} dBm</div><a href="http://${esc(n.ip)}/setup" target="_blank" style="color:#7aa7ff;font-size:13px">Einrichten</a></div></div>`;
+    }).join('') : '<p class="mut">Noch keine Knoten gemeldet.</p>';
+  }catch(e){ $('nodeList').innerHTML='<p class="mut">Knotenliste nicht erreichbar.</p>'; }
+  nodeTimer=setTimeout(pollNodes,3000);
+}
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+function loadShow(s){
+  const d=defaultShow();
+  show = Object.assign(d, s);
+  show.room = Object.assign(d.room, s.room||{});
+  show.live = show.live||{}; show.groups=show.groups||[]; show.scenes=show.scenes||[]; show.objects=show.objects||[];
+  if(show.master==null) show.master=1;
+  bgLocalData=null; bgUrl=null;
+  const bg=show.room.bg;
+  if(bg){
+    if(bg.data){ bgLocalData=bg.data; bgUrl=bg.data; delete bg.data; if(bg.src==='server') bg.src='local'; }
+    else if(bg.src==='server' && api.ok){ bgUrl=api.base+'/bg?t='+Date.now(); }
+  }
+  sel.clear();
+  $('master').value=Math.round(show.master*100); $('masterVal').textContent=Math.round(show.master*100)+' %';
+  renderStage(); fitView(); renderPanel();
+}
+async function init(){
+  connUi();
+  const host=pickHost();
+  if(host && await probe(host)) connectWs();
+  connUi();
+  let s=null;
+  if(api.ok){
+    try{ const r=await fetch(api.base+'/api/show'); const j=await r.json(); if(j&&j.fixtures) s=j; }catch(e){}
+  }
+  if(!s){ try{ const l=lsGet(LS_KEY); if(l) s=JSON.parse(l); }catch(e){} }
+  loadShow(s||defaultShow());
+  if(!s) changed(true);
+  requestAnimationFrame(sendLoop);
+  if(!api.ok) toast(location.protocol==='https:'?'Demo-Modus: Von einer https-Seite aus lässt der Browser keine Verbindung zur Zentrale zu. Zum Steuern das Pult von der Zentrale laden.':'Demo-Modus: Die Scheinwerfer werden erst gesteuert, wenn das Pult von der Zentrale geladen wird.',6000);
+}
+init();
+</script>
+<script>
+/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+(() => {
+  const A = {"id": "lichtpult", "v": "1.1.0", "at": ".conn", "pos": "afterend", "css": "", "chip": ""};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
+  const host = document.createElement('span'), at = document.querySelector(A.at);
+  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
+  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>
+    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
+    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
+    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
+  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
+  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
+  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '';
+  async function check() {
+    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
+      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    clearTimeout(t);
+  }
+  $('c').onclick = () => { dlg.showModal(); check() };
+  $('x').onclick = () => dlg.close();
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  $('u').onclick = async () => {
+    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
+    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+    try {
+      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
+      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    $('u').disabled = false;
+  };
+  check();
+})();
+</script>
+</body>
+</html>

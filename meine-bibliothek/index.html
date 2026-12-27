@@ -203,6 +203,10 @@ Deine Bücher und dein Lesestand liegen nur in diesem Browser auf diesem Gerät.
 
 Speichere deshalb ab und zu eine Sicherung über die **Einstellungen**. Mit derselben Datei ziehst du auch auf ein anderes Gerät um: dort einfach wieder hinzufügen.
 
+## Auf mehreren Geräten lesen
+
+In den **Einstellungen** kannst du eine eigene, kostenlose Datenbank eintragen. Dann sind Bücher, Notizen und Lesestand auf allen Geräten gleich. Die Anleitung dazu ist dort verlinkt.
+
 ## Tasten am Computer
 
 - Pfeiltasten, Leertaste: blättern
@@ -1060,7 +1064,7 @@ class PagesView {
 const DEF = { id: 'settings', app: 'auto', theme: 'auto', font: 'serif', size: 19, lh: 1.6, margin: 1, flow: 'paged', cols: 2, just: false, hyph: true, pages: 'scroll', goal: 20, sort: 'last', tab: 'all' }
 let S = { ...DEF }, days = { id: 'days', d: {} }, books = [], q = '', R = null, saveFile = null
 const saveS = debounce(() => store.put('kv', S).catch(console.warn), 200)
-const saveMeta = m => store.put('books', m).catch(e => { console.warn(e); toast('Speichern fehlgeschlagen. Ist der Speicher voll?') })
+const saveMeta = m => { m.mt = Date.now(); if (cloudOn()) queueSync(); return store.put('books', m).catch(e => { console.warn(e); toast('Speichern fehlgeschlagen. Ist der Speicher voll?') }) }
 const systemDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches }
 const outerTheme = document.documentElement.getAttribute('data-theme')
 function appTheme() { if (S.app !== 'auto') document.documentElement.dataset.theme = S.app; else if (outerTheme) document.documentElement.dataset.theme = outerTheme; else delete document.documentElement.dataset.theme; R?.theme() }
@@ -1120,7 +1124,7 @@ function bookDialog(m) {
 }
 function removeBook(m) {
   m._gone = true; renderLib()
-  const t = setTimeout(async () => { await store.del(m.id); books = books.filter(b => b !== m) }, 7000)
+  const t = setTimeout(async () => { await store.del(m.id); books = books.filter(b => b !== m); if (cloudOn()) { cloud.dead[m.id] = Date.now(); await store.put('kv', cloud); sync() } }, 7000)
   toast(`„${m.title.slice(0, 40)}“ gelöscht`, 'Rückgängig', () => { clearTimeout(t); delete m._gone; renderLib() }, 6500)
 }
 async function download(name, blob) {
@@ -1159,7 +1163,7 @@ async function addFiles(files) {
     } catch (e) { console.warn(f.name, e); bad.push(`${f.name}: ${e instanceof Unsupported ? e.message : e?.name === 'QuotaExceededError' ? 'Der Speicherplatz des Browsers ist voll.' : 'Die Datei ist beschädigt oder kein bekanntes Buchformat.'}`) } finally { b?.destroy?.() }
     renderLib()
   }
-  renderLib(); $('toast').hidden = true
+  renderLib(); $('toast').hidden = true; if (ok) sync()
   if (bad.length) dialog(bad.length === 1 ? 'Eine Datei ging nicht' : bad.length + ' Dateien gingen nicht', h('div', { class: 'g' }, bad.map(x => h('p', { style: 'overflow-wrap:anywhere' }, x))), [['Verstanden', 'pri']])
   else if (ok === 1 && lastM) toast(`„${lastM.title.slice(0, 50)}“ steht im Regal`, 'Lesen', () => openReader(lastM))
   else toast([ok && (ok === 1 ? '1 Buch steht im Regal' : ok + ' Bücher stehen im Regal'), dup && dup + (dup === 1 ? ' war schon da' : ' waren schon da')].filter(Boolean).join(', '))
@@ -1167,6 +1171,65 @@ async function addFiles(files) {
 }
 const askPassword = wrong => new Promise(res => { const i = h('input', { type: 'password', id: 'app-pw', autocomplete: 'off' }); let v = null; dialog('Passwort für diese PDF', h('div', { class: 'g' }, wrong && h('p', { class: 'bad' }, 'Das Passwort stimmt nicht.'), h('label', {}, 'Passwort', i)), [['Abbrechen', 'sec'], ['Öffnen', 'pri', () => { v = i.value }]]).addEventListener('close', () => res(v)) })
 async function addGuide() { const m = await addFiles([new File([document.getElementById('app-guide').textContent.trim()], 'Kurzanleitung.md')]); if (m) openReader(m) }
+
+/* ---------- Abgleich mit eigener Datenbank (freiwillig, siehe Anleitung) ----------
+   Je Buch gewinnt die zuletzt geänderte Fassung. Bücher liegen dort in Teilen von 700 KB als Base64. */
+const GUIDE = 'https://darm193.github.io/Easy-Apps-HTML/meine-bibliothek/anleitung/', PART = 700 * 1024
+let cloud = { id: 'cloud', url: '', key: '', last: 0, dead: {} }, syncing = false
+const cloudOn = () => !!(cloud.url && cloud.key), stamp = m => m.mt || m.last || m.added || 0
+const queueSync = debounce(() => sync(), 25000)
+async function api(path, opt = {}) {
+  let r; try { r = await fetch(cloud.url + path, { ...opt, headers: { Authorization: 'Bearer ' + cloud.key }, cache: 'no-store' }) } catch { throw new Error('Die Datenbank ist nicht erreichbar.') }
+  if (r.ok) return r
+  const j = await r.json().catch(() => ({})); throw new Error(r.status === 401 ? 'Der Schlüssel stimmt nicht.' : r.status === 507 ? 'Die Datenbank ist voll.' : 'Die Datenbank meldet: ' + (j.fehler || 'Fehler ' + r.status))
+}
+const to64 = b => new Promise((ok, no) => { const r = new FileReader; r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(b) })
+const putMeta = (m, extra = {}) => { const { _gone, ...meta } = m; return api('/book/' + encodeURIComponent(m.id), { method: 'PUT', body: JSON.stringify({ t: stamp(m), meta, ...extra }) }) }
+async function upBook(m, say) {
+  const f = await store.get('files', m.id); if (!f) return
+  const blob = new Blob([f.data]), parts = Math.max(1, Math.ceil(blob.size / PART))
+  for (let n = 0; n < parts; n++) { say(`„${m.title.slice(0, 30)}“ wird hochgeladen, ${Math.round(n / parts * 100)} %`); await api(`/part/${encodeURIComponent(m.id)}/${n}`, { method: 'PUT', body: await to64(blob.slice(n * PART, (n + 1) * PART)) }) }
+  await putMeta(m, { name: f.name, parts })
+}
+async function downBook(id, say) {
+  const b = await (await api('/book/' + encodeURIComponent(id))).json(), out = []
+  for (let n = 0; n < b.parts; n++) { say(`„${String(b.meta.title).slice(0, 30)}“ wird geladen, ${Math.round(n / b.parts * 100)} %`); const s = atob(await (await api(`/part/${encodeURIComponent(id)}/${n}`)).text()), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); out.push(u) }
+  const data = await new Blob(out).arrayBuffer(), m = { ...b.meta, id, mt: b.t }; if (print(data) !== id) throw new Error('Ein Buch kam beschädigt an. Bitte noch einmal abgleichen.')
+  await store.addBook(m, { id, name: b.name || m.title, data }); books = books.filter(x => x.id !== id); books.push(m)
+}
+async function sync(say) {
+  if (!cloudOn() || syncing) return; syncing = true; queueSync.stop(); const loud = !!say; say ||= () => {}
+  try {
+    say('Wird abgeglichen …'); const s = await (await api('/state')).json(), far = new Map(s.books.map(b => [b.id, b]))
+    for (const [id, t] of Object.entries(cloud.dead)) { const r = far.get(id); if (r && !r.dead && r.t <= t) { await api(`/book/${encodeURIComponent(id)}?t=${t}`, { method: 'DELETE' }); r.dead = 1; r.t = t } delete cloud.dead[id] }
+    for (const m of [...books]) {
+      if (m._gone) continue; const r = far.get(m.id), t = stamp(m), open = R?.meta === m
+      if (!r || r.dead && t > r.t) await upBook(m, say)
+      else if (r.dead) { if (!open) { await store.del(m.id); books = books.filter(b => b !== m) } }
+      else if (t > r.t) await putMeta(m)
+      else if (r.t > t && !open) { const b = await (await api('/book/' + encodeURIComponent(m.id))).json(); for (const k in m) delete m[k]; Object.assign(m, b.meta, { id: r.id, mt: b.t }); await store.put('books', m) }
+    }
+    for (const r of far.values()) if (!r.dead && !books.some(b => b.id === r.id)) await downBook(r.id, say)
+    let more = false; for (const [k, v] of Object.entries(s.days || {})) if ((+v || 0) > (days.d[k] || 0)) days.d[k] = +v
+    for (const k in days.d) if (days.d[k] > (s.days?.[k] || 0)) more = true
+    await store.put('kv', days); if (more) await api('/days', { method: 'PUT', body: JSON.stringify(days.d) })
+    cloud.last = Date.now(); await store.put('kv', cloud); if (!R) renderLib(); say('Abgeglichen. Alles ist auf dem gleichen Stand.'); return true
+  } catch (e) { console.warn(e); await store.put('kv', cloud).catch(() => {}); if (!R) renderLib(); if (loud) say(e.message, true) } finally { syncing = false }
+}
+function cloudPanel() {
+  const url = h('input', { id: 'app-c-url', type: 'url', inputmode: 'url', autocomplete: 'off', placeholder: 'https://bibliothek.dein-name.workers.dev', value: cloud.url }), key = h('input', { id: 'app-c-key', type: 'password', autocomplete: 'off', value: cloud.key }), msg = h('p', { style: 'font-size:15px;margin:0' })
+  const say = (t, bad) => { msg.textContent = t; msg.className = bad ? 'bad' : '' }
+  const off = h('button', { type: 'button', class: 'sec', onclick: async () => { cloud = { id: 'cloud', url: '', key: '', last: 0, dead: {} }; await store.put('kv', cloud); url.value = key.value = ''; off.hidden = true; say('Getrennt. Deine Bücher bleiben auf diesem Gerät.') } }, 'Trennen'); off.hidden = !cloudOn()
+  say(cloudOn() ? cloud.last ? 'Zuletzt abgeglichen: ' + new Date(cloud.last).toLocaleString('de', { dateStyle: 'short', timeStyle: 'short' }) : 'Noch nicht abgeglichen.' : 'Freiwillig: Mit einer eigenen, kostenlosen Datenbank sind Bücher, Notizen und Lesestand auf allen Geräten gleich.')
+  const go = h('button', { type: 'button', class: 'sec', onclick: async () => {
+    const u = url.value.trim().replace(/\/+$/, ''), k = key.value.trim()
+    if (!/^https:\/\/[^\s/]+/.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(u)) return say('Die Adresse muss mit https:// beginnen.', true)
+    if (!k) return say('Bitte den Schlüssel eintragen.', true)
+    if (syncing) return say('Ein Abgleich läuft schon. Bitte kurz warten.')
+    cloud = { ...cloud, url: u, key: k }; await store.put('kv', cloud); go.disabled = true; await sync(say); go.disabled = false; off.hidden = false
+  } }, 'Speichern und abgleichen')
+  return h('div', { class: 'g', style: 'border-top:1px solid var(--line);padding-top:14px' }, h('b', {}, 'Eigene Datenbank'), msg, h('label', {}, 'Adresse', url), h('label', {}, 'Schlüssel', key), h('div', { class: 'row' }, go, off), h('a', { href: GUIDE, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Anleitung: Datenbank bei Cloudflare anlegen'))
+}
 
 /* ---------- Sicherung ---------- */
 async function backup() {
@@ -1191,8 +1254,8 @@ async function settingsDialog() {
   const est = await navigator.storage?.estimate?.().catch(() => null), mb = books.reduce((a, b) => a + b.bytes, 0) / 1048576
   const th = h('select', { id: 'app-s-theme' }, [['auto', 'Wie das Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, t]) => h('option', { value: v, selected: S.app === v }, t))), goal = h('input', { id: 'app-s-goal', type: 'number', min: 1, max: 600, value: S.goal })
   dialog('Einstellungen', h('div', { class: 'g' }, h('label', {}, 'Aussehen der Bibliothek', th), h('label', {}, 'Leseziel pro Tag in Minuten', goal),
-    h('p', { style: 'font-size:15px' }, `Deine Bücher und dein Lesestand liegen nur in diesem Browser auf diesem Gerät (${mb.toLocaleString('de', { maximumFractionDigits: 0 })} MB${est?.quota ? ' von etwa ' + Math.round(est.quota / 1e9) + ' GB' : ''}). Wer die Browserdaten löscht, löscht auch die Bibliothek. Eine Sicherung schützt davor und bringt alles auf ein anderes Gerät.`),
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'sec', onclick: backup, disabled: !books.length }, 'Sicherung speichern'), h('button', { type: 'button', class: 'sec', onclick: pick }, 'Sicherung einlesen'))),
+    h('p', { style: 'font-size:15px' }, `Deine Bücher und dein Lesestand liegen ${cloudOn() ? 'in diesem Browser und in deiner Datenbank' : 'nur in diesem Browser auf diesem Gerät'} (${mb.toLocaleString('de', { maximumFractionDigits: 0 })} MB${est?.quota ? ' von etwa ' + Math.round(est.quota / 1e9) + ' GB' : ''}). Wer die Browserdaten löscht, löscht auch die Bibliothek. Eine Sicherung schützt davor und bringt alles auf ein anderes Gerät.`),
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'sec', onclick: backup, disabled: !books.length }, 'Sicherung speichern'), h('button', { type: 'button', class: 'sec', onclick: pick }, 'Sicherung einlesen')), cloudPanel()),
     [['Fertig', 'pri', () => { S.app = th.value; S.goal = clamp(Math.round(+goal.value) || 20, 1, 600); saveS(); appTheme(); renderLib() }]])
 }
 
@@ -1308,7 +1371,7 @@ class Reader {
     this.shut(); this.pick(null); $('back').hidden = true; this.view?.destroy(); this.stage.replaceChildren(); this.book?.destroy?.(); this.root.hidden = true; $('lib').inert = false; $('foot').replaceChildren(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
   }
 }
-function closeReader() { if (!R) return; const r = R; R = null; r.close(); $('toast').hidden = true; if (location.hash === '#lesen') history.replaceState(null, '', location.href.split('#')[0]); renderLib() }
+function closeReader() { if (!R) return; const r = R; R = null; r.close(); $('toast').hidden = true; if (location.hash === '#lesen') history.replaceState(null, '', location.href.split('#')[0]); renderLib(); setTimeout(() => sync(), 1500) }
 
 /* ---------- Bedienung ---------- */
 function wire() {
@@ -1374,7 +1437,7 @@ function wire() {
   let depth = 0; const files = e => e.dataTransfer?.types.includes('Files')
   addEventListener('dragenter', e => { if (files(e)) { depth++; $('drop').hidden = false } }); addEventListener('dragleave', e => { if (files(e) && --depth <= 0) { depth = 0; $('drop').hidden = true } })
   addEventListener('dragover', e => files(e) && e.preventDefault()); addEventListener('drop', e => { if (!files(e)) return; e.preventDefault(); depth = 0; $('drop').hidden = true; const f = [...e.dataTransfer.files]; if (R) closeReader(); addFiles(f) })
-  const flush = () => { if (R?.view?.loc) { R.view.moved(); saveMeta(R.meta); store.put('kv', days).catch(() => {}) } }; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (R) R.act = Date.now() })
+  const flush = () => { if (R?.view?.loc) { R.view.moved(); saveMeta(R.meta); store.put('kv', days).catch(() => {}) } }; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); sync() } else { if (R) R.act = Date.now(); if (Date.now() - cloud.last > 60000) sync() } })
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => R?.theme())
   addEventListener('claude:export', e => e.detail.setRows('#app-shelf', books.map(b => ({ Titel: b.title, Autor: b.author, Fortschritt: pct(b.p) }))))
 }
@@ -1383,12 +1446,60 @@ function wire() {
   $('file').accept = ACCEPT
   ;(async () => {
     await store.open()
-    try { books = await store.all('books'); S = { ...DEF, ...await store.get('kv', 'settings') }; days = await store.get('kv', 'days') || days } catch (e) { console.warn(e); $('warn').hidden = false }
-    recover(); appTheme(); wire(); renderLib(); document.documentElement.dataset.ready = '1'
+    try { books = await store.all('books'); S = { ...DEF, ...await store.get('kv', 'settings') }; days = await store.get('kv', 'days') || days; cloud = { ...cloud, ...await store.get('kv', 'cloud') } } catch (e) { console.warn(e); $('warn').hidden = false }
+    recover(); appTheme(); wire(); renderLib(); sync(); document.documentElement.dataset.ready = '1'
     let o; try { o = localStorage.getItem('bibliothek-offen') } catch {}
     const m = books.find(b => b.id === o); if (location.hash === '#lesen') m ? openReader(m) : history.replaceState(null, '', location.href.split('#')[0])
   })()
   window.claude?.use?.('downloads').then(d => { if (d) saveFile = x => d.save(x) }).catch(() => {})
 }
+</script>
+<script>
+/* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
+(() => {
+  const A = {"id": "meine-bibliothek", "v": "1.1.0", "at": "#app-lib", "pos": "beforeend", "css": "display:block;text-align:center;padding:14px 0 max(14px,env(safe-area-inset-bottom));color:var(--mut)", "chip": ""};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
+  const host = document.createElement('span'), at = document.querySelector(A.at);
+  host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
+  (at || document.body).insertAdjacentElement(at ? A.pos : 'beforeend', host);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>
+    button{font:500 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;border-radius:8px;min-height:44px;padding:8px 14px;border:1px solid #8888;background:transparent;color:inherit}
+    button:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+    #c{min-height:32px;padding:5px 10px;font-size:13px;white-space:nowrap;${A.chip || ''}}
+    #c.neu{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+    dialog{color-scheme:light dark;background:light-dark(#fff,#20232a);color:light-dark(#17191d,#f1f2f4);border:1px solid #8886;border-radius:12px;padding:20px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+    dialog::backdrop{background:#0009}h2{font-size:19px;margin:0 0 10px}p{margin:0 0 12px}div{display:flex;gap:8px;flex-wrap:wrap}#u{background:#1f8f4e;border-color:#1f8f4e;color:#fff}[hidden]{display:none}
+  </style><button id="c" type="button" title="Version und Update">v${A.v}</button>
+  <dialog aria-labelledby="h"><h2 id="h">Version</h2><p>Installiert: ${A.v}</p><p id="m" role="status"></p><div><button id="u" type="button" hidden>Update laden</button><button id="x" type="button">Schließen</button></div></dialog>`;
+  const $ = i => r.getElementById(i), dlg = r.querySelector('dialog');
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '';
+  async function check() {
+    $('m').textContent = 'Repo wird abgefragt …'; $('u').hidden = true;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : ''; $('m').textContent = neu ? 'Neue Version im Repo: ' + v : 'Im Repo: ' + v + '. Du bist aktuell.';
+      $('u').hidden = !neu; $('c').className = neu ? 'neu' : ''; $('c').textContent = neu ? 'Update ' + v : 'v' + A.v;
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    clearTimeout(t);
+  }
+  $('c').onclick = () => { dlg.showModal(); check() };
+  $('x').onclick = () => dlg.close();
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  $('u').onclick = async () => {
+    if (/\.github\.io$/.test(location.hostname)) return location.replace(location.pathname + '?v=' + neu + '-' + Date.now());
+    $('u').disabled = true; $('m').textContent = 'Update wird geladen …';
+    try {
+      const a = await fetch(RAW + A.id + '/index.html?t=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0;
+      const l = document.createElement('a'); l.href = URL.createObjectURL(await a.blob()); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+      $('m').textContent = 'Neue Datei geladen. Ersetze damit die alte.';
+    } catch { $('m').textContent = 'Repo nicht erreichbar' }
+    $('u').disabled = false;
+  };
+  check();
+})();
 </script>
 </body></html>
