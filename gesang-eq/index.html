@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gesangs-EQ</title>
+<meta name="claude:search" content="Werkzeug für Gesang am Mischpult: hört über das Mikrofon oder eine Aufnahme zu, zeigt das Klangspektrum und schlägt EQ-Werte für das Behringer Wing vor. Man tippt an, was weniger oder mehr sein soll (nasal, wie in der Dose, schrill, Wärme), und bekommt Frequenz, Gain und Q je Band. Dunkle Pultoptik mit Kurvengrafik. Auch: Vocal EQ, Analyzer, RTA.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#211b26;--deep:#17121b;--key:#392f41;--line:#54475e;--ink:#f6f0f4;--dim:#c2b5c8;--cut:#ff8570;--add:#7ccfff;--eq:#fff3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.n{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:32px;font-weight:700}h2{font-size:22px;font-weight:600;margin-bottom:10px}
+p{margin:0}.dim{color:var(--dim);font-size:15px}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,select,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--key);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:9px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid var(--eq);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .in{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
+#ver{font-size:14px;background:none}
+.scope{background:var(--deep)}
+#cv{display:block;width:100%;height:clamp(230px,38vh,380px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+#go{background:var(--ink);color:#211b26;border-color:var(--ink);font-weight:600;min-width:150px}
+#go.on{background:var(--cut);border-color:var(--cut)}
+.file{display:inline-flex;align-items:center;position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.meter{flex:1 1 160px;height:12px;background:var(--key);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--add)}
+#msg{padding-bottom:14px;min-height:38px}
+#msg.bad{color:var(--cut)}
+</style>
+<header><div class="in"><h1>Gesangs-EQ</h1><button id="ver" type="button">Version</button></div></header>
+<section class="scope"><div class="in">
+<canvas id="cv" role="img" aria-label="Gemessenes Klangspektrum, Zielklang und empfohlene EQ-Kurve"></canvas>
+<div class="bar">
+<button id="go" type="button">Zuhören</button>
+<label class="file">Aufnahme laden<input id="file" type="file" accept="audio/*,video/mp4"></label>
+<select id="dev" aria-label="Mikrofon oder Eingang" hidden></select>
+<div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+</div>
+<p id="msg" class="dim" role="status">Tippe auf „Zuhören“ und lass 15 bis 20 Sekunden allein singen, mit hohen und tiefen Tönen.</p>
+</div></section>
+<style>
+main{display:grid;gap:30px 48px;padding-block:26px 40px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips button[aria-pressed=true]{color:#211b26;font-weight:600}
+#less button[aria-pressed=true]{background:var(--cut);border-color:var(--cut)}
+#more button[aria-pressed=true]{background:var(--add);border-color:var(--add)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.chips small{display:block;font-size:13px;font-weight:500}
+.lab{margin-bottom:8px;font-weight:600}
+#rec{list-style:none;margin:0 0 16px;padding:0}
+#rec li{border-top:1px solid var(--line);padding:14px 0}
+#rec li:last-child{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-weight:600}
+.top span:last-child{color:var(--dim);font-weight:500}
+.vals{display:flex;flex-wrap:wrap;gap:4px 24px;margin:6px 0}
+.vals div{font-size:14px;color:var(--dim)}
+.vals b{display:block;font:700 28px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink);white-space:nowrap}
+.cut .g{color:var(--cut)}.add .g{color:var(--add)}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+details{border-top:1px solid var(--line);padding-block:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::before{content:"+";width:22px}details[open] summary::before{content:"–"}
+details ul{margin:0 0 14px;padding-left:22px}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(360px,calc(100vw - 32px));padding:20px}
+dialog::backdrop{background:#000a}dialog p{margin-bottom:10px}
+</style>
+<main class="in">
+<section>
+<h2>Was stört dich?</h2>
+<p class="lab">Weniger davon</p><div class="chips" id="less"></div>
+<p class="lab">Mehr davon</p><div class="chips" id="more"></div>
+<p class="lab">Stimme, mit der verglichen wird</p><div class="chips seg" id="voice"></div>
+<p class="lab">Eingriff</p><div class="chips seg" id="amt" style="margin-bottom:0"></div>
+</section>
+<section>
+<h2>So stellst du das Wing ein</h2>
+<ol id="rec"></ol>
+<div class="act">
+<button id="play" type="button" disabled>Aufnahme anhören</button>
+<button id="ab" type="button" disabled aria-pressed="true">EQ ist an</button>
+<button id="copy" type="button">Werte kopieren</button>
+<button id="own" type="button" disabled>Als Wunschklang merken</button>
+</div>
+<p class="dim" id="note" style="margin-top:12px"></p>
+</section>
+<section style="grid-column:1/-1">
+<details><summary>Damit die Messung stimmt</summary><ul>
+<li>Am genauesten ist das Signal direkt vom Wing: Gesangskanal ohne EQ aufnehmen und die Datei laden, oder das Wing per USB als Eingang wählen (der Gesang muss auf USB 1 oder 2 liegen).</li>
+<li>Mit dem Handy im Raum misst du auch Lautsprecher, Raum und Handymikrofon mit. Dann taugen die Werte als Richtung, vor allem unter 150 Hz und über 8 kHz.</li>
+<li>Nur eine Stimme, keine Band. Am Pult einstellen, dann erneut zuhören: die graue Linie zeigt die Messung davor.</li>
+<li>Merk dir eine Stimme, die dir gefällt, als Wunschklang. Der Vergleich damit ist verlässlicher als die eingebauten Kurven, denn die sind nur Näherungen aus Sprachmessungen.</li>
+<li>Klingt es nur mit der Hand am Mikrofonkorb wie in der Dose, hilft kein EQ, sondern Hand weg.</li></ul></details>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Version</h2><p>Installiert: <b id="vi"></b></p><p id="vr" role="status"></p><div class="act"><button id="upd" type="button" hidden>Update holen</button><button id="cls" type="button">Schließen</button></div></dialog>
+<script>
+{
+const APP_VERSION='1.0.1';
+// Hier liegt die App im Repo. Bei anderem Namen oder Ordner nur diese Zeile ändern.
+const REPO_FILE='https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/gesang-eq/index.html';
+const $=i=>document.getElementById(i);
+const de=(x,d=1)=>x.toFixed(d).replace('.',',').replace('-','−');
+const sg=x=>(x>0?'+':'')+de(x)+' dB';
+const hz=f=>f>=1000?de(f/1000,f<10000?1:0)+' kHz':Math.round(f/(f<200?5:10))*(f<200?5:10)+' Hz';
+
+/* ---------- Klangbilder: Bereich, Startwert, Q, höchste Änderung ---------- */
+const P=[
+ {id:'rumpel',n:'Rumpeln',t:'lc'},
+ {id:'droehn',n:'Dröhnen',s:-1,a:100,b:250,f:180,q:2,m:4},
+ {id:'mulm',n:'Mulmig, dumpf',s:-1,a:200,b:400,f:300,q:2,m:4},
+ {id:'dose',n:'Wie in der Dose',s:-1,a:400,b:800,f:600,q:2.5,m:5},
+ {id:'nasal',n:'Nasal',s:-1,a:800,b:2500,f:1100,q:4,m:4},
+ {id:'blech',n:'Blechern, Telefon',s:-1,a:1000,b:2200,f:1500,q:2,m:4},
+ {id:'schrill',n:'Schrill, hart',s:-1,a:2000,b:4500,f:3000,q:3,m:4},
+ {id:'zisch',n:'Zischeln',t:'ds',a:4500,b:10000,f:6500},
+ {id:'warm',n:'Wärme, Körper',s:1,a:150,b:280,f:200,q:1,m:3},
+ {id:'klar',n:'Klarheit',s:1,a:2800,b:5000,f:4000,q:1,m:3},
+ {id:'luft',n:'Luft, Glanz',s:1,t:'hs',a:9000,b:14000,f:10000,q:.7,m:3}];
+
+/* ---------- Analyse (ohne Browser testbar) ---------- */
+const N=8192,GRID=[];for(let f=40;f<=16500;f*=2**(1/12))GRID.push(f);
+const RF=[40,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000];
+const HI=[60.2,60.3,59,62.1,62.1,60.5,56.8,53.7,53,52,48.7,48.1,46.8,45.6,44.5,44.3,43.7,43.4,41.3,40.7];
+const REF={m:[30,38.6,43.5,54.4,57.7,56.8,...HI],w:[28,33,35,37,46,54,...HI]};
+const interp=a=>GRID.map(f=>{let i=1;while(i<RF.length-1&&RF[i]<f)i++;const t=Math.min(1,Math.log(f/RF[i-1])/Math.log(RF[i]/RF[i-1]));return a[i-1]+t*(a[i]-a[i-1])});
+const WIN=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
+const re=new Float32Array(N),im=new Float32Array(N),pw=new Float32Array(N/2);
+const CO=Float32Array.from({length:N/2},(_,i)=>Math.cos(2*Math.PI*i/N)),SI=Float32Array.from({length:N/2},(_,i)=>-Math.sin(2*Math.PI*i/N));
+function fft(){
+ for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const t=re[i];re[i]=re[j];re[j]=t}}
+ im.fill(0);
+ for(let L=2;L<=N;L<<=1){const h=L>>1,st=N/L;for(let i=0;i<N;i+=L)for(let k=0;k<h;k++){const c=CO[k*st],s=SI[k*st],a=i+k,b=a+h,x=re[b]*c-im[b]*s,y=re[b]*s+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}
+}
+const newM=()=>({sum:new Float64Array(GRID.length),sib:new Float64Array(GRID.length),n:0,ns:0,sec:0,floor:5e-4,clip:0});
+/* ein Fenster auswerten; dt = Zeit seit dem letzten Fenster */
+function feed(M,x,sr,dt){
+ let e=0,pk=0;for(let i=0;i<N;i++){const v=x[i];e+=v*v;const a=Math.abs(v);if(a>pk)pk=a}
+ const rms=Math.sqrt(e/N);if(pk>.985)M.clip++;
+ const voice=rms>Math.max(3*M.floor,1e-3);
+ M.floor+=(rms-M.floor)*(rms<M.floor?.3:.002);
+ for(let i=0;i<N;i++)re[i]=x[i]*WIN[i];
+ fft();for(let i=0;i<N/2;i++)pw[i]=re[i]*re[i]+im[i]*im[i];
+ const df=sr/N,band=GRID.map(f=>{let a=f*2**(-1/6)/df,b=f*2**(1/6)/df,s=0;const i0=Math.max(1,Math.round(a)),i1=Math.min(N/2-1,Math.max(i0,Math.round(b)));for(let i=i0;i<=i1;i++)s+=pw[i];return s/(N*N)});
+ if(voice){
+  let lo=0,hi=0;GRID.forEach((f,i)=>{if(f>200&&f<3000)lo+=band[i];else if(f>4500&&f<11000)hi+=band[i]});
+  if(hi>lo){band.forEach((v,i)=>M.sib[i]+=v);M.ns++}
+  band.forEach((v,i)=>M.sum[i]+=v);M.n++;M.sec+=dt;
+ }
+ return{rms,voice,band};
+}
+const db=v=>10*Math.log10(v+1e-14);
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+const level=M=>Array.from(M.sum,v=>db(v/Math.max(1,M.n)));
+function diff(L,R){const d=L.map((v,i)=>v-R[i]),o=med(d.filter((_,i)=>GRID[i]>=200&&GRID[i]<=5000));return d.map(v=>v-o)}
+/* wie stark ein Punkt gegenüber Ziel und Nachbarschaft heraussteht */
+function score(d0){
+ /* unten sitzen die Grundtöne der Melodie: breiter mitteln, sonst zählt die Tonart als Klangfehler */
+ const d=d0.map((v,i)=>{const w=GRID[i]<180?5:GRID[i]<360?3:0;let s=0,n=0;for(let k=-w;k<=w;k++)if(d0[i+k]!==undefined){s+=Math.max(-8,d0[i+k]);n++}return s/n});
+ return d.map((v,i)=>{let s=0,n=0;for(let k=-14;k<=14;k++)if(Math.abs(k)>4&&d[i+k]!==undefined){s+=d[i+k];n++}return .5*v+.5*(v-s/n)})}
+/* höchster echter Gipfel im Bereich; bloße Flanken eines Nachbarproblems zählen nicht */
+function peak(s,p){let b=-1;GRID.forEach((f,i)=>{if(f>=p.a&&f<=p.b&&s[i]>=(s[i-1]??-99)&&s[i]>=(s[i+1]??-99)&&(b<0||s[i]>s[b]))b=i});return b}
+function advise(p,M,R,amt,voice){
+ const r={p,meas:false,x:null};
+ if(p.t==='lc'){r.f=voice==='w'?120:90;if(M){const d=diff(level(M),R);r.meas=true;r.x=Math.max(...d.filter((_,i)=>GRID[i]<75))}return r}
+ if(p.t==='ds'){r.f=p.f;r.g=-Math.round(4*amt);if(M){r.meas=true;if(M.ns>2){const S=Array.from(M.sib,v=>db(v/M.ns)),L=level(M);let b=-1;GRID.forEach((f,i)=>{if(f>=p.a&&f<=p.b&&(b<0||S[i]>S[b]))b=i});r.f=GRID[b];r.x=S[b]-Math.max(...L.filter((_,i)=>GRID[i]>300&&GRID[i]<2000))+5}else r.x=0}return r}
+ r.f=p.f;r.q=p.q;r.g=p.s*Math.min(p.m,(p.s<0?3:2)*amt);
+ if(M){r.meas=true;const s=score(diff(level(M),R)).map(v=>-p.s*v);const near=GRID.reduce((a,f,i)=>Math.abs(f-p.f)<Math.abs(GRID[a]-p.f)?i:a,0);let b=p.t==='hs'?near:peak(s,p);
+  if(b<0||s[b]<1.5)b=near;r.x=b===near&&p.t!=='hs'?Math.min(s[b],b===peak(s,p)?99:1):s[b];r.f=b===near?p.f:GRID[b];
+  const lo=p.s<0?1.5:1;r.g=p.s*Math.min(p.m+(amt>1?1:0),Math.max(lo,r.x*.7*amt));
+  if(p.s<0&&r.x>1.5){let i=b,j=b;while(i>0&&s[i-1]>s[b]/2)i--;while(j<s.length-1&&s[j+1]>s[b]/2)j++;const bw=2**(Math.max(2,j-i)/12);r.q=Math.min(5,Math.max(1.4,Math.sqrt(bw)/(bw-1)))}}
+ r.g=Math.round(r.g*2)/2;return r}
+/* Bänder vergeben; liegen zwei Absenkungen fast aufeinander, reicht eine */
+function plan(sel,M,R,amt,voice){
+ const all=P.filter(p=>sel.includes(p.id)).map(p=>advise(p,M,R,amt,voice)),bells=[];
+ for(const r of all.filter(r=>!r.p.t).sort((a,b)=>a.f-b.f)){r.names=[r.p.n];
+  const o=bells.find(b=>b.p.s===r.p.s&&Math.abs(Math.log2(b.f/r.f))<.3);
+  if(o){o.names.push(r.p.n);if(Math.abs(r.g)>Math.abs(o.g)){o.f=r.f;o.g=r.g;o.q=r.q;o.x=r.x}}else bells.push(r)}
+ const L=bells.length>4;bells.forEach((r,i)=>{const k=L?i:i+1;r.band=k===0?'L':k<5?''+k:k===5&&!all.some(a=>a.p.t==='hs')?'H':null});
+ const out=[];for(const r of all)if(r.p.t==='lc'){r.names=[r.p.n];out.push(r)}out.push(...bells);
+ for(const r of all)if(r.p.t==='hs'){r.names=[r.p.n];r.band='H';out.push(r)}
+ for(const r of all)if(r.p.t==='ds'){r.names=[r.p.n];out.push(r)}
+ return out}
+/* Filterkurve (RBJ) */
+function mag(r,f){const w0=2*Math.PI*r.f/48000,c=Math.cos(w0),s=Math.sin(w0),A=10**((r.g||0)/40);let b,a;
+ if(r.p.t==='lc'){const al=s/1.414;b=[(1+c)/2,-(1+c),(1+c)/2];a=[1+al,-2*c,1-al]}
+ else if(r.p.t==='hs'){const q=2*Math.sqrt(A)*s/2*Math.SQRT2;b=[A*(A+1+(A-1)*c+q),-2*A*(A-1+(A+1)*c),A*(A+1+(A-1)*c-q)];a=[A+1-(A-1)*c+q,2*(A-1-(A+1)*c),A+1-(A-1)*c-q]}
+ else if(r.p.t==='ds'||!r.band)return 0;
+ else{const al=s/(2*r.q);b=[1+al*A,-2*c,1-al*A];a=[1+al/A,-2*c,1-al/A]}
+ const w=2*Math.PI*f/48000,h=k=>{const x=k[0]+k[1]*Math.cos(w)+k[2]*Math.cos(2*w),y=k[1]*Math.sin(w)+k[2]*Math.sin(2*w);return x*x+y*y};
+ return 10*Math.log10(h(b)/h(a))}
+self.__t={feed,newM,plan,mag,N,GRID,level,interp,REF};
+
+/* ---------- Zustand ---------- */
+const KEY='gesangEq';let st={sel:['nasal'],voice:'m',amt:1,own:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+if(!Array.isArray(st.own)||st.own.length!==GRID.length)st.own=null;
+if(st.voice==='o'&&!st.own)st.voice='m';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+let M=null,prev=null,recs=[],live=null,now=null,buf=null,ctx=null,player=null,eqOn=true,busy=false;
+const ref=()=>st.voice==='o'?st.own:interp(REF[st.voice]);
+const ready=()=>M&&M.sec>=3?M:null;
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className='dim'+(bad?' bad':'')};
+const audio=()=>{ctx??=new(self.AudioContext||self.webkitAudioContext)();ctx.resume();return ctx};
+
+/* ---------- Anzeige ---------- */
+function chips(){
+ const m=ready(),hot={};if(m)for(const p of P)hot[p.id]=advise(p,m,ref(),1,st.voice).x>(p.t==='ds'?0:p.t==='lc'?8:p.f<350?5:3);
+ for(const[id,l]of[['less',P.filter(p=>!(p.s>0))],['more',P.filter(p=>p.s>0)]]){
+  if(!$(id).children.length)$(id).innerHTML=l.map(p=>`<button type="button" id="c-${p.id}" data-p="${p.id}">${p.n}<small hidden>fällt auf</small></button>`).join('');
+  for(const b of $(id).children){b.setAttribute('aria-pressed',st.sel.includes(b.dataset.p));b.lastChild.hidden=!hot[b.dataset.p]}}
+ const seg=(id,o,v)=>$(id).innerHTML=o.map(([k,n,dis])=>`<button type="button" id="${id}-${String(k).replace('.','')}" data-v="${k}" aria-pressed="${k===v}"${dis?' disabled':''}>${n}</button>`).join('');
+ if(!$('voice').contains(document.activeElement)||!live)seg('voice',[['m','Mann'],['w','Frau'],['o','Mein Wunschklang',!st.own]],st.voice);
+ if(!$('amt').contains(document.activeElement)||!live)seg('amt',[[.7,'Sanft'],[1,'Normal'],[1.35,'Kräftig']],st.amt);
+}
+const strength=r=>!r.meas?'Startwert, noch nicht gemessen':r.x===null?'':r.p.t==='lc'?(r.x>8?'viel Tiefes gemessen':'Tiefen unauffällig'):r.p.t==='ds'?(r.x>0?'deutlich':'unauffällig, Startwert'):r.x<1?'kaum messbar, nur testen':r.x<3?'leicht':'deutlich';
+function show(){
+ const m=ready();recs=plan(st.sel,m,ref(),st.amt,st.voice);
+ $('rec').innerHTML=recs.length?recs.map(r=>{
+  const v=(a)=>`<div class="vals">${a.map(([l,x,c])=>`<div><b class="n ${c||''}">${x}</b>${l}</div>`).join('')}</div>`;
+  let where,body;
+  if(r.p.t==='lc'){where='LO CUT';body=v([['FREQ',hz(r.f)],['Steilheit','12 dB/Okt']])}
+  else if(r.p.t==='ds'){where='GATE-Slot: BDX902 DEESSER';body=v([['FREQUENCY',hz(r.f)],['RANGE, nach Gehör','ca. '+Math.abs(r.g)+' dB','g'],['HF ONLY','an']])}
+  else{where=!r.band?'kein Band frei':r.band==='L'?'Band L, auf parametrisch':r.band==='H'?(r.p.t==='hs'?'Band H, Shelf':'Band H, auf parametrisch'):'Band '+r.band;
+   body=v([['GAIN',sg(r.g),'g'],['FREQ',hz(r.f)],...(r.p.t==='hs'?[]:[['WIDTH (Q)',de(r.q)]])])}
+  return `<li class="${r.p.s>0?'add':'cut'}"><div class="top"><span>${r.names.join(' + ')}</span><span>${where}</span></div>${body}<p class="dim">${strength(r)}</p></li>`}).join(''):'<li class="dim">Tippe an, was du weniger oder mehr haben möchtest.</li>';
+ const up=recs.some(r=>r.p.id==='warm'),dn=recs.some(r=>['droehn','mulm'].includes(r.p.id)),bl=recs.filter(r=>!r.p.t).length;
+ $('note').textContent=up&&dn?'Wärme anheben und Dröhnen oder Mulm absenken heben sich teils auf. Nimm besser nur eins davon.':bl>4?'Das sind viele Eingriffe. Stell zuerst die deutlichen ein und hör dann neu.':m?'Einstellen, dann mit dem EQ-Schalter vergleichen und nochmal zuhören.':'';
+ $('own').disabled=!m;$('play').disabled=!buf||!!live;$('ab').disabled=!buf||!!live;chips();draw();if(player)wire();
+}
+const cv=$('cv'),g=cv.getContext('2d');
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!W)return;
+ if(cv.width!==Math.round(W*q)||cv.height!==Math.round(H*q)){cv.width=Math.round(W*q);cv.height=Math.round(H*q)}
+ g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);
+ const b=H-24,t=30,X=f=>Math.log(f/40)/Math.log(400)*W,ye=d=>t+(b-t)*(.36-d/30);
+ g.font='13px Barlow,system-ui,sans-serif';g.textAlign='center';
+ for(const[f,l]of[[100,'100'],[200,'200'],[500,'500'],[1000,'1k'],[2000,'2k'],[5000,'5k'],[10000,'10k']]){g.fillStyle='#392f41';g.fillRect(X(f),t,1,b-t);g.fillStyle='#c2b5c8';g.fillText(l,X(f),H-7)}
+ for(const p of P)if(st.sel.includes(p.id)&&p.a){g.fillStyle=p.s>0?'#7ccfff22':'#ff857022';g.fillRect(X(p.a),t,Math.min(W,X(p.b))-X(p.a),b-t)}
+ const R=ref(),mid=a=>med(a.filter((_,i)=>GRID[i]>=200&&GRID[i]<=5000)),rm=mid(R),ys=d=>Math.min(b,Math.max(t,t+(b-t)*(.52-d/62)));
+ const path=(a,o)=>{g.beginPath();a.forEach((v,i)=>g[i?'lineTo':'moveTo'](X(GRID[i]),ys(v-o)))};
+ if(now&&live){path(now.map(db),mid(now.map(db)));g.lineTo(W,b);g.lineTo(0,b);g.fillStyle='#54475e88';g.fill()}
+ path(R,rm);g.setLineDash([3,5]);g.strokeStyle='#c2b5c8';g.lineWidth=1.5;g.stroke();g.setLineDash([]);
+ if(prev){path(prev,mid(prev));g.strokeStyle='#8a7a94';g.lineWidth=2;g.stroke()}
+ if(M&&M.n){const L=level(M);path(L,mid(L));g.strokeStyle='#e58fd0';g.lineWidth=2.5;g.stroke()}
+ g.beginPath();for(let x=0;x<=W;x+=2){const f=40*400**(x/W);let s=0;for(const r of recs)s+=mag(r,f);g[x?'lineTo':'moveTo'](x,Math.min(b,Math.max(t,ye(s))))}
+ g.strokeStyle='#fff3c9';g.lineWidth=3;g.stroke();
+ for(const r of recs)if(r.band){const x=X(r.f),y=ye(r.p.t==='hs'?r.g/2:r.g);g.fillStyle=r.p.s>0?'#7ccfff':'#ff8570';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#17121b';g.font='600 14px Barlow,system-ui,sans-serif';g.fillText(r.band,x,y+5)}
+ g.textAlign='left';g.font='14px Barlow,system-ui,sans-serif';let x=0;
+ for(const[l,c]of[['EQ-Kurve','#fff3c9'],['Zielklang','#c2b5c8'],...(M&&M.n?[['Messung','#e58fd0']]:[]),...(prev?[['Davor','#a797b1']]:[])]){g.fillStyle=c;g.fillText(l,x,18);x+=g.measureText(l).width+14}
+}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+/* ---------- Zuhören ---------- */
+async function start(){
+ if(busy)return;busy=true;stopPlay();
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotAllowedError'};
+  const id=$('dev').value,c=audio();
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(id?{deviceId:{exact:id}}:{})}});
+  if(M&&M.sec>=3)prev=level(M);
+  M=newM();buf=null;const an=c.createAnalyser();an.fftSize=N;const src=c.createMediaStreamSource(s);src.connect(an);
+  const x=new Float32Array(N);let mr=null,parts=[];
+  try{mr=new MediaRecorder(s);mr.ondataavailable=e=>parts.push(e.data);mr.start(1000)}catch{mr=null}
+  let last=performance.now(),t0=last,shown=0;
+  live={s,src,mr,parts,iv:setInterval(()=>{
+   const t=performance.now(),dt=Math.min(.3,(t-last)/1000);last=t;an.getFloatTimeDomainData(x);
+   const r=feed(M,x,c.sampleRate,dt);now=r.band;$('lvl').style.width=Math.max(0,Math.min(100,(20*Math.log10(r.rms+1e-6)+70)*1.5))+'%';
+   if(t-shown>500){shown=t;const v=Math.floor(M.sec);
+    say(M.clip>3?'Zu laut, das Signal übersteuert. Eingang leiser drehen und neu starten.':v<3?(t-t0>6000?'Ich höre kaum Gesang. Näher ans Mikrofon oder lauter.':'Ich höre zu …'):v<15?`${v} s Gesang erfasst, noch ${15-v} s für ein sicheres Ergebnis.`:`${v} s Gesang erfasst. Das reicht, du kannst stoppen.`,M.clip>3);
+    show()}else draw();
+   if(t-t0>60000)stop()},80)};
+  s.getAudioTracks()[0].onended=()=>live&&stop();
+  $('go').textContent='Stopp';$('go').classList.add('on');$('file').disabled=true;
+  const d=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
+  if(d.length>1){const cur=id||s.getAudioTracks()[0].getSettings().deviceId;$('dev').replaceChildren(...d.map((v,i)=>new Option(v.label||'Eingang '+(i+1),v.deviceId,false,v.deviceId===cur)));$('dev').hidden=false}
+ }catch(e){
+  if(e.name==='OverconstrainedError'){$('dev').value='';$('dev').hidden=true}
+  say(e.name==='NotFoundError'?'Kein Mikrofon gefunden. Du kannst stattdessen eine Aufnahme laden.':e.name==='OverconstrainedError'?'Dieser Eingang ist nicht mehr da. Tippe nochmal auf „Zuhören“.':!/^https?:$/.test(location.protocol)?'Du hast die App als Datei geöffnet, da gibt der Browser das Mikrofon oft nicht frei. Öffne sie über ihren Internet-Link (https). Oder nimm mit dem Handy-Rekorder auf und tippe auf „Aufnahme laden“.':'Das Mikrofon ist hier gesperrt. In der Claude-App geht es nicht: Öffne die Seite in Chrome oder Safari und erlaube das Mikrofon. Oder lade eine Aufnahme.',true)}
+ busy=false;
+}
+async function stop(){
+ const l=live;if(!l)return;live=null;now=null;clearInterval(l.iv);l.src.disconnect();$('lvl').style.width=0;
+ $('go').textContent='Neu zuhören';$('go').classList.remove('on');$('file').disabled=false;
+ const end=()=>l.s.getTracks().forEach(t=>t.stop());
+ if(l.mr&&l.mr.state!=='inactive')await new Promise(r=>{l.mr.onstop=r;l.mr.stop()});end();
+ const clip=M.clip>3;
+ if(M.sec<3){M=null;say('Zu wenig Gesang erkannt. Bitte mindestens 3, besser 15 Sekunden.',true)}
+ else say(clip?'Fertig, aber das Signal war übersteuert. Bitte leiser wiederholen.':`Fertig, ${Math.floor(M.sec)} s Gesang ausgewertet. Auffälliges ist unten markiert.`,clip);
+ show();
+ if(l.parts.length&&M)try{buf=await ctx.decodeAudioData(await new Blob(l.parts,{type:l.mr.mimeType}).arrayBuffer());show()}catch{}
+}
+async function load(f){
+ stopPlay();say('Aufnahme wird ausgewertet …');
+ try{
+  const b=await audio().decodeAudioData(await f.arrayBuffer()),sr=b.sampleRate,hop=N/2,x=new Float32Array(N),m=newM(),ch=[...Array(Math.min(2,b.numberOfChannels))].map((_,i)=>b.getChannelData(i)),end=Math.min(b.length,sr*180)-N;
+  /* Grundrauschen vorab aus den leisesten Stellen schätzen */
+  const lv=[];for(let i=0;i<end;i+=hop){let e=0;for(let k=0;k<N;k+=8)e+=ch[0][i+k]**2;lv.push(Math.sqrt(e/(N/8)))}lv.sort((a,b)=>a-b);m.floor=Math.max(1e-5,Math.min(lv[Math.floor(lv.length*.05)]||5e-4,(lv[Math.floor(lv.length*.7)]||0)/6));
+  let c=0;for(let i=0;i<end;i+=hop){for(let k=0;k<N;k++)x[k]=ch.length>1?(ch[0][i+k]+ch[1][i+k])/2:ch[0][i+k];feed(m,x,sr,hop/sr);if(++c%60===0)await new Promise(r=>setTimeout(r))}
+  if(m.sec<3){say('In der Aufnahme sind keine 3 Sekunden Gesang zu erkennen.',true);return}
+  if(M&&M.sec>=3)prev=level(M);M=m;buf=b;say(`${Math.floor(m.sec)} s Gesang aus der Aufnahme ausgewertet. Auffälliges ist unten markiert.`);show();
+ }catch{say('Diese Datei lässt sich nicht als Audio lesen. WAV, MP3 oder M4A gehen am sichersten.',true)}
+}
+
+/* ---------- Vorher und nachher anhören ---------- */
+function wire(){
+ const p=player;p.src.disconnect();p.fx.forEach(n=>n.disconnect());p.fx=[];let n=p.src;
+ if(eqOn)for(const r of recs){if(r.p.t==='ds'||(!r.p.t&&!r.band))continue;const q=ctx.createBiquadFilter();q.type=r.p.t==='lc'?'highpass':r.p.t==='hs'?'highshelf':'peaking';q.frequency.value=r.f;q.gain.value=r.g||0;q.Q.value=r.p.t==='lc'?-3:r.q||1;n.connect(q);n=q;p.fx.push(q)}
+ n.connect(p.out);
+}
+function stopPlay(){if(!player)return;const p=player;player=null;p.src.onended=null;try{p.src.stop()}catch{}p.src.disconnect();p.fx.forEach(n=>n.disconnect());$('play').textContent='Aufnahme anhören'}
+$('play').onclick=()=>{if(player)return stopPlay();const c=audio(),src=c.createBufferSource(),out=c.createGain();out.gain.value=.7;out.connect(c.destination);src.buffer=buf;src.loop=true;player={src,out,fx:[]};wire();src.start();$('play').textContent='Wiedergabe stoppen'};
+$('ab').onclick=()=>{eqOn=!eqOn;$('ab').textContent=eqOn?'EQ ist an':'EQ ist aus';$('ab').setAttribute('aria-pressed',eqOn);if(player)wire()};
+
+/* ---------- Bedienung ---------- */
+$('go').onclick=()=>live?stop():start();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(f)};
+$('dev').onchange=async()=>{if(live){await stop();start()}};
+for(const i of['less','more'])$(i).onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;st.sel=st.sel.includes(p)?st.sel.filter(x=>x!==p):[...st.sel,p];save();show()};
+const pick=(i,f)=>$(i).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;f(b.dataset.v);save();const id=b.id;document.activeElement?.blur();show();$(id)?.focus({preventScroll:true})};
+pick('voice',v=>st.voice=v);pick('amt',v=>st.amt=+v);
+$('own').onclick=()=>{const m=ready();if(!m)return;st.own=level(m);st.voice='o';save();show();say('Gemerkt. Ab jetzt wird mit diesem Klang verglichen.')};
+$('copy').onclick=async()=>{const t=recs.map(r=>r.names.join(' + ')+': '+(r.p.t==='lc'?'LO CUT '+hz(r.f):r.p.t==='ds'?'BDX902 DEESSER '+hz(r.f)+', RANGE ca. '+Math.abs(r.g)+' dB':(r.band?'Band '+r.band:'kein Band frei')+', '+sg(r.g)+' bei '+hz(r.f)+(r.p.t?', Shelf':', Q '+de(r.q)))).join('\n');
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert'}catch{$('copy').textContent='Kopieren gesperrt'}setTimeout(()=>$('copy').textContent='Werte kopieren',1800)};
+
+/* ---------- Version und Update aus dem Repo ---------- */
+let fresh=null;$('ver').textContent='Version '+APP_VERSION;$('vi').textContent=APP_VERSION;
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
+async function check(){
+ $('vr').textContent='Repo wird abgefragt …';$('upd').hidden=true;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
+ try{const r=await fetch(REPO_FILE+'?t='+Date.now(),{cache:'no-store',signal:ac.signal});if(!r.ok)throw 0;const t=await r.text(),v=t.match(/APP_VERSION='(\d+\.\d+\.\d+)'/)?.[1];if(!v)throw 0;
+  fresh=t;$('vr').textContent='Im Repo: '+v+(newer(v,APP_VERSION)?' (neu)':', du bist aktuell');$('upd').hidden=!newer(v,APP_VERSION);if(newer(v,APP_VERSION))$('ver').textContent='Update '+v;
+ }catch{$('vr').textContent='Repo nicht erreichbar'}clearTimeout(to)}
+$('ver').onclick=()=>{$('dlg').showModal();check()};$('cls').onclick=()=>$('dlg').close();
+$('upd').onclick=()=>{
+ if(/\.github\.io$/.test(location.hostname)){location.replace(location.pathname+'?v='+Date.now());return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fresh],{type:'text/html'}));a.download='gesang-eq.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('vr').textContent='Neue Datei geladen. Öffne ab jetzt diese.'};
+check();show();document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>
