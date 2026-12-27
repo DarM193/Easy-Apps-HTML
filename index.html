@@ -33,6 +33,8 @@ nav::-webkit-scrollbar{display:none}nav::before,nav::after{content:"";margin:aut
 nav button{flex:none;border:0;padding:2px;background:none;border-radius:14px;opacity:.65;transition:opacity .3s,transform .3s}
 nav button .ic{width:42px;height:42px;box-shadow:0 0 0 1px #ffffff40}
 nav button[aria-current]{opacity:1;transform:translateY(-4px)}nav button[aria-current] .ic{box-shadow:0 0 0 2px #fff}
+[hidden]{display:none!important}.neu{margin-left:auto;background:#14181f;color:#fff;font-size:13px;border-radius:99px;padding:3px 10px}
+#toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);z-index:200;background:#fff;color:#14181f;border:0;border-radius:99px;padding:12px 20px;font-weight:700;box-shadow:0 10px 30px #0008;max-width:calc(100vw - 32px)}
 .go{position:fixed;top:calc(50% - 80px);width:52px;height:52px;border-radius:50%;border:0;background:#ffffff2e;display:none;place-items:center;z-index:2}
 .go svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .go:disabled{opacity:.25}#prev{left:24px}#next{right:24px}
@@ -46,29 +48,27 @@ nav button[aria-current]{opacity:1;transform:translateY(-4px)}nav button[aria-cu
 <nav id="dock" aria-label="Direkt zu einer App"></nav>
 <button class="go" id="prev" aria-label="Vorherige App"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="go" id="next" aria-label="Nächste App"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="toast" type="button" role="status" hidden></button>
 <noscript>Bitte JavaScript einschalten.</noscript>
 <script>
 {
-/* Neue App: hier eine Zeile ergänzen und vorschau/<ordner>.webp (412 × 560) ablegen.
-   Ordner, Name, Beschreibung, Farbe, Symbol (24 × 24) */
-const APPS=[
-['gesang-eq','Gesangs-EQ','Hört Gesang zu und zeigt die EQ-Werte fürs Behringer Wing.','#b8432f','M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5'],
-['sng-editor','SNG-Editor','Liedtexte für SongBeamer schreiben, öffnen und bearbeiten.','#2f5fc9','M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
-['lichtpult','Lichtpult','Scheinwerfer auf einer virtuellen Bühne steuern. Hier als Demo.','#6a35b8','M8 3h8l2 7H6zM9 14l-3 7M12 14v7M15 14l3 7M12 3V1'],
-['foto-simulator','Foto-Simulator','Blende, Zeit, ISO und Licht in 3D ausprobieren.','#c2571a','M4 7h3.5L9 4.5h6L16.5 7H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
-['meine-bibliothek','Meine Bibliothek','E-Books, PDFs und Comics lesen, mit Notizen und Lesestand.','#8a1c42','M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14'],
-['personen-karteikarten','Personen-Karteikarten','Namen und Gesichter lernen, Export für AnkiDroid.','#1f7a8c','M3 5h18v14H3zM11 10.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0M5.5 16c.6-1.8 2-2.5 3.500-2.500s2.900.7 3.500 2.500M15 10h3.500M15 14h3.500'],
-['stammbaum-editor','Stammbaum-Editor','Familie als Baum zeichnen und als PDF oder Bild ausgeben.','#2f6d55','M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4'],
-['raumaufmass','Raumaufmaß','Räume mit dem Bosch-Laser messen, als Plan und in 3D.','#3c6e9e','M3 16.500 16.500 3 21 7.500 7.500 21zM7 12.500l2 2M10 9.500l2.500 2.500M13 6.500l2 2'],
-['etikettendruck','Etikettendruck','Etiketten mit Text und QR-Code auf dem Brother E560BT.','#5b4bd6','M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3M7 14h10v7H7z'],
-['mifare-editor','MIFARE-Editor','Karten-Dumps von MIFARE Classic ansehen und bearbeiten.','#94600f','M3 5h18v14H3zM7 10h4v4H7zM14.500 9.500c1.300 1.500 1.300 3.500 0 5M17 8c2.200 2.400 2.200 5.600 0 8'],
-['ki-landkarte','KI-Landkarte','Wie KI funktioniert, erklärt in 46 Stationen.','#1b4fa8','M5 19 10 9l5 6 4-10M6.500 19a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M11.500 9a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M16.500 15a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M20.500 5a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0']];
+/* Die Liste steht in apps.json. Das Programm .github/uebersicht.py ergänzt sie bei jedem Upload und macht die Bilder. */
+const RAW='https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/',LIST='uebersicht-liste';let APPS=[],sig='';
 const $=i=>document.getElementById(i),row=$('row'),KEY='uebersicht-app',still=matchMedia('(prefers-reduced-motion:reduce)');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* Nur saubere Einträge übernehmen */
+const read=j=>(Array.isArray(j?.apps)?j.apps:[]).filter(a=>a&&/^[A-Za-z0-9][\w-]*$/.test(a.id)).map(a=>[a.id,a.name||a.id,a.text||'',/^#[0-9a-f]{6}$/i.test(a.farbe)?a.farbe:'#3c5a78',/^[\w ,.\-]+$/.test(a.symbol)?a.symbol:'M4 4h16v16H4z',a.bild||'',a.seit||'',!!a.auto]);
 const ic=a=>`<span class="ic" style="background:${a[3]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${a[4]}"/></svg></span>`;
-row.innerHTML=APPS.map((a,i)=>`<li><a class="card" href="${a[0]}/" draggable="false"><span class="in"><span class="name">${ic(a)}${a[1]}</span><img src="vorschau/${a[0]}.webp" alt="" width="412" height="560" draggable="false"${i>2?' loading="lazy"':''}></span></a></li>`).join('');
-$('dock').innerHTML=APPS.map(a=>`<button type="button" title="${a[1]}" aria-label="${a[1]}">${ic(a)}</button>`).join('');
-const li=[...row.children],cards=li.map(l=>l.firstChild),dock=[...$('dock').children];let cur=-1,tick=0;
-const goto=(i,smooth=true)=>{i=Math.max(0,Math.min(li.length-1,i));row.scrollTo({left:i*li[0].offsetWidth,behavior:smooth&&!still.matches?'smooth':'instant'})};
+const fresh=a=>a[7]&&Date.now()-new Date(a[6]+'T00:00')<14*864e5;
+let li=[],cards=[],dock=[],cur=-1,tick=0;
+/* Bilder kommen direkt aus dem Repo, denn dort sind neue sofort da; sonst von dieser Seite */
+function build(list){
+ APPS=list;row.innerHTML=APPS.map((a,i)=>`<li><a class="card" href="${a[0]}/" draggable="false"><span class="in"><span class="name">${ic(a)}<span>${esc(a[1])}</span>${fresh(a)?'<b class="neu">Neu</b>':''}</span><img src="${RAW}vorschau/${a[0]}.webp?v=${esc(a[5])}" data-l="vorschau/${a[0]}.webp" alt="" width="412" height="560" draggable="false"${i>2?' loading="lazy"':''}></span></a></li>`).join('');
+ row.querySelectorAll('img').forEach(m=>m.onerror=()=>{m.onerror=()=>{m.style.visibility='hidden'};m.src=m.dataset.l});
+ $('dock').innerHTML=APPS.map(a=>`<button type="button" title="${esc(a[1])}" aria-label="${esc(a[1])}">${ic(a)}</button>`).join('');
+ li=[...row.children];cards=li.map(l=>l.firstChild);dock=[...$('dock').children];cur=-1;
+}
+const goto=(i,smooth=true)=>{if(!li.length)return;i=Math.max(0,Math.min(li.length-1,i));row.scrollTo({left:i*li[0].offsetWidth,behavior:smooth&&!still.matches?'smooth':'instant'})};
 function pick(i){
  if(i===cur)return;cur=i;const a=APPS[i];
  li.forEach((l,k)=>l.classList.toggle('on',k===i));dock.forEach((d,k)=>k===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
@@ -78,7 +78,7 @@ function pick(i){
  try{localStorage.setItem(KEY,a[0])}catch{}
 }
 function place(){
- tick=0;const w=li[0].offsetWidth,x=row.scrollLeft/w;
+ tick=0;if(!li.length)return;const w=li[0].offsetWidth,x=row.scrollLeft/w;
  cards.forEach((c,i)=>{const d=i-x,m=Math.min(3,Math.abs(d)),s=Math.sign(d);
   li[i].style.zIndex=100-Math.round(m*10);li[i].style.visibility=m>=3?'hidden':'';
   c.style.transform=still.matches?`scale(${1-Math.min(1,m)*.1})`:`translate3d(${-s*Math.min(m,1)*w*.1-s*Math.max(0,m-1)*w*.32}px,${m*m*7}px,${-m*170}px) rotateY(${-s*Math.min(1,m)*36}deg)`;
@@ -88,7 +88,7 @@ function place(){
 const ask=()=>{tick||=requestAnimationFrame(place)};
 row.addEventListener('scroll',ask,{passive:true});
 /* Nur bei neuer Kartenbreite neu ausrichten, sonst bricht ein laufender Sprung ab */
-let lw=0;const ro=new ResizeObserver(()=>{const w=li[0].offsetWidth;if(w===lw)return;lw=w;goto(Math.max(0,cur),false);place()});
+let lw=0;const ro=new ResizeObserver(()=>{const w=li[0]?.offsetWidth;if(!w||w===lw)return;lw=w;goto(Math.max(0,cur),false);place()});
 /* Seitliche Karte: erst heranholen, dann öffnen */
 let drag=null,moved=false;
 row.addEventListener('click',e=>{const l=e.target.closest('li');if(moved){e.preventDefault();moved=false;return}if(!l)return;const i=li.indexOf(l);if(i!==cur){e.preventDefault();goto(i)}});
@@ -100,14 +100,31 @@ let wt=0;row.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.delta
 $('dock').onclick=e=>{const b=e.target.closest('button');if(b)goto(dock.indexOf(b))};
 $('prev').onclick=()=>goto(cur-1);$('next').onclick=()=>goto(cur+1);
 addEventListener('keydown',e=>{if(document.querySelector('#app-version')?.shadowRoot.querySelector('dialog[open]'))return;const k={ArrowLeft:cur-1,ArrowRight:cur+1,Home:0,End:li.length-1}[e.key];if(k!=null){e.preventDefault();goto(k)}});
-let last;try{last=localStorage.getItem(KEY)}catch{}
-cur=-1;const st=Math.max(0,APPS.findIndex(a=>a[0]===last));goto(st,false);place();ro.observe(row);
+/* Liste anzeigen und nach neuen Apps fragen: beim Öffnen und wenn die Seite wieder sichtbar wird */
+function show(j,tell){
+ const l=read(j);if(!l.length)return false;const n=JSON.stringify(l);if(n===sig)return true;
+ const known=new Set(APPS.map(a=>a[0])),add=APPS.length?l.filter(a=>!known.has(a[0])):[];sig=n;
+ let at=APPS[cur]?.[0];if(!at)try{at=localStorage.getItem(KEY)}catch{}
+ build(l);goto(Math.max(0,l.findIndex(a=>a[0]===at)),false);place();
+ if(tell&&add.length){const t=$('toast');t.textContent=(add.length===1?'Neue App: ':'Neue Apps: ')+add.map(a=>a[1]).join(', ');t.hidden=false;t.onclick=()=>{t.hidden=true;goto(APPS.findIndex(a=>a[0]===add[0][0]))};setTimeout(()=>t.hidden=true,9000)}
+ return true;
+}
+const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+let asked=0;
+async function look(){
+ asked=Date.now();
+ for(const u of[RAW+'apps.json','apps.json'])try{const j=await get(u);if(show(j,true)){try{localStorage.setItem(LIST,JSON.stringify(j))}catch{}return}}catch{}
+ if(!APPS.length)$('txt').textContent='Die App-Liste ist gerade nicht erreichbar. Bitte prüfe das Internet.';
+}
+try{show(JSON.parse(localStorage.getItem(LIST)||'null'))}catch{}
+ro.observe(row);look();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-asked>60000)look()});
 }
 </script>
 <script>
 /* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
 (() => {
-  const A = {"id": "uebersicht", "v": "1.0.0", "at": "header", "pos": "beforeend", "css": "display:block;flex:none", "chip": "border-color:#ffffff88"};
+  const A = {"id": "uebersicht", "v": "1.1.0", "at": "header", "pos": "beforeend", "css": "display:block;flex:none", "chip": "border-color:#ffffff88"};
   const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
   const host = document.createElement('span'), at = document.querySelector(A.at);
   host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';

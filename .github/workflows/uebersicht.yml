@@ -1,0 +1,29 @@
+# Läuft bei jedem Upload einer index.html: erkennt neue Apps, macht Vorschaubilder und schreibt apps.json und versions.json.
+name: Übersicht aktualisieren
+on:
+  push:
+    branches: [main]
+    paths: ['**/index.html', '.github/**', 'vorschau/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: uebersicht
+jobs:
+  uebersicht:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python3 -m venv /tmp/v
+          /tmp/v/bin/pip install -q playwright==1.55.0 pillow
+          /tmp/v/bin/python .github/uebersicht.py
+      - run: |
+          git add -A apps.json versions.json vorschau
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Übersicht automatisch aktualisiert"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
