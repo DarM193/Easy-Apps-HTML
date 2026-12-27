@@ -57,6 +57,10 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
 #updpanel input{margin-bottom:6px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;background:#222;color:#fff;padding:9px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
 #toast.on{opacity:.95}
+#shDlg{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:16px;width:min(420px,calc(100vw - 24px))}
+#shDlg::backdrop{background:#0008}
+#shDlg h2{font-size:1.05rem;margin:0 0 6px}
+#shDlg button{display:block;width:100%;margin-top:10px}
 </style>
 </head>
 <body>
@@ -66,7 +70,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
     <button id="bNew">Neu</button>
     <button id="bOpen">Öffnen…</button>
     <button id="bSave" class="pri">Als .sng speichern</button>
-    <button id="bShare" style="display:none">Teilen</button>
+    <button id="bShare">Teilen</button>
     <input type="file" id="file" multiple hidden>
   </div>
 
@@ -151,11 +155,20 @@ details summary{cursor:pointer;color:var(--mu);font-size:.9rem;padding:4px 0}
   </div>
   <button id="updchip" class="bad">v?</button>
 </div>
+<dialog id="shDlg" aria-labelledby="shT">
+  <h2 id="shT">Lied teilen</h2>
+  <p class="hint">Dieser Browser gibt .sng-Dateien nicht direkt weiter. So geht es trotzdem:</p>
+  <button id="shTxt" class="pri">Als .txt-Datei teilen</button>
+  <p class="hint" id="shTxtH">Der Inhalt ist gleich. Der Empfänger entfernt nur das „.txt“ am Ende des Dateinamens oder öffnet die Datei im SNG-Editor.</p>
+  <button id="shDl">.sng herunterladen und selbst anhängen</button>
+  <button id="shCp">Inhalt als Text kopieren</button>
+  <button id="shX">Abbrechen</button>
+</dialog>
 <div id="toast"></div>
 
 <script>
 "use strict";
-const APP_VERSION="1.0.2";
+const APP_VERSION="1.0.3";
 const DEFAULT_REPO="DarM193/Easy-Apps-HTML";
 const DEFAULT_PATH="sng-editor/index.html";
 const DEFAULT_BRANCH="main";
@@ -306,8 +319,8 @@ function renderSecs(){
 <button class="sm" data-a="dup" title="duplizieren">⧉</button><button class="sm dg" data-a="del" title="löschen">✕</button></div>
 <textarea rows="${rows}" spellcheck="false">${esc(s.text)}</textarea>
 <div class="sec-f"><span class="cnt">${slidesOf(s.text).length} Folie(n)</span>
-<span>· neu teilen je</span><select class="per"><option>2</option><option>3</option><option>4</option><option selected>6</option><option>8</option></select><span>Zeilen</span>
-<button class="sm" data-a="split">Teilen</button></div></div>`}).join("")||'<p class="hint">Noch keine Abschnitte. Mit „+ Vers“ beginnen oder unter „Text einfügen“ einen ganzen Liedtext umwandeln.</p>';
+<span>· neu aufteilen je</span><select class="per"><option>2</option><option>3</option><option>4</option><option selected>6</option><option>8</option></select><span>Zeilen</span>
+<button class="sm" data-a="split">Aufteilen</button></div></div>`}).join("")||'<p class="hint">Noch keine Abschnitte. Mit „+ Vers“ beginnen oder unter „Text einfügen“ einen ganzen Liedtext umwandeln.</p>';
 }
 function autoOrder(){if(S.autoOrder){S.meta.order=S.sections.map(s=>s.name.trim()).filter(Boolean).join(",");$("#mOrder").value=S.meta.order}}
 function renderOrder(){
@@ -376,9 +389,38 @@ function saveFile(){
   download(new Blob([toBytes(text)],{type:"application/octet-stream"}),fileName(S.meta.title)+".sng");
   toast("Gespeichert: "+fileName(S.meta.title)+".sng");
 }
+function shareObj(ext){
+  return new File([toBytes(buildSng())],fileName(S.meta.title)+ext,{type:"text/plain"});
+}
+function canShareFile(f){
+  try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}
+}
+/* true = erledigt oder vom Nutzer abgebrochen, false = Browser lehnt ab */
+async function tryShare(f){
+  if(!canShareFile(f))return false;
+  try{await navigator.share({files:[f],title:S.meta.title});return true}
+  catch(e){return !!e&&e.name==="AbortError"}
+}
+/* Chrome erlaubt nur bestimmte Dateiendungen, .sng gehört nicht dazu. Dann kommt die Auswahl. */
 async function shareFile(){
-  const text=buildSng();const f=new File([toBytes(text)],fileName(S.meta.title)+".sng",{type:"text/plain"});
-  try{await navigator.share({files:[f],title:S.meta.title})}catch(e){}
+  S.meta.title=$("#mTitle").value;
+  if(!S.meta.title.trim()){toast("Bitte erst einen Titel eingeben");$("#mTitle").focus();return}
+  if(await tryShare(shareObj(".sng")))return;
+  const ok=canShareFile(shareObj(".sng.txt"));
+  $("#shTxt").style.display=$("#shTxtH").style.display=ok?"":"none";
+  if(!$("#shDlg").open)$("#shDlg").showModal();
+}
+async function shareTxt(){
+  if(await tryShare(shareObj(".sng.txt")))$("#shDlg").close();
+  else{$("#shTxt").style.display=$("#shTxtH").style.display="none";toast("Teilen vom Browser abgelehnt")}
+}
+async function shareCopy(){
+  const t=buildSng();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    const a=document.createElement("textarea");a.value=t;$("#shDlg").appendChild(a);a.select();
+    try{ok=document.execCommand("copy")}catch(x){}a.remove();
+  }
+  $("#shDlg").close();toast(ok?"Inhalt kopiert":"Kopieren nicht möglich");
 }
 function decode(buf,enc){
   const u=new Uint8Array(buf);
@@ -397,7 +439,7 @@ async function openFiles(files){
   const list=[...files];if(!list.length)return;
   for(let k=0;k<list.length;k++){
     const f=list[k];const buf=await f.arrayBuffer();const d=decode(buf,enc);const p=parseSng(d.text);
-    if(!p.meta.title)p.meta.title=f.name.replace(/\.sng$/i,"");
+    if(!p.meta.title)p.meta.title=f.name.replace(/\.txt$/i,"").replace(/\.sng$/i,"");
     if(k===list.length-1){loadParsed(p,null);toast("Geöffnet: "+f.name+" ("+d.enc+")")}
     else{ // weitere Dateien direkt in die Bibliothek
       const prev=JSON.stringify({m:S.meta,s:S.sections,l:S.libId});
@@ -499,7 +541,10 @@ function bind(){
   $("#file").addEventListener("change",async e=>{await openFiles(e.target.files);e.target.value=""});
   $("#bSave").addEventListener("click",saveFile);
   $("#bShare").addEventListener("click",shareFile);
-  if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[new File(["x"],"a.sng",{type:"text/plain"})]}))$("#bShare").style.display=""}catch(e){}}
+  $("#shTxt").addEventListener("click",shareTxt);
+  $("#shDl").addEventListener("click",()=>{$("#shDlg").close();saveFile()});
+  $("#shCp").addEventListener("click",shareCopy);
+  $("#shX").addEventListener("click",()=>$("#shDlg").close());
 
   const add=base=>()=>{S.sections.push(newSection(nextName(base),""));autoOrder();renderSecs();renderOrder();persist();const t=document.querySelectorAll("#secs textarea");if(t.length)t[t.length-1].focus()};
   $("#aVers").addEventListener("click",add("vers"));$("#aRef").addEventListener("click",add("refrain"));
