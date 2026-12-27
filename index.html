@@ -7,26 +7,28 @@
 <style>
 :root{color-scheme:dark;--c:#17324d}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color:#fff;background:color-mix(in srgb,var(--c) 62%,#0b0f16);transition:background .6s;font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}html{overflow:hidden;background:#0b0f16}
+body{margin:0;color:#fff;background:color-mix(in srgb,var(--c) 62%,#0b0f16);transition:background .6s;font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overflow:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(80% 55% at 50% 38%,#ffffff38,transparent 70%)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
 h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-#row{--w:min(76vw,360px,calc((100dvh - 300px)*.68));flex:1;min-height:0;display:flex;align-items:center;list-style:none;margin:0;padding:0 calc(50vw - var(--w)/2);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-#row::-webkit-scrollbar{display:none}
-#row li{flex:none;width:var(--w);scroll-snap-align:center;perspective:1100px;position:relative}
-.card{display:block;will-change:transform;border-radius:22px}
-.in{display:block;border-radius:22px;overflow:hidden;background:#fff;color:#14181f;box-shadow:0 30px 50px -18px #000b}
-.on .in{animation:schweben 5s ease-in-out infinite alternate}
+#row{--w:min(76vw,360px,calc((100dvh - 300px)*.68));flex:1;min-height:0;position:relative;z-index:0;list-style:none;margin:0;padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+#row.zieht{cursor:grabbing}
+#row li{position:absolute;left:50%;top:50%;width:var(--w);margin-left:calc(var(--w)/-2);will-change:transform}
+.card{display:block;border-radius:22px;-webkit-touch-callout:none}
+.in{position:relative;display:block;border-radius:22px;overflow:hidden;background:#fff;color:#14181f;box-shadow:0 30px 50px -18px #000b}
+/* Alle Karten schweben immer, jede etwas versetzt. So gibt es beim Wechsel nichts, was springt. */
+.in{animation:schweben 4.5s ease-in-out infinite alternate}
+.sh{position:absolute;inset:0;background:#0b0f16;opacity:0;pointer-events:none}
 @keyframes schweben{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
 .name{display:flex;align-items:center;gap:11px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.15}
 .ic{flex:none;display:grid;place-items:center;border-radius:11px;color:#fff;width:40px;height:40px}
 .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .in img{display:block;width:100%;height:auto;aspect-ratio:412/560;object-fit:cover;object-position:top;background:#dde2e8}
-#info{text-align:center;padding:4px 20px 12px;min-height:104px}
-#info p{margin:0 auto 10px;max-width:460px;min-height:46px;display:grid;place-items:center}
+#info{position:relative;z-index:1;text-align:center;padding:4px 20px 12px;min-height:104px}
+#info p{margin:0 auto 10px;max-width:460px;min-height:46px;display:grid;place-items:center;transition:opacity .16s}
 #open{display:inline-block;background:#fff;color:#14181f;font-weight:700;border-radius:99px;padding:10px 30px;min-height:44px}
 nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px max(16px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom))}
 nav::-webkit-scrollbar{display:none}nav::before,nav::after{content:"";margin:auto}
@@ -37,7 +39,7 @@ nav button[aria-current]{opacity:1;transform:translateY(-4px)}nav button[aria-cu
 #toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);z-index:200;background:#fff;color:#14181f;border:0;border-radius:99px;padding:12px 20px;font-weight:700;box-shadow:0 10px 30px #0008;max-width:calc(100vw - 32px)}
 .go{position:fixed;top:calc(50% - 80px);width:52px;height:52px;border-radius:50%;border:0;background:#ffffff2e;display:none;place-items:center;z-index:2}
 .go svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.go:disabled{opacity:.25}#prev{left:24px}#next{right:24px}
+#prev{left:24px}#next{right:24px}
 @media(hover:hover) and (min-width:760px){.go{display:grid}}
 @media(max-height:560px){#row{--w:min(40vw,calc((100dvh - 190px)*.68))}.name{font-size:12px;gap:6px;padding:7px 8px;overflow-wrap:anywhere}.name .ic{width:26px;height:26px;border-radius:7px}.name .ic svg{width:16px;height:16px}#info p{display:none}#info{min-height:0;padding-block:0 6px}nav{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -60,52 +62,84 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const read=j=>(Array.isArray(j?.apps)?j.apps:[]).filter(a=>a&&/^[A-Za-z0-9][\w-]*$/.test(a.id)).map(a=>[a.id,a.name||a.id,a.text||'',/^#[0-9a-f]{6}$/i.test(a.farbe)?a.farbe:'#3c5a78',/^[\w ,.\-]+$/.test(a.symbol)?a.symbol:'M4 4h16v16H4z',a.bild||'',a.seit||'',!!a.auto]);
 const ic=a=>`<span class="ic" style="background:${a[3]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${a[4]}"/></svg></span>`;
 const fresh=a=>a[7]&&Date.now()-new Date(a[6]+'T00:00')<14*864e5;
-let li=[],cards=[],dock=[],cur=-1,tick=0;
+let li=[],cards=[],dock=[],cur=-1;
 /* Bilder kommen direkt aus dem Repo, denn dort sind neue sofort da; sonst von dieser Seite */
 function build(list){
- APPS=list;row.innerHTML=APPS.map((a,i)=>`<li><a class="card" href="${a[0]}/" draggable="false"><span class="in"><span class="name">${ic(a)}<span>${esc(a[1])}</span>${fresh(a)?'<b class="neu">Neu</b>':''}</span><img src="${RAW}vorschau/${a[0]}.webp?v=${esc(a[5])}" data-l="vorschau/${a[0]}.webp" alt="" width="412" height="560" draggable="false"${i>2?' loading="lazy"':''}></span></a></li>`).join('');
+ APPS=list;row.innerHTML=APPS.map((a,i)=>`<li><a class="card" href="${a[0]}/" draggable="false"><span class="in"><span class="name">${ic(a)}<span>${esc(a[1])}</span>${fresh(a)?'<b class="neu">Neu</b>':''}</span><img src="${RAW}vorschau/${a[0]}.webp?v=${esc(a[5])}" data-l="vorschau/${a[0]}.webp" alt="" width="412" height="560" draggable="false"${i>2&&i<list.length-2?' loading="lazy"':''}><span class="sh"></span></span></a></li>`).join('');
  row.querySelectorAll('img').forEach(m=>m.onerror=()=>{m.onerror=()=>{m.style.visibility='hidden'};m.src=m.dataset.l});
  $('dock').innerHTML=APPS.map(a=>`<button type="button" title="${esc(a[1])}" aria-label="${esc(a[1])}">${ic(a)}</button>`).join('');
- li=[...row.children];cards=li.map(l=>l.firstChild);dock=[...$('dock').children];cur=-1;
+ li=[...row.children];cards=li.map((l,i)=>{const c=l.firstChild,n=c.firstChild;n.style.animationDelay=-i*1.7+'s';return{a:c,sh:n.lastChild}});dock=[...$('dock').children];cur=-1;
 }
-const goto=(i,smooth=true)=>{if(!li.length)return;i=Math.max(0,Math.min(li.length-1,i));row.scrollTo({left:i*li[0].offsetWidth,behavior:smooth&&!still.matches?'smooth':'instant'})};
+/* pos läuft endlos weiter (…, -1, 0, 1, …); wrap() macht daraus den kürzesten Abstand im Kreis */
+let pos=0,aim=0,vel=0,run=0,then=0,wide=1;
+const mod=i=>((i%li.length)+li.length)%li.length,wrap=d=>{const n=li.length;return d-n*Math.round(d/n)};
+function goto(i,smooth=true){if(!li.length)return;const b=Math.round(aim);aim=b+wrap(i-mod(b));if(!smooth||still.matches){pos=aim;vel=0;place()}else go()}
+const step=n=>{aim=Math.round(aim)+n;if(still.matches){pos=aim;place()}else go()};
+/* Gedämpfte Feder: läuft aus jeder Bewegung ohne Ruck in die Mitte der Zielkarte */
+function go(){if(!run){then=performance.now();run=requestAnimationFrame(frame)}}
+function frame(t){
+ run=0;let dt=Math.min(.05,(t-then)/1000);then=t;if(drag?.on)return;
+ for(;dt>0;dt-=.004){const h=Math.min(.004,dt);vel+=((aim-pos)*120-vel*21.9)*h;pos+=vel*h}
+ if(Math.abs(aim-pos)<.0008&&Math.abs(vel)<.01){pos=aim;vel=0}else run=requestAnimationFrame(frame);
+ place();
+}
 function pick(i){
  if(i===cur)return;cur=i;const a=APPS[i];
- li.forEach((l,k)=>l.classList.toggle('on',k===i));dock.forEach((d,k)=>k===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
- document.body.style.setProperty('--c',a[3]);$('txt').textContent=a[2];$('open').href=a[0]+'/';$('open').setAttribute('aria-label',a[1]+' öffnen');
- $('prev').disabled=!i;$('next').disabled=i===li.length-1;
+ cards.forEach((c,k)=>c.a.tabIndex=k===i?0:-1);dock.forEach((d,k)=>k===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
+ document.body.style.setProperty('--c',a[3]);{const p=$('txt');clearTimeout(p.t);if(p.textContent&&p.textContent!==a[2]){p.style.opacity=0;p.t=setTimeout(()=>{p.textContent=a[2];p.style.opacity=1},150)}else{p.textContent=a[2];p.style.opacity=1}}$('open').href=a[0]+'/';$('open').setAttribute('aria-label',a[1]+' öffnen');
  const n=$('dock'),d=dock[i];n.scrollTo({left:d.offsetLeft-n.clientWidth/2+d.offsetWidth/2,behavior:still.matches?'instant':'smooth'});
  try{localStorage.setItem(KEY,a[0])}catch{}
 }
 function place(){
- tick=0;if(!li.length)return;const w=li[0].offsetWidth,x=row.scrollLeft/w;
- cards.forEach((c,i)=>{const d=i-x,m=Math.min(3,Math.abs(d)),s=Math.sign(d);
-  li[i].style.zIndex=100-Math.round(m*10);li[i].style.visibility=m>=3?'hidden':'';
-  c.style.transform=still.matches?`scale(${1-Math.min(1,m)*.1})`:`translate3d(${-s*Math.min(m,1)*w*.1-s*Math.max(0,m-1)*w*.32}px,${m*m*7}px,${-m*170}px) rotateY(${-s*Math.min(1,m)*36}deg)`;
-  c.style.opacity=m>2?3-m:1;c.style.filter=m>.02?`brightness(${1-Math.min(1,m)*.28})`:'';c.tabIndex=m<.5?0:-1});
- pick(Math.max(0,Math.min(li.length-1,Math.round(x))));
+ const n=li.length;if(!n)return;const far=Math.min(3,n/2),w=wide;
+ for(let i=0;i<n;i++){
+  const d=n>1?wrap(i-pos):-pos,m=Math.abs(d),s=li[i].style;
+  if(m>=far){if(s.visibility!=='hidden')s.visibility='hidden';continue}
+  /* e steigt weich von 0 auf 1, damit Drehung und Schatten nirgends knicken */
+  const q=Math.min(1,m),e=q*q*(3-2*q),g=Math.sign(d);
+  const x=d*w*.9-g*w*.22*Math.max(0,m-1)**2/(m+.2),z=still.matches?0:-170*m*m/(m+.35),r=still.matches?0:-g*36*(.55*q+.45*e);
+  s.visibility='';s.zIndex=100-Math.round(m*10);
+  s.transform=`translate3d(${x.toFixed(2)}px,calc(-50% + ${(6*m*m).toFixed(2)}px),0) perspective(1100px) translateZ(${z.toFixed(2)}px) rotateY(${r.toFixed(3)}deg)`;
+  s.opacity=Math.min(1,(far-m)*1.4).toFixed(3);cards[i].sh.style.opacity=(.3*e).toFixed(3);
+ }
+ /* Erst deutlich hinter der Mitte wechseln, sonst flackern Text und Farbe beim langsamen Ziehen */
+ if(cur<0||Math.abs(wrap(cur-pos))>.6)pick(mod(Math.round(pos)));
 }
-const ask=()=>{tick||=requestAnimationFrame(place)};
-row.addEventListener('scroll',ask,{passive:true});
-/* Nur bei neuer Kartenbreite neu ausrichten, sonst bricht ein laufender Sprung ab */
-let lw=0;const ro=new ResizeObserver(()=>{const w=li[0]?.offsetWidth;if(!w||w===lw)return;lw=w;goto(Math.max(0,cur),false);place()});
-/* Seitliche Karte: erst heranholen, dann öffnen */
-let drag=null,moved=false;
-row.addEventListener('click',e=>{const l=e.target.closest('li');if(moved){e.preventDefault();moved=false;return}if(!l)return;const i=li.indexOf(l);if(i!==cur){e.preventDefault();goto(i)}});
-/* Mit der Maus ziehen */
-row.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,l:row.scrollLeft}});
-addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6){moved=true;row.style.scrollSnapType='none'}if(moved)row.scrollLeft=drag.l-d*1.2});
-addEventListener('pointerup',()=>{if(!drag)return;drag=null;if(moved){goto(cur);setTimeout(()=>{row.style.scrollSnapType='';moved=false},420)}});
-let wt=0;row.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey)return;e.preventDefault();const t=Date.now();if(t-wt<240||Math.abs(e.deltaY)<4)return;wt=t;goto(cur+Math.sign(e.deltaY))},{passive:false});
+const ro=new ResizeObserver(()=>{const w=li[0]?.offsetWidth;if(w&&w!==wide){wide=w;place()}});
+/* Wischen mit Finger, Stift oder Maus */
+let drag=null,moved=false,rolling=false;
+row.addEventListener('pointerdown',e=>{if(e.button||drag||!li.length)return;moved=false;rolling=Math.abs(vel)>.4;drag={id:e.pointerId,x:e.clientX,p:pos,on:false,log:[[e.timeStamp,e.clientX]]}});
+addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;
+ if(!drag.on){if(Math.abs(dx)<6)return;drag.on=moved=true;drag.x=e.clientX;drag.p=pos;vel=0;row.setPointerCapture(e.pointerId);row.classList.add('zieht')}
+ drag.log.push([e.timeStamp,e.clientX]);while(drag.log.length>2&&e.timeStamp-drag.log[0][0]>90)drag.log.shift();
+ pos=drag.p-(e.clientX-drag.x)/(wide*.9);if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;place()});
+});
+function drop(e){
+ if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;row.classList.remove('zieht');if(!g.on)return;
+ const a=g.log[0],b=g.log[g.log.length-1],still2=e.timeStamp-b[0]>90;
+ vel=still2||b[0]===a[0]?0:-(b[1]-a[1])/(b[0]-a[0])*1000/(wide*.9);vel=Math.max(-14,Math.min(14,vel));
+ let n=Math.round(pos+vel*.16);if(Math.abs(vel)>.7&&n===Math.round(g.p))n+=Math.sign(vel)*(Math.sign(n-pos)===Math.sign(vel)?0:1);
+ aim=n;if(still.matches){pos=aim;vel=0;place()}else go();
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+/* Tipp: vordere Karte öffnet, seitliche kommt erst nach vorn */
+row.addEventListener('click',e=>{const l=e.target.closest('li');if(moved&&e.detail){e.preventDefault();moved=false;return}if(!l)return;const i=li.indexOf(l);if(e.detail&&(rolling||Math.abs(wrap(i-pos))>.4)){e.preventDefault();goto(i)}});
+row.addEventListener('dragstart',e=>e.preventDefault());
+let wt=0,ws=0;row.addEventListener('wheel',e=>{
+ if(e.ctrlKey)return;e.preventDefault();
+ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){vel=0;pos+=e.deltaX/(wide*.9);aim=pos;place();clearTimeout(ws);ws=setTimeout(()=>{aim=Math.round(pos);go()},110);return}
+ const t=Date.now();if(t-wt<200||Math.abs(e.deltaY)<4)return;wt=t;step(Math.sign(e.deltaY));
+},{passive:false});
 $('dock').onclick=e=>{const b=e.target.closest('button');if(b)goto(dock.indexOf(b))};
-$('prev').onclick=()=>goto(cur-1);$('next').onclick=()=>goto(cur+1);
-addEventListener('keydown',e=>{if(document.querySelector('#app-version')?.shadowRoot.querySelector('dialog[open]'))return;const k={ArrowLeft:cur-1,ArrowRight:cur+1,Home:0,End:li.length-1}[e.key];if(k!=null){e.preventDefault();goto(k)}});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(document.querySelector('#app-version')?.shadowRoot.querySelector('dialog[open]'))return;const k={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Home:()=>goto(0),End:()=>goto(li.length-1)}[e.key];if(k){e.preventDefault();k()}});
 /* Liste anzeigen und nach neuen Apps fragen: beim Öffnen und wenn die Seite wieder sichtbar wird */
 function show(j,tell){
  const l=read(j);if(!l.length)return false;const n=JSON.stringify(l);if(n===sig)return true;
  const known=new Set(APPS.map(a=>a[0])),add=APPS.length?l.filter(a=>!known.has(a[0])):[];sig=n;
  let at=APPS[cur]?.[0];if(!at)try{at=localStorage.getItem(KEY)}catch{}
- build(l);goto(Math.max(0,l.findIndex(a=>a[0]===at)),false);place();
+ build(l);wide=li[0].offsetWidth;pos=aim=Math.max(0,l.findIndex(a=>a[0]===at));vel=0;place();
  if(tell&&add.length){const t=$('toast');t.textContent=(add.length===1?'Neue App: ':'Neue Apps: ')+add.map(a=>a[1]).join(', ');t.hidden=false;t.onclick=()=>{t.hidden=true;goto(APPS.findIndex(a=>a[0]===add[0][0]))};setTimeout(()=>t.hidden=true,9000)}
  return true;
 }
@@ -124,7 +158,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 <script>
 /* Versionsanzeige und Update: fragt versions.json im Repo ab. Bei neuer Version unten nur A.v erhöhen und versions.json anpassen. */
 (() => {
-  const A = {"id": "uebersicht", "v": "1.1.0", "at": "header", "pos": "beforeend", "css": "display:block;flex:none", "chip": "border-color:#ffffff88"};
+  const A = {"id": "uebersicht", "v": "1.2.0", "at": "header", "pos": "beforeend", "css": "display:block;flex:none", "chip": "border-color:#ffffff88"};
   const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/';
   const host = document.createElement('span'), at = document.querySelector(A.at);
   host.id = 'app-version'; host.style.cssText = A.css || 'display:inline-block;flex:none';
