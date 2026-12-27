@@ -6,8 +6,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Meine Apps">
-<meta property="og:title" content="KI-Landkarte">
-<meta property="og:description" content="Wie KI funktioniert, erklärt in 46 Stationen.">
+<meta property="og:title" content="KI einfach erklärt">
+<meta property="og:description" content="Wie KI funktioniert: 46 kurze Themen, verständlich und ohne Vorkenntnisse.">
 <meta property="og:url" content="https://darm193.github.io/Easy-Apps-HTML/ki-landkarte/">
 <meta property="og:image" content="https://darm193.github.io/Easy-Apps-HTML/vorschau/teilen-ki-landkarte.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -16,472 +16,400 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- /Vorschau -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Interaktive Landkarte, die erklärt, wie Künstliche Intelligenz funktioniert – in drei Erklär-Stufen.">
-<title>KI-Landkarte</title>
+<meta name="description" content="Wie KI funktioniert: 46 kurze Themen, verständlich und ohne Vorkenntnisse.">
+<title>KI einfach erklärt</title>
 <style>
-/* VOICE   ruhiges Lernwerkzeug für Erwachsene, sachlich und genau, auch für Elektriker und IT-Leute
-   IDEA    ein Linienplan wie im Nahverkehr: sieben farbige Linien, jedes Thema eine Station zum Besuchen
-   PICTURE oben die Route durch die sieben Bereiche; in Tour und Aufbau der Schaltplan des Assistenten mit wanderndem Signalpunkt
-   COLOUR  weißer Grund, fast schwarze Schrift, sieben Linienfarben, Blau für Fokus und Signal; nachts #0e1116
-   TYPE    Systemschrift (läuft offline, ohne Web-Fonts), 800 für Titel, 400/600 für Text
-   LAYOUT  Laptop: Kopfleiste, Titel und Route über volle Breite, Bereiche in Spalten, Details als Seitenleiste rechts;
-           Handy: Route, Bereiche untereinander, Details als Vollbild, Tab-Leiste unten */
-
+/* Gestaltung für gut lesbare, leicht bedienbare Seiten (Zielgruppe auch 50+):
+   Grundschrift 18 px, Fließtext-Kontrast über 7:1, Tasten mindestens 56 px hoch,
+   jeder Inhaltsblock in einem eigenen, umrandeten Kasten, Symbole immer mit Text. */
 :root{
-  --bg:#ffffff;--ink:#121417;--muted:#59626e;--line:#e1e5ea;--panel:#f3f5f7;--panel2:#e8ecf0;
-  --accent:#0a5cff;--accent-ink:#ffffff;--glow:rgba(10,92,255,.18);
-  --c1:#1e66f5;--c2:#e8650f;--c3:#0c9a87;--c4:#d2307b;--c5:#7a43dd;--c6:#2c9638;--c7:#dd3227;
-  --code-bg:#0f1420;--code-ink:#dfe6f3;
-  --fs:1;color-scheme:light;
+  --seite:#e9edf1;--bg:#fffefb;--ink:#15191e;--muted:#434c57;--line:#aab3bd;--rand:#5b6673;--panel:#f1f4f7;--panel2:#d5dce3;
+  --accent:#17468f;--accent-ink:#ffffff;--glow:#dbe7fb;--signal:#d94f00;--on:#ffffff;
+  --c1:#1a4fa8;--c2:#9c3f05;--c3:#07645a;--c4:#9f1c5a;--c5:#5a2fb0;--c6:#1f6629;--c7:#a8231b;
+  --code-bg:#0f1420;--code-ink:#e6edf8;--fs:1;color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){
-    --bg:#0e1116;--ink:#eef1f5;--muted:#a3adba;--line:#283039;--panel:#161b22;--panel2:#1e242d;
-    --accent:#6e9dff;--accent-ink:#0b0e13;--glow:rgba(110,157,255,.22);
-    --c1:#5d8dff;--c2:#ff9548;--c3:#33c7b1;--c4:#ff68a6;--c5:#a98cff;--c6:#5fc768;--c7:#ff6b5f;
-    --code-bg:#0a0d12;--code-ink:#dfe6f3;color-scheme:dark;
-  }
-}
-:root[data-theme=dark]{
-  --bg:#0e1116;--ink:#eef1f5;--muted:#a3adba;--line:#283039;--panel:#161b22;--panel2:#1e242d;
-  --accent:#6e9dff;--accent-ink:#0b0e13;--glow:rgba(110,157,255,.22);
-  --c1:#5d8dff;--c2:#ff9548;--c3:#33c7b1;--c4:#ff68a6;--c5:#a98cff;--c6:#5fc768;--c7:#ff6b5f;
-  --code-bg:#0a0d12;--code-ink:#dfe6f3;color-scheme:dark;
-}
-:root[data-schrift="2"]{--fs:1.125}
-:root[data-schrift="3"]{--fs:1.25}
-
+@media (prefers-color-scheme:dark){:root{
+  --seite:#0d1014;--bg:#1a1f26;--ink:#f2f5f8;--muted:#c3cbd5;--line:#4b5663;--rand:#8b97a5;--panel:#242b34;--panel2:#3a4450;
+  --accent:#9cc0ff;--accent-ink:#0c1420;--glow:#263a5c;--signal:#ff9a4d;--on:#10141a;
+  --c1:#93b8ff;--c2:#ffb27a;--c3:#63d6c5;--c4:#ff9cc6;--c5:#c4adff;--c6:#8bdc93;--c7:#ff9f96;
+  --code-bg:#0a0d12;color-scheme:dark;
+}}
+:root[data-schrift="2"]{--fs:1.17}
+:root[data-schrift="3"]{--fs:1.34}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{font-size:calc(100% * var(--fs));-webkit-text-size-adjust:100%;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
-h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:800}
-h2{font-size:1.375rem;font-weight:800}
-h3{font-size:.95rem;font-weight:700;letter-spacing:0}
+html{font-size:calc(112.5% * var(--fs));-webkit-text-size-adjust:100%;scroll-padding:90px 0 110px}
+body{margin:0;background:var(--seite);color:var(--ink);font:400 1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:min(1.7rem,8.4vw);font-weight:800}
+h2{font-size:1.35rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:750}
 p{margin:0}
-a{color:inherit}
+a{color:var(--accent)}
+small{font-size:.9rem}
 button,input,select,textarea{font:inherit;color:inherit}
-code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:.875em}
+button{cursor:pointer}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:.9em}
 code{background:var(--panel2);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
-pre code{background:none;padding:0;border-radius:0;color:inherit;font-size:inherit;overflow-wrap:normal}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.muted{color:var(--muted)}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+:focus-visible{outline:4px solid var(--signal);outline-offset:2px}
+h2:focus,[tabindex="-1"]:focus{outline:none}
+.muted,.hilfe{color:var(--muted)}
 
-/* ---------- Kopfleiste ---------- */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;height:64px;padding:0 max(16px,env(safe-area-inset-left));background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.0625rem;letter-spacing:-.01em;white-space:nowrap}
-.brand svg{flex:none}
-.nav{display:flex;gap:4px;margin-left:8px}
-.nav a{display:flex;align-items:center;height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;color:var(--muted)}
-.nav a:hover{background:var(--panel);color:var(--ink)}
-.nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
-.top-end{margin-left:auto;display:flex;align-items:center;gap:10px}
-.prog-pill{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:.875rem;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--bg);cursor:pointer}
-.prog-pill svg{flex:none}
-
-/* Stufen-Schalter */
-.stufe{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
-.stufe button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:650;font-size:.875rem;cursor:pointer;white-space:nowrap}
-.stufe button:hover{color:var(--ink)}
-.stufe button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-
-.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
-.icon-btn:hover{background:var(--panel)}
-
-/* Tab-Leiste (Handy) */
+/* ---------- Kopf und Navigation ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:2px solid var(--line)}
+#app-kopf{margin-right:0}
+#app-kopf .brand{font:750 19px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:6px;margin-left:10px}
+.nav a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:650;color:var(--ink);border:2px solid transparent}
+.nav a:hover{border-color:var(--rand)}
+.nav a[aria-current=page]{background:var(--accent);color:var(--accent-ink)}
+.anpassen{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--rand);background:var(--bg);font-size:17px;font-weight:650}
+.anpassen b{font-size:21px;line-height:1}
 .tabbar{display:none}
 
-/* ---------- Ansichten ---------- */
+/* ---------- Seiten ---------- */
 main{min-height:60vh}
-.view{max-width:1240px;margin:0 auto;padding:28px max(16px,4vw) 56px}
-.lead{font-size:1.0625rem;color:var(--muted);max-width:62ch;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:650;text-decoration:none;cursor:pointer;white-space:nowrap}
+.view{max-width:900px;margin:0 auto;padding:22px max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+.lead{margin-top:10px;max-width:60ch}
+.kasten,.kap{background:var(--bg);border:2px solid var(--line);border-radius:14px}
+.kasten{padding:20px;margin-top:18px}
+.kasten>h3{margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 20px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);color:var(--ink);font-weight:700;line-height:1.3;text-decoration:none;text-align:center;box-shadow:0 2px 0 var(--rand)}
 .btn:hover{background:var(--panel)}
-.btn-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn-primary:hover{background:var(--ink);opacity:.88}
-.btn-small{min-height:40px;padding:0 14px;font-size:.9375rem;border-radius:10px}
-.btn[disabled]{opacity:.4;cursor:default}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn-primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.btn[disabled]{border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default;opacity:.7}
 
 /* Startseite */
-.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.fortschritt{min-width:240px;padding:16px 18px;border-radius:16px;background:var(--panel)}
-.fortschritt b{font-size:1.75rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.balken{height:8px;margin-top:10px;border-radius:99px;background:var(--panel2);overflow:hidden}
-.balken i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .4s}
+.start{display:grid;gap:12px;margin-top:18px}
+.start .btn{flex-direction:column;gap:0;min-height:72px;padding:10px 18px}
+.start .btn b{font-size:1.1rem}
+.fortschritt{margin-top:18px}
+.balken{height:14px;margin-top:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px}
+.abschnitt{margin:30px 0 4px}
+.kapitel{display:grid;gap:14px;margin-top:14px}
+.kap{overflow:hidden;border-color:var(--c)}
+.kap h3{font:inherit}
+.kap-kopf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:16px;border:0;background:none;text-align:left}
+.kap-kopf:hover{background:var(--panel)}
+.kap-kopf[aria-expanded=true]{border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.kap-kopf:focus-visible,.thema:focus-visible{outline-offset:-5px}
+.b-num{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;background:var(--c);color:var(--on);font-weight:800;font-size:1.3rem}
+.b-num.s{width:40px;height:40px;font-size:1.1rem}
+.kap-name{display:block;font-size:1.15rem;font-weight:800;line-height:1.3;hyphens:auto}
+.kap-info,.kap-stand{display:block;line-height:1.45;margin-top:3px}
+.kap-kopf .b-num{align-self:start}
+.kap-stand{font-size:.92rem;font-weight:650;color:var(--c)}
+.kap-auf{display:flex;flex-direction:column;align-items:center;font-size:.9rem;font-weight:700;color:var(--c)}
+.pfeil{flex:none}
+.kap-auf .pfeil{transform:rotate(90deg)}
+[aria-expanded=true] .kap-auf .pfeil{transform:rotate(-90deg)}
+.themen{list-style:none;margin:0;padding:0}
+.themen li+li{border-top:2px solid var(--panel2)}
+.thema{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:76px;padding:14px 16px;color:var(--ink);text-decoration:none}
+.thema:hover{background:var(--panel)}
+.thema .pfeil{color:var(--c)}
+.t-titel{display:block;font-weight:750;line-height:1.35;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;hyphens:auto}
+.t-kurz{display:block;line-height:1.45;margin-top:3px}
+.t-marken{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag,.stand:not(:empty){display:inline-block;margin-top:7px;padding:1px 10px;border-radius:7px;font-size:.88rem;font-weight:650}
+.tag{border:2px solid var(--c);color:var(--c)}
+.stand:not(:empty){background:var(--c);color:var(--on);padding-block:3px}
+.stand:not(:empty)::before{content:"✓ "}
+.fuss{margin-top:24px;font-size:.92rem;color:var(--muted)}
 
+/* ---------- Ein Thema ---------- */
+.panel{position:fixed;z-index:50;inset:0;display:flex;flex-direction:column;background:var(--seite)}
+.p-head{display:flex;align-items:center;gap:10px;flex:none;padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:2px solid var(--line)}
+.p-head .btn{min-height:48px;padding:4px 16px;box-shadow:none}
+.p-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px max(14px,calc((100% - 760px)/2)) 40px}
+.p-kicker{display:flex;align-items:center;gap:12px;font-weight:650;line-height:1.35}
+.p-kicker small{font-weight:400;color:var(--muted)}
+.p-body>h2{font-size:min(1.6rem,8.4vw);margin-top:16px}
+.p-kurz{font-size:1.08rem;margin-top:8px}
+.kasten.vgl{background:color-mix(in srgb,var(--c) 9%,var(--bg))}
+.kasten.vgl>h3{color:var(--c)}
+.kasten.mitmach{border-color:var(--c);padding:0;overflow:hidden}
+.kasten.mitmach>h3{background:var(--c);color:var(--on);margin:0;padding:12px 20px}
+.kasten.mitmach>.demo{padding:18px 16px}
+.kasten.tipp{border-color:var(--c6)}
+.kasten.tipp>h3{color:var(--c6)}
+.tipps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tipps li{position:relative;padding-left:36px}
+.tipps li::before{content:"✓";position:absolute;left:4px;font-weight:800;color:var(--c6)}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f}
+.flow li{position:relative;counter-increment:f;padding:4px 0 18px 54px;min-height:56px}
+.flow li:last-child{padding-bottom:0}
+.flow li::before{content:counter(f);position:absolute;left:0;top:0;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:var(--on);font-weight:800}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:17px;top:40px;bottom:0;width:4px;background:var(--c);opacity:.45}
+.liste{margin:0}
+.liste>div{padding:12px 0;border-top:2px solid var(--panel2)}
+.liste>div:first-child{border-top:0;padding-top:0}
+.liste dt{font-weight:750}
+.liste dd{margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;min-height:52px;padding:6px 16px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);font-weight:650;line-height:1.3;text-align:left;box-shadow:0 2px 0 var(--rand)}
+.chip:hover{background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:none}
+.links{display:grid;gap:10px}
+.link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 14px;border-radius:12px;border:2px solid var(--rand);font-weight:650;line-height:1.35}
+.link:hover{background:var(--panel)}
+.p-fuss,.step-ctrl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.p-fuss{flex:none;padding:10px max(14px,calc((100% - 760px)/2)) calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line)}
+.wahl{display:grid;gap:10px;margin-top:12px}
+.wahl button{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 14px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);text-align:left;line-height:1.35}
+.wahl button:hover{background:var(--panel)}
+.wahl small{display:block}
+.wahl i{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid var(--rand)}
+.wahl [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--glow)}
+.wahl [aria-pressed=true] i{border-color:var(--accent);background:radial-gradient(var(--accent) 45%,transparent 50%)}
+
+/* ---------- Zum Ausprobieren ---------- */
 .fig{position:relative}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.route{height:250px;margin-top:22px}
-.route .st{cursor:pointer}
-.route .st:hover .st-ring{stroke-width:5}
-.route text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-
-.bereiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px 32px;align-items:start;margin-top:20px}
-.bereich{margin:0 0 18px;padding-top:4px}
-.b-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;margin-bottom:6px}
-.b-num{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:1.25rem}
-.b-num.s{width:28px;height:28px;font-size:.875rem}
-.b-head h2{font-size:1.25rem;margin-top:2px}
-.b-head p{color:var(--muted);font-size:.9375rem;margin-top:4px}
-.b-prog{font-weight:650;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
-.linie{list-style:none;margin:6px 0 0;padding:0;position:relative}
-.linie::before{content:"";position:absolute;left:21px;top:20px;bottom:24px;width:6px;border-radius:3px;background:var(--c)}
-.station{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 8px;align-items:start;padding:10px 10px 10px 0;border-radius:14px;color:inherit;text-decoration:none}
-.station:hover{background:var(--panel)}
-.dot{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin:2px 0 0 12px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
-.dot svg{display:none;color:#fff}
-.seen .dot{background:var(--c)}
-.seen .dot svg{display:block}
-.s-title{display:block;font-weight:700;line-height:1.3}
-.s-nr{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px}
-.s-kurz{display:block;color:var(--muted);font-size:.9375rem;line-height:1.45;margin-top:3px}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:.8125rem;font-weight:600;color:var(--muted);white-space:nowrap;margin-top:2px}
-.fuss{margin-top:16px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
-
-/* ---------- Detailansicht ---------- */
-.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.38)}
-.panel{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(600px,100%);display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.16);animation:rein .22s ease-out}
-@keyframes rein{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
-.p-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
-.p-head .stufe{margin-left:auto}
-.p-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 40px}
-.p-kicker{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--muted);font-size:.9375rem}
-.p-body h2{font-size:clamp(1.75rem,3.4vw,2.25rem);margin-top:12px}
-.p-kurz{font-size:1.125rem;color:var(--muted);margin-top:10px}
-.p-sec{margin-top:26px}
-.p-sec h3{margin-bottom:10px}
-.p-text{font-size:1.0625rem;line-height:1.6}
-.p-vgl{margin-top:20px;padding:16px 18px;border-radius:14px;background:var(--panel);border-left:0}
-.p-vgl h3{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--c)}
-.flow{list-style:none;margin:0;padding:0;counter-reset:f}
-.flow li{position:relative;counter-increment:f;padding:2px 0 16px 46px;min-height:40px}
-.flow li::before{content:counter(f);position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:.875rem}
-.flow li::after{content:"";position:absolute;left:13px;top:32px;bottom:2px;width:4px;border-radius:2px;background:var(--c);opacity:.35}
-.flow li:last-child::after{display:none}
-.liste{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-top:1px solid var(--line)}
-.liste dt,.liste dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
-.liste dt{font-weight:650;padding-right:14px}
-.liste dd{color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:.9375rem;text-decoration:none;cursor:pointer}
-.chip:hover{background:var(--panel)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.p-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
-.p-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);text-decoration:none;min-height:64px}
-.p-nav a:hover{background:var(--panel)}
-.p-nav a.next{text-align:right}
-.p-nav small{color:var(--muted);font-weight:600}
-.p-nav span{font-weight:650;line-height:1.3}
-
-/* ---------- Demos ---------- */
-.demo{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
-.demo-note{margin-top:12px;font-size:.875rem;color:var(--muted)}
-.demo label.lbl{display:block;font-weight:650;font-size:.9375rem;margin-bottom:6px}
-.demo textarea,.demo input[type=text]{width:100%;font-size:1rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);resize:vertical}
-.tok-out{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:14px;min-height:56px}
-.tok{display:inline-flex;flex-direction:column;align-items:center;padding:6px 8px 4px;border-radius:8px;font-weight:600;line-height:1.2}
-.tok small{font-size:.75rem;font-weight:500;opacity:.75;font-variant-numeric:tabular-nums;margin-top:2px}
-.tok-zahlen{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:.9375rem}
-.tok-zahlen b{font-size:1.25rem;font-variant-numeric:tabular-nums}
-.neu-fig{height:230px}
-.neu-ctrl{display:grid;gap:12px;margin-top:10px}
-.neu-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
-.neu-row .rlab{font-weight:600;font-size:.9375rem}
-.neu-row .rval{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
-.neu-row input[type=range]{grid-column:1/-1}
-.schalter{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
-.schalter input{width:22px;height:22px;accent-color:var(--c)}
-.formel{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel);font-size:.9375rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-input[type=range]{width:100%;height:44px;accent-color:var(--c);background:transparent}
-.nw-satz{font-size:1.25rem;font-weight:650;line-height:1.4;margin:6px 0 12px}
+.demo-note{margin-top:14px;color:var(--muted);font-size:.94rem}
+.demo label.lbl{display:block;font-weight:700;margin-bottom:6px}
+.demo textarea{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);resize:vertical}
+.tok-out{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:16px;min-height:64px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;padding:6px 9px;border-radius:8px;font-weight:700;line-height:1.25}
+.tok small{font-size:.85rem;font-weight:500;font-variant-numeric:tabular-nums}
+.tok-zahlen{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+.tok-zahlen b{font-size:1.25rem}
+.neu-fig{height:240px}
+.neu-ctrl{display:grid;gap:16px;margin-top:12px}
+.neu-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.neu-row .rlab,.neu-row .rval{font-weight:700}
+.regler{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}
+.regler button{height:52px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);font-size:1.5rem;font-weight:700;line-height:1}
+.regler button:hover{background:var(--panel)}
+input[type=range]{width:100%;height:52px;margin:0;accent-color:var(--c)}
+.schalter{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:650}
+.schalter input{width:28px;height:28px;flex:none;accent-color:var(--c)}
+.formel{margin-top:14px;padding:14px;border-radius:12px;background:var(--panel);overflow-wrap:anywhere}
+.nw-satz{font-size:1.2rem;font-weight:700;line-height:1.4;margin:16px 0 12px}
 .nw-satz em{font-style:normal;padding:0 6px;border-radius:6px;background:var(--glow)}
-.bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:.9375rem}
-.bar span:first-child{font-weight:600;overflow-wrap:anywhere}
-.bar .tr{height:22px;border-radius:6px;background:var(--panel);overflow:hidden}
-.bar .tr i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .25s}
-.bar .pv{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
-.bar.hit span:first-child{color:var(--c)}
-.nw-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.nw-hist{margin-top:10px;font-size:.9375rem;color:var(--muted)}
-.agent-log{display:grid;gap:10px;margin-top:4px}
-.msg{padding:12px 14px;border-radius:14px;background:var(--panel);animation:auf .25s ease-out}
-@keyframes auf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.msg .wer{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700;font-size:.875rem;color:var(--muted);margin-bottom:4px}
-.msg .wer b{color:var(--ink)}
-.msg pre{margin:8px 0 0;padding:12px;border-radius:10px;background:var(--code-bg);color:var(--code-ink);overflow-x:auto;font-size:.8125rem;line-height:1.5;white-space:pre}
-.agent-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.agent-ctrl .muted{font-variant-numeric:tabular-nums}
-.mythen{display:grid;gap:10px}
-.mythos{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:64px}
-.mythos:hover{background:var(--panel)}
-.mythos .q{font-weight:700;font-size:1.0625rem}
-.mythos .hint{display:block;margin-top:4px;color:var(--muted);font-size:.875rem}
-.mythos .a{display:none;margin-top:8px}
-.mythos[aria-expanded=true]{background:var(--panel)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center}
+.bar span:first-child{font-weight:650;overflow-wrap:anywhere}
+.bar .tr{height:24px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--c)}
+.bar .pv{min-width:3.2em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar.hit span:first-child{text-decoration:underline;text-decoration-thickness:3px;color:var(--c)}
+.nw-ctrl,.agent-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.nw-hist{margin-top:12px}
+.agent-log{display:grid;gap:12px}
+.msg{padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--panel)}
+.msg .wer{margin-bottom:4px;font-weight:700;color:var(--c)}
+.msg pre,.code{margin:10px 0 0;padding:14px;border-radius:10px;background:var(--code-bg);color:var(--code-ink);overflow-x:auto;font-size:.88rem;line-height:1.5}
+.code{white-space:pre-wrap;overflow-wrap:anywhere}
+.demo.mythen{display:grid;gap:12px}
+.mythos{display:block;width:100%;text-align:left;padding:16px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);box-shadow:0 2px 0 var(--rand)}
+.mythos .q{font-weight:750}
+.mythos .hint{display:block;margin-top:6px;color:var(--accent);font-weight:650;text-decoration:underline}
+.mythos .a{display:none;margin-top:10px}
+.mythos[aria-expanded=true]{background:var(--panel);box-shadow:none}
 .mythos[aria-expanded=true] .a{display:block}
 .mythos[aria-expanded=true] .hint{display:none}
-.urteil{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:var(--c);color:#fff;font-weight:700;font-size:.8125rem}
-.stack3d{height:290px;perspective:900px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--panel)}
-.stack3d .turm{position:relative;width:220px;height:140px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg)}
-.stack3d .lage{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg));font-weight:700;font-size:.875rem;color:var(--ink)}
+.urteil{display:inline-block;margin-bottom:4px;padding:2px 12px;border-radius:7px;background:var(--c);color:var(--on);font-weight:750}
+.stack3d{height:300px;perspective:900px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--panel)}
+.stack3d .turm{position:relative;width:240px;height:150px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg)}
+.stack3d .lage{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg));font-weight:700}
 .stack3d .lage.e{border-style:dashed}
-.drehen{margin-top:8px}
+.drehen{margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.seg button{min-height:52px;padding:6px 16px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);font-weight:650}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
-/* ---------- Tour und Aufbau ---------- */
-#v-tour{display:flex;flex-direction:column}
-.kopf{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
-.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
-.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-weight:650;color:var(--muted);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.aufbau-fig{height:360px;margin-top:20px}
+/* ---------- Rundgang und Bausteine ---------- */
+.aufbau-fig{height:400px;margin-top:0}
 #aufbau-fig .knoten{cursor:pointer}
-.demo.mythen{padding:0;border:0;background:none}
 .aufbau-fig text{pointer-events:none}
-.step-card{margin-top:18px;padding:20px 22px;border-radius:18px;background:var(--panel)}
-.step-count{font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
-.step-text{font-size:clamp(1.125rem,2.2vw,1.375rem);font-weight:600;line-height:1.45;margin-top:6px;max-width:60ch}
-.code{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--code-bg);color:var(--code-ink);overflow-x:auto;font-size:.8125rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.step-card .btn{margin-top:16px}
-.step-ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px}
-.punkte{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
-.punkte button{width:12px;height:12px;padding:0;border-radius:50%;border:0;background:var(--panel2);cursor:pointer}
-.punkte button[aria-current=step]{background:var(--accent);transform:scale(1.25)}
-.node-card{margin-top:18px;padding:20px 22px;border-radius:18px;background:var(--panel);display:grid;gap:8px}
-.node-card h2{font-size:1.5rem}
-.node-card .vgl{color:var(--muted)}
-.tabelle{margin-top:28px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.9375rem}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.875rem;color:var(--muted);font-weight:650}
-td:first-child{font-weight:700;white-space:nowrap}
+.knoten:focus-visible{outline:none}
+.knoten:focus-visible rect{stroke:var(--signal);stroke-width:5}
+.step-card{border-color:var(--accent)}
+.step-count{font-weight:750;color:var(--accent)}
+.step-text{font-size:1.15rem;font-weight:600;line-height:1.5;margin-top:12px}
+.step-card .btn,.node-card .btn{margin-top:16px;width:100%}
+.step-ctrl{position:sticky;bottom:0;z-index:5;margin:18px -4px 0;padding:10px 4px;background:var(--seite)}
+.node-card h2{margin-bottom:8px}
+.node-card .vgl{margin-top:10px;color:var(--muted)}
+.tabelle{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td{text-align:left;padding:14px 12px 14px 0;border-top:2px solid var(--panel2);vertical-align:top}
+tr:first-child td{border-top:0}
+td:first-child{font-weight:750;width:11em}
 
-/* ---------- Glossar ---------- */
-.g-tools{display:grid;gap:12px;margin-top:22px}
-.g-tools input{width:100%;max-width:560px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:1rem}
-.g-count{margin-top:16px;color:var(--muted);font-size:.9375rem}
-.g-list{margin:8px 0 0;columns:2 420px;column-gap:40px}
-.g-item{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--line)}
-.g-item dt{font-weight:750;font-size:1.0625rem;line-height:1.3}
-.g-item dd{margin:6px 0 0}
-.g-item .gv,.g-item .gp{margin-top:6px;font-size:.9375rem;color:var(--muted)}
-.g-item .gp{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.8125rem;overflow-wrap:anywhere}
-.g-item .gk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.g-item .gk a{font-size:.875rem;font-weight:600;color:var(--accent);text-decoration:none}
-.g-gruppe{display:inline-block;font-size:.8125rem;font-weight:650;color:var(--muted);margin-left:6px}
+/* ---------- Fachwörter ---------- */
+.suche{display:block;font-weight:750}
+.suche input{display:block;width:100%;min-height:58px;margin-top:8px;padding:0 16px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);font-size:1.05rem;font-weight:400}
+.g-count{margin-top:22px;font-weight:650}
+.g-list{margin:0}
+.g-item{margin-top:14px;padding:18px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.g-item dt{font-weight:800;font-size:1.1rem;line-height:1.35;hyphens:auto}
+.g-gruppe{display:block;font-size:.9rem;font-weight:500;color:var(--muted)}
+.g-item dd{margin:8px 0 0}
+.g-item .gv,.g-item .gp,.g-item .gk{margin-top:10px}
+.g-item .gk a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.g-item .gp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}
 
-/* ---------- Dialoge ---------- */
-.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
-.modal-scrim{position:absolute;inset:0;background:rgba(10,14,20,.45)}
-.modal-card{position:relative;width:min(560px,100%);max-height:calc(100% - 24px);overflow-y:auto;padding:26px 24px 22px;border-radius:20px;background:var(--bg);box-shadow:0 24px 60px rgba(0,0,0,.3);animation:auf .2s ease-out}
-.modal-card h2{font-size:1.5rem;padding-right:40px}
-.modal-card p{margin-top:10px}
-.modal-x{position:absolute;top:12px;right:12px}
-.modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.intro-pic{height:120px;margin:-4px 0 14px}
-.einst{display:grid;gap:18px;margin-top:16px}
-.einst h3{margin-bottom:8px}
-.stufen-info{display:grid;gap:8px;margin-top:14px}
-.stufen-info div{padding:10px 12px;border-radius:12px;background:var(--panel)}
-.schritt-punkte{display:flex;gap:6px;margin-top:18px}
-.schritt-punkte i{width:8px;height:8px;border-radius:50%;background:var(--panel2)}
-.schritt-punkte i.on{background:var(--ink)}
-.quellen{margin:6px 0 0;padding-left:18px;font-size:.9375rem}
-.quellen li{margin:4px 0}
+/* ---------- Fenster und Meldung ---------- */
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:12px}
+.modal-scrim{position:absolute;inset:0;background:rgba(10,14,20,.6)}
+.modal-card{position:relative;width:min(600px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;padding:20px;border-radius:16px;border:2px solid var(--rand);background:var(--bg)}
+.modal-card h2{padding-right:120px;min-height:48px;display:flex;align-items:center}
+.modal-card>p{margin-top:12px}
+.modal-x{position:absolute;top:18px;right:18px;min-height:48px;padding:4px 14px;box-shadow:none}
+.modal-actions{display:grid;gap:12px;margin-top:22px}
+.einst{display:grid;gap:26px;margin-top:16px}
+.groessen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.groessen button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:92px;padding:8px 4px;border-radius:12px;border:2px solid var(--rand);background:var(--bg);font-size:17px;font-weight:650;line-height:1.2}
+.groessen span{font-weight:800;line-height:1}
+.groessen .a1{font-size:24px}.groessen .a2{font-size:33px}.groessen .a3{font-size:42px}
+.groessen [aria-pressed=true]{border-color:var(--accent);background:var(--glow);box-shadow:inset 0 0 0 2px var(--accent)}
+summary{min-height:48px;display:list-item;padding:10px 0;font-weight:700;cursor:pointer}
+.quellen{padding-left:22px}
+.quellen li{margin:10px 0}
+#meldung{position:fixed;z-index:90;left:50%;bottom:110px;transform:translateX(-50%);width:max-content;max-width:90vw;padding:12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;opacity:0;pointer-events:none}
+#meldung.an{opacity:1}
 
-/* ---------- Bewegung ---------- */
-@keyframes puls{0%,100%{opacity:.25}50%{opacity:.9}}
-.pulse{animation:puls 1.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-}
-
-/* ---------- Breiten ---------- */
-@media (max-width:1060px){
-  .nav a{padding:0 10px}
-  .prog-pill .pl{display:none}
+@media (min-width:700px){
+  .start{grid-template-columns:1fr 1fr}
+  .modal-actions{grid-template-columns:1fr 1fr}
+  .step-card .btn,.node-card .btn{width:auto}
+  .wahl button{padding:12px 18px}
 }
 @media (max-width:860px){
   .nav{display:none}
-  .prog-pill{display:none}
-  .top{gap:10px}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;border:0;background:none;color:var(--muted);font-size:.8125rem;font-weight:650;text-decoration:none;cursor:pointer}
-  .tabbar [aria-current=page]{color:var(--ink)}
-  .tabbar [aria-current=page] svg{color:var(--accent)}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-  .intro{grid-template-columns:1fr}
-  .fortschritt{min-width:0}
-  .step-ctrl{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5;padding:10px;margin-inline:-10px;border-radius:16px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}
-}
-@media (max-width:760px){
-  .panel{width:100%;border-left:0;animation:hoch .22s ease-out}
-  @keyframes hoch{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-  .p-body{padding:18px 16px 40px}
-  .p-head{padding:8px 10px}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;color:var(--ink);font-size:clamp(13.5px,3.9vw,17px);font-weight:650;text-decoration:none}
+  .tabbar a+a{border-left:2px solid var(--panel2)}
+  .tabbar [aria-current=page]{background:var(--accent);color:var(--accent-ink)}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .step-ctrl{bottom:calc(70px + env(safe-area-inset-bottom))}
 }
 @media (max-width:640px){
-  .route{height:290px}
-  .aufbau-fig{height:350px}
-  #v-tour .kopf{order:1}
-  #v-tour .step-card{order:2;margin-top:14px}
-  #tour-fig{order:3;margin-top:8px}
-  #v-tour .step-ctrl{order:4}
-  #v-tour h1{font-size:1.75rem}
-  .brand .bt{display:none}
-  .stufe button{padding:0 11px}
-  .view{padding-top:20px}
-  .liste{grid-template-columns:1fr}
-  .liste dt{border-bottom:0;padding-bottom:0}
-  .bar{grid-template-columns:6.2em minmax(0,1fr) 3.4em}
-  table thead{display:none}
-  table tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
-  table td{border:0;padding:2px 0;white-space:normal}
-  table td:first-child{font-size:1.0625rem}
-  .p-nav{grid-template-columns:1fr}
-  .p-nav a.next{text-align:left}
+  .kasten{padding:16px}
+  .kap-kopf{padding:14px 12px;gap:12px}
+  .b-num{width:44px;height:44px}
+  .aufbau-fig{height:420px}
+  td{display:block;padding:4px 0 12px}
+  td:first-child{width:auto;padding:14px 0 0}
+  td+td{border:0}
 }
-@media (max-width:380px){
-  .stufe button{padding:0 9px;font-size:.8125rem}
-}
-
-</style>
-<style>
-#app-kopf{margin-right:0}#app-kopf .brand{gap:0;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:0}#app-kopf .brand svg{display:none}#app-kopf .brand .bt{display:inline}.btn{border-radius:10px}
-@media(max-width:480px){.top{gap:8px;padding-inline:12px}#app-kopf{gap:8px}#app-kopf .brand{font-size:16px}.stufe button{padding:0 7px}.top:has(#app-version.app-neu) .stufe{display:none}}
+@media (max-width:380px){.kap-wort{display:none}#app-kopf .brand{font-size:17px}.anpassen{padding:0 10px}}
+@media print{.top,.tabbar,.p-head,.p-fuss,.step-ctrl{display:none}.panel,.p-body{position:static;overflow:visible}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#karte" aria-label="KI-Landkarte, zur Startseite">
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 25 L13 17 L21 17 L29 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="25" r="4.5" fill="var(--c1)"/><circle cx="17" cy="17" r="4.5" fill="var(--c3)"/><circle cx="29" cy="9" r="4.5" fill="var(--c5)"/></svg>
-    <span class="bt">KI-Landkarte</span>
-  </a>
-  <nav class="nav" aria-label="Ansichten">
-    <a href="#karte" data-nav="karte">Karte</a>
-    <a href="#tour-alltag" data-nav="tour">Tour</a>
-    <a href="#aufbau" data-nav="aufbau">Aufbau</a>
-    <a href="#glossar" data-nav="glossar">Glossar</a>
+  <a class="brand" href="#karte" aria-label="KI einfach erklärt, zur Übersicht">KI einfach erklärt</a>
+  <nav class="nav" aria-label="Bereiche der App">
+    <a href="#karte" data-nav="karte">Themen</a>
+    <a href="#tour-alltag" data-nav="tour">Rundgang</a>
+    <a href="#aufbau" data-nav="aufbau">Bausteine</a>
+    <a href="#glossar" data-nav="glossar">Fachwörter</a>
   </nav>
-  <div class="top-end">
-    <div class="stufe" role="group" aria-label="Erklär-Stufe" data-stufe-schalter>
-      <button type="button" data-stufe="e">Einfach</button><button type="button" data-stufe="t">Technik</button><button type="button" data-stufe="p">Profi</button>
-    </div>
-    <button type="button" class="prog-pill" data-mehr aria-label="Fortschritt und Einstellungen">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--panel2)" stroke-width="3"/><circle id="ring" cx="10" cy="10" r="8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="0 51" transform="rotate(-90 10 10)" stroke-linecap="round"/></svg>
-      <span data-zahl>0/46</span><span class="pl">gesehen</span>
-    </button>
-  </div>
+  <button type="button" class="anpassen" data-mehr aria-label="Schriftgröße und Ansicht anpassen"><b aria-hidden="true">Aa</b> Schrift</button>
 </header>
 
 <main id="inhalt">
-  <!-- Karte -->
+  <!-- Themen -->
   <section class="view" id="v-karte" aria-labelledby="t-karte">
-    <div class="intro">
-      <div>
-        <h1 id="t-karte">So funktioniert KI</h1>
-        <p class="lead">Eine Landkarte mit 7 Bereichen und 46 Stationen: vom künstlichen Neuron bis zum KI-Agenten, der Werkzeuge benutzt. Tippe auf eine Station.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#tour-alltag">Tour starten: Die Reise einer Frage</a>
-          <a class="btn" href="#aufbau">Aufbau ansehen</a>
-        </div>
-      </div>
-      <div class="fortschritt" aria-live="polite">
-        <div><b data-zahl-gross>0</b> <span class="muted">von 46 Stationen angesehen</span></div>
-        <div class="balken"><i data-balken></i></div>
-      </div>
+    <h1 id="t-karte">Wie funktioniert Künstliche Intelligenz?</h1>
+    <p class="lead">Hier erfährst du Schritt für Schritt, was hinter ChatGPT, Claude und Co. steckt. Du brauchst kein Vorwissen und kannst nichts falsch machen.</p>
+    <div class="start">
+      <a class="btn btn-primary" href="#tour-alltag"><b>Rundgang starten</b><small>9 kurze Schritte, der beste Einstieg</small></a>
+      <a class="btn" id="weiterlesen" href="#karte"></a>
     </div>
-    <div class="fig route" id="route" role="img" aria-label="Linienplan der sieben Bereiche: 1 Was ist KI?, 2 Wie Maschinen lernen, 3 Sprach-KI von innen, 4 Wie ein Chatbot entsteht, 5 Harness und Agenten, 6 Andere KI-Arten, 7 Grenzen und Risiken"></div>
-    <div class="bereiche" id="bereiche"></div>
-    <p class="fuss">Alle Mitmach-Demos sind vereinfachte Simulationen mit Beispielwerten, es läuft keine echte KI im Hintergrund. Das Tool sendet keine Eingaben, es fragt nur bei GitHub nach einer neuen Version. Stand: Dezember 2026</p>
+    <div class="fortschritt">
+      <p>Gelesen: <b data-zahl-gross>0</b> von 46 Themen</p>
+      <div class="balken"><i data-balken></i></div>
+    </div>
+    <h2 class="abschnitt">Alle Themen in 7 Kapiteln</h2>
+    <p>Tippe auf ein Kapitel, um es zu öffnen oder zu schließen.</p>
+    <div class="kapitel" id="kapitel"></div>
+    <p class="fuss">Alles zum Ausprobieren ist ein vereinfachtes Beispiel, es läuft keine echte KI im Hintergrund. Deine Eingaben bleiben auf deinem Gerät. Die App fragt nur bei GitHub nach einer neuen Version. Stand: Dezember 2026</p>
   </section>
 
-  <!-- Tour -->
+  <!-- Rundgang -->
   <section class="view" id="v-tour" aria-labelledby="t-tour" hidden>
-    <div class="kopf">
-      <div>
-        <h1 id="t-tour">Die Reise einer Frage</h1>
-        <p class="lead" id="tour-frage"></p>
-      </div>
-      <div class="seg" role="group" aria-label="Tour wählen">
-        <button type="button" data-tour="alltag">Alltag</button><button type="button" data-tour="technik">Technik</button>
-      </div>
+    <h1 id="t-tour">Rundgang: Was passiert mit deiner Frage?</h1>
+    <p class="lead">Du fragst eine KI: <b id="tour-frage"></b></p>
+    <div class="seg" role="group" aria-label="Beispiel wählen">
+      <button type="button" data-tour="alltag">Beispiel Wetter</button><button type="button" data-tour="technik">Beispiel Förderband</button>
     </div>
-    <div class="fig aufbau-fig" id="tour-fig" role="img" aria-label="Schaubild: Mensch, App, Harness, Modell, Gedächtnis, MCP und Werkzeuge; der Leuchtpunkt zeigt den aktuellen Weg"></div>
-    <div class="step-card" aria-live="polite">
+    <div class="kasten step-card">
       <p class="step-count" id="tour-count"></p>
-      <p class="step-text" id="tour-text"></p>
+      <div class="balken"><i id="tour-balken"></i></div>
+      <p class="step-text" id="tour-text" aria-live="polite"></p>
       <pre class="code" id="tour-profi" hidden></pre>
-      <a class="btn btn-small" id="tour-mehr" href="#karte">Mehr dazu</a>
+      <a class="btn" id="tour-mehr" href="#karte">Mehr dazu</a>
+    </div>
+    <div class="kasten">
+      <h3>Wer ist gerade dran?</h3>
+      <div class="fig aufbau-fig" id="tour-fig" role="img" aria-label="Schaubild: Mensch, App, Steuerprogramm, Sprachmodell, Gedächtnis, Anschluss und Werkzeuge. Beteiligte Bausteine sind farbig ausgefüllt."></div>
     </div>
     <div class="step-ctrl">
       <button type="button" class="btn" id="tour-zurueck">‹ Zurück</button>
-      <div class="punkte" id="tour-punkte"></div>
       <button type="button" class="btn btn-primary" id="tour-weiter">Weiter ›</button>
     </div>
   </section>
 
-  <!-- Aufbau -->
+  <!-- Bausteine -->
   <section class="view" id="v-aufbau" aria-labelledby="t-aufbau" hidden>
-    <h1 id="t-aufbau">Aufbau eines KI-Assistenten</h1>
-    <p class="lead">Agent = Modell + Harness. Tippe auf einen Baustein, um zu sehen, was er macht.</p>
-    <div class="fig aufbau-fig" id="aufbau-fig" role="img" aria-label="Schaubild der Bausteine: Mensch, App, Harness, Modell, Gedächtnis, MCP und Werkzeuge"></div>
-    <div class="node-card" id="node-card" aria-live="polite"></div>
-    <div class="tabelle">
-      <table>
-        <thead><tr><th>Baustein</th><th>Aufgabe</th><th>Vergleich aus der Automatisierung</th></tr></thead>
-        <tbody id="aufbau-tabelle"></tbody>
-      </table>
+    <h1 id="t-aufbau">Die Bausteine eines KI-Assistenten</h1>
+    <p class="lead">Sieben Teile arbeiten zusammen. Tippe auf einen Baustein, die Erklärung steht direkt darunter.</p>
+    <div class="kasten"><div class="fig aufbau-fig" id="aufbau-fig" role="group" aria-label="Schaubild der sieben Bausteine zum Antippen"></div></div>
+    <div class="kasten node-card" id="node-card" aria-live="polite"></div>
+    <div class="kasten tabelle">
+      <h3>Alle Bausteine im Überblick</h3>
+      <table><tbody id="aufbau-tabelle"></tbody></table>
     </div>
   </section>
 
-  <!-- Glossar -->
+  <!-- Fachwörter -->
   <section class="view" id="v-glossar" aria-labelledby="t-glossar" hidden>
-    <h1 id="t-glossar">Glossar</h1>
-    <p class="lead">Alle Fachbegriffe von KI bis MCP. Ab Stufe Technik mit Vergleich, ab Stufe Profi mit Details.</p>
-    <div class="g-tools">
-      <input type="search" id="g-suche" placeholder="Begriff suchen, z. B. MCP oder Harness" aria-label="Begriff suchen" autocomplete="off">
-      <div class="chips" id="g-gruppen" role="group" aria-label="Gruppe wählen"></div>
+    <h1 id="t-glossar">Fachwörter nachschlagen</h1>
+    <div class="kasten">
+      <label class="suche">Wort suchen
+        <input type="search" id="g-suche" placeholder="zum Beispiel: Token" autocomplete="off">
+      </label>
+      <div class="chips" id="g-gruppen" role="group" aria-label="Nur ein Gebiet anzeigen"></div>
     </div>
-    <p class="g-count" id="g-count"></p>
+    <p class="g-count" id="g-count" aria-live="polite"></p>
     <dl class="g-list" id="g-list"></dl>
   </section>
 </main>
 
-<div class="scrim" id="scrim" hidden></div>
 <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="p-title" hidden>
   <div class="p-head">
-    <button type="button" class="icon-btn" id="p-zu" aria-label="Schließen">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-    </button>
-    <div class="stufe" role="group" aria-label="Erklär-Stufe" data-stufe-schalter>
-      <button type="button" data-stufe="e">Einfach</button><button type="button" data-stufe="t">Technik</button><button type="button" data-stufe="p">Profi</button>
-    </div>
+    <button type="button" class="btn" id="p-zu" data-zu>‹ Zurück</button>
+    <button type="button" class="anpassen" data-mehr aria-label="Schriftgröße und Ansicht anpassen"><b aria-hidden="true">Aa</b> Schrift</button>
   </div>
   <div class="p-body" id="p-body"></div>
+  <nav class="p-fuss" id="p-fuss" aria-label="Weitere Themen"></nav>
 </aside>
 
 <div class="modal" id="modal" hidden>
   <div class="modal-scrim" data-modal-zu></div>
   <div class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="m-title"></div>
 </div>
+<div id="meldung" role="status"></div>
 
-<nav class="tabbar" aria-label="Ansichten">
-  <a href="#karte" data-nav="karte"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6h6l5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="18" r="2.5" fill="currentColor"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="20" cy="6" r="2.5" fill="currentColor"/></svg>Karte</a>
-  <a href="#tour-alltag" data-nav="tour"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Tour</a>
-  <a href="#aufbau" data-nav="aufbau"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="4" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.5" y="14" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7h4M12 10v4" stroke="currentColor" stroke-width="2"/></svg>Aufbau</a>
-  <a href="#glossar" data-nav="glossar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 17a3 3 0 013-3h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Glossar</a>
-  <button type="button" data-mehr><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>Mehr</button>
+<nav class="tabbar" aria-label="Bereiche der App">
+  <a href="#karte" data-nav="karte"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="6" r="1.6" fill="currentColor"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/></svg>Themen</a>
+  <a href="#tour-alltag" data-nav="tour"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 8.500v7l6-3.500z" fill="currentColor"/></svg>Rundgang</a>
+  <a href="#aufbau" data-nav="aufbau"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v6H3zM14 4h7v6h-7zM8.500 14h7v6h-7zM10 7h4M12 10v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Bausteine</a>
+  <a href="#glossar" data-nav="glossar"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.500 15.500L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Fachwörter</a>
 </nav>
 
 <!-- ============ INHALTE (hier kannst du Texte ändern oder ergänzen) ============ -->
 <script>
 /* ============================================================
-   INHALTE – Teil 1: Bereiche und Kacheln der Bereiche 1 bis 4
+   INHALTE – Teil 1: Kapitel und Themen der Kapitel 1 bis 4
    ------------------------------------------------------------
    Jede Kachel:
      id        kurzer Name ohne Umlaute (für Links)
@@ -491,6 +419,7 @@ td:first-child{font-weight:700;white-space:nowrap}
      e, t, p   Erklär-Stufen Einfach, Technik, Profi:
                [ „Kurz gesagt“, „Vergleich“ bzw. „Genauer hingeschaut“ ]
                (fehlt eine Stufe, wird die nächst einfachere gezeigt)
+     tipps     optional: „Das kannst du tun“, kurze Ratschläge
      ablauf    optional: Schritte für „So läuft’s ab“
      liste     optional: Paare [links, rechts] für eine Übersicht
      demo      optional: Name einer Mitmach-Demo
@@ -502,12 +431,12 @@ window.KI = window.KI || {};
 
 KI.BEREICHE = [
   { nr: 1, name: 'Was ist KI?', kurzname: 'Was ist KI?', text: 'Was KI von normaler Software unterscheidet und wo sie im Alltag steckt.' },
-  { nr: 2, name: 'Wie Maschinen lernen', kurzname: 'Lernen', text: 'Wie aus Beispielen ein Modell wird: Neuronen, Netze, Training.' },
-  { nr: 3, name: 'Sprach-KI von innen', kurzname: 'Sprach-KI', text: 'Wie ein Sprachmodell Text zerlegt, verarbeitet und Wort für Wort fortsetzt.' },
-  { nr: 4, name: 'Wie ein Chatbot entsteht', kurzname: 'Chatbot', text: 'Vom Textfortsetzer zum hilfreichen Assistenten: die Trainingsphasen.' },
-  { nr: 5, name: 'Harness & Agenten', kurzname: 'Agenten', text: 'Wie aus einem Modell ein Agent wird, der Werkzeuge nutzt – mit MCP, RAG und Freigaben.' },
+  { nr: 2, name: 'Wie Maschinen lernen', kurzname: 'Lernen', text: 'Wie ein Computer aus vielen Beispielen lernt.' },
+  { nr: 3, name: 'Wie Sprach-KI funktioniert', kurzname: 'Sprach-KI', text: 'Was im Inneren von ChatGPT, Claude und Gemini passiert.' },
+  { nr: 4, name: 'Wie ein Chatbot entsteht', kurzname: 'Chatbot', text: 'Vom vielen Lesen bis zum hilfreichen Assistenten.' },
+  { nr: 5, name: 'KI, die Aufgaben erledigt', kurzname: 'Agenten', text: 'Wie KI im Internet sucht, Dateien liest oder Termine einträgt. Fachwort: KI-Agenten.' },
   { nr: 6, name: 'Andere KI-Arten', kurzname: 'KI-Arten', text: 'Bilder, Sprache, Empfehlungen, Industrie und Roboter im Überblick.' },
-  { nr: 7, name: 'Grenzen & Risiken', kurzname: 'Risiken', text: 'Wo KI danebenliegt und worauf man achten sollte.' }
+  { nr: 7, name: 'Grenzen und Risiken', kurzname: 'Risiken', text: 'Wo KI danebenliegt, wie Betrüger sie nutzen und worauf du achten solltest.' }
 ];
 
 KI.KACHELN = [
@@ -528,7 +457,7 @@ KI.KACHELN = [
   },
   {
     id: 'arten-von-ki', b: 1,
-    titel: 'Arten von KI',
+    titel: 'Welche Arten von KI gibt es?',
     kurz: 'Von festen Wenn-dann-Regeln über Maschinelles Lernen bis zur generativen KI.',
     e: ['KI ist ein Oberbegriff. Ältere KI bestand aus Regeln, die Fachleute aufgeschrieben haben. Heute lernt KI meist aus Beispielen. Die neueste Stufe, die generative KI, erzeugt selbst Texte, Bilder oder Musik – dazu gehören ChatGPT, Claude und Gemini.',
         'Wie Matroschka-Puppen: Generative KI steckt im Deep Learning, Deep Learning steckt im Maschinellen Lernen, und das Maschinelle Lernen ist ein Teil der KI.'],
@@ -542,16 +471,16 @@ KI.KACHELN = [
   },
   {
     id: 'ki-im-alltag', b: 1,
-    titel: 'KI im Alltag',
+    titel: 'Wo steckt KI im Alltag?',
     kurz: 'Was in Chatbot, Sprachassistent, Handykamera und Spamfilter steckt.',
-    e: ['KI steckt in vielen Geräten, oft unbemerkt. Hinter jedem Einsatz steckt eine andere Technik, die du auf dieser Karte findest.',
+    e: ['KI steckt in vielen Geräten, oft unbemerkt. Hinter jedem Einsatz steckt eine andere Technik. Viele davon lernst du in dieser App kennen.',
         'Wie ein Werkzeugkasten: Es gibt nicht die eine KI, sondern viele Spezialwerkzeuge für unterschiedliche Aufgaben.'],
     t: ['In der Industrie sieht es genauso aus: Kamerasysteme prüfen Bauteile, Schwingungsanalysen warnen vor Lagerschäden, Sprachmodelle durchsuchen Handbücher und Störberichte. Jede Aufgabe nutzt das passende KI-Verfahren.',
         'Wie bei Sensoren: Für Temperatur, Druck und Füllstand gibt es jeweils den passenden Sensortyp. Für Bild, Sprache und Zahlenreihen gibt es jeweils passende KI-Modelle.'],
     p: ['Produkte kombinieren meist mehrere Modelle und klassischen Code in einer Kette, etwa Spracheingabe (ASR) → Sprachmodell → Werkzeugaufrufe → Sprachausgabe (TTS).',
         'Die Grenze zwischen KI und klassischer Statistik ist fließend; im Marketing wird der Begriff oft sehr weit gefasst.'],
     liste: [
-      ['Chatbot (ChatGPT, Claude, Gemini)', 'Sprachmodell – Bereiche 3 und 4'],
+      ['Chatbot (ChatGPT, Claude, Gemini)', 'Sprachmodell – Kapitel 3 und 4'],
       ['Sprachassistent', 'Spracherkennung + Sprachmodell + Sprachausgabe'],
       ['Handykamera', 'Bilderkennung: Gesichter, Szenen, Nachtmodus'],
       ['Spamfilter', 'Klassifikation: Spam oder nicht'],
@@ -566,17 +495,17 @@ KI.KACHELN = [
   {
     id: 'mythos-fakt', b: 1,
     titel: 'Mythos oder Fakt?',
-    kurz: 'Sechs verbreitete Irrtümer über KI – zum Umdrehen.',
-    e: ['Über KI kursieren viele Annahmen. Dreh die Karten um und prüfe, ob du richtig liegst.',
+    kurz: 'Sechs verbreitete Irrtümer über KI. Rate mit!',
+    e: ['Über KI kursieren viele Annahmen. Lies den Satz, überlege kurz und tippe ihn dann an. Du siehst sofort, ob er stimmt.',
         'Wie beim Gerücht in der Kantine: Ein Kern stimmt oft, das Bild dahinter aber nicht.'],
     demo: 'mythen',
     mythen: [
-      ['Die KI sucht jede Antwort im Internet.', 'Meist falsch', 'Ein Sprachmodell erzeugt Antworten aus dem, was es im Training gelernt hat. Ins Internet schaut es nur, wenn die Harness ihm ein Suchwerkzeug gibt.'],
+      ['Die KI sucht jede Antwort im Internet.', 'Meist falsch', 'Ein Sprachmodell erzeugt Antworten aus dem, was es im Training gelernt hat. Ins Internet schaut es nur, wenn das Steuerprogramm ihm ein Suchwerkzeug gibt.'],
       ['Die KI lernt aus meinem Chat dazu.', 'Falsch für das laufende Gespräch', 'Das Modell ändert sich beim Chatten nicht. Ein „Gedächtnis“ ist eine gespeicherte Notiz. Ob Chats später fürs Training künftiger Modelle genutzt werden, hängt vom Anbieter und den Einstellungen ab.'],
       ['KI hat eine Datenbank mit fertigen Antworten.', 'Falsch', 'Jede Antwort wird neu berechnet, Wortstück für Wortstück. Deshalb fällt sie bei gleicher Frage auch mal anders aus.'],
       ['Wenn die KI sicher klingt, stimmt es auch.', 'Falsch', 'Sprachmodelle formulieren auch falsche Aussagen flüssig und überzeugt (Halluzination). Wichtige Fakten immer prüfen.'],
       ['KI versteht Texte wie ein Mensch.', 'Umstritten', 'Sprachmodelle bilden Bedeutungen erstaunlich gut ab, aber anders als Menschen: ohne eigenen Körper, eigene Erlebnisse oder eigene Ziele. Ob man das „Verstehen“ nennt, ist eine offene Debatte.'],
-      ['KI kann von sich aus Dinge tun, etwa E-Mails senden.', 'Nur mit Werkzeugen', 'Das Modell schreibt nur Text. Handeln kann es nur über Werkzeuge, die ihm die Harness gibt – und die für kritische Aktionen eine Freigabe brauchen.']
+      ['KI kann von sich aus Dinge tun, etwa E-Mails senden.', 'Nur mit Werkzeugen', 'Das Modell schreibt nur Text. Handeln kann es nur über Werkzeuge, die ihm das Steuerprogramm gibt – und die für kritische Aktionen eine Freigabe brauchen.']
     ],
     begriffe: ['halluzination', 'memory', 'tool'],
     verwandt: ['halluzinationen', 'gedaechtnis', 'werkzeugaufruf']
@@ -585,7 +514,7 @@ KI.KACHELN = [
   /* ---------------- Bereich 2: Wie Maschinen lernen ---------------- */
   {
     id: 'daten', b: 2,
-    titel: 'Daten',
+    titel: 'Daten: Woraus KI lernt',
     kurz: 'Ohne Beispiele kein Lernen: Daten sind der Rohstoff jeder KI.',
     e: ['KI lernt aus Beispielen: Texten, Bildern, Messwerten. Je mehr gute und abwechslungsreiche Beispiele, desto besser wird sie. Schlechte oder einseitige Daten führen zu schlechten oder einseitigen Ergebnissen.',
         'Wie beim Kochenlernen: Wer nur Nudeln kocht, kann am Ende nur Nudeln. Wer viele Rezepte probiert hat, kommt auch mit Neuem klar.'],
@@ -599,8 +528,8 @@ KI.KACHELN = [
   },
   {
     id: 'neuron', b: 2,
-    titel: 'Künstliches Neuron',
-    kurz: 'Die kleinste Recheneinheit: gewichten, addieren, entscheiden.',
+    titel: 'Das künstliche Neuron',
+    kurz: 'Die kleinste Recheneinheit: Gründe abwägen und entscheiden.',
     e: ['Ein künstliches Neuron ist wie ein kleiner Abstimmer. Es hört auf mehrere Hinweise, manche zählen mehr als andere. Kommt genug zusammen, sagt es „Ja“.',
         'Gehe ich heute Rad fahren? Sonne zählt viel, Wochenende etwas, Zeit muss da sein. Das Neuron wiegt die Gründe ab und entscheidet.'],
     t: ['Wie ein Summierverstärker mit Schwellwert: Jeder Eingang läuft über ein Poti (Gewicht), alles wird addiert, ein Offset (Bias) kommt dazu. Liegt die Summe über der Schwelle, schaltet der Ausgang.',
@@ -613,8 +542,8 @@ KI.KACHELN = [
   },
   {
     id: 'netz', b: 2,
-    titel: 'Neuronales Netz',
-    kurz: 'Viele Neuronen in Schichten: Eingabe rein, Ergebnis raus.',
+    titel: 'Das neuronale Netz',
+    kurz: 'Viele Neuronen hintereinander: vorne kommt etwas hinein, hinten das Ergebnis heraus.',
     e: ['Ein neuronales Netz besteht aus vielen Neuronen in Schichten. Die erste Schicht bekommt die Eingabe, zum Beispiel die Pixel eines Fotos. Jede weitere Schicht erkennt etwas Größeres: erst Kanten, dann Formen, am Ende „Katze“.',
         'Wie eine Fließbandfertigung: Jede Station macht einen kleinen Arbeitsschritt, erst am Ende kommt das fertige Produkt heraus.'],
     t: ['Die Ausgänge einer Schicht sind die Eingänge der nächsten, jede Verbindung hat ihr eigenes Gewicht. Ein Netz mit vielen verdeckten Schichten heißt „tief“ – daher der Name Deep Learning.',
@@ -627,9 +556,9 @@ KI.KACHELN = [
   },
   {
     id: 'training', b: 2,
-    titel: 'Training',
-    kurz: 'Fehler messen, Gewichte nachstellen – millionenfach wiederholt.',
-    e: ['Am Anfang rät ein Netz nur. Beim Training vergleicht man jede Antwort mit der richtigen Lösung und dreht alle Einstellungen ein kleines Stück in die bessere Richtung. Das passiert millionenfach, bis die Antworten stimmen.',
+    titel: 'Training: Lernen aus Fehlern',
+    kurz: 'Fehler messen und nachstellen, millionenfach wiederholt.',
+    e: ['Am Anfang rät ein Netz nur. Beim Training vergleicht man jede Antwort mit der richtigen Lösung und dreht alle Einstellungen ein kleines Stück in die bessere Richtung. Das passiert millionenfach, bis die Antworten meistens stimmen.',
         'Wie Dartwerfen mit Rückmeldung: Nach jedem Wurf hörst du „etwas zu weit links“. Mit der Zeit triffst du immer besser.'],
     t: ['Training ist ein Regelkreis: Ist- und Soll-Ausgabe werden verglichen, die Abweichung (Loss) wird berechnet, und alle Gewichte werden so verstellt, dass sie kleiner wird. Die Lernrate bestimmt, wie groß die Verstellschritte sind.',
         'Ein Regler, der Milliarden Potis gleichzeitig nachstellt. Zu hohe Verstärkung (Lernrate) lässt es schwingen, zu niedrige macht es träge.'],
@@ -641,7 +570,7 @@ KI.KACHELN = [
   },
   {
     id: 'lernarten', b: 2,
-    titel: 'Lernarten',
+    titel: 'Wie KI lernen kann',
     kurz: 'Mit Lösung, ohne Lösung oder durch Belohnung.',
     e: ['KI kann auf verschiedene Arten lernen: mit vorgegebenen Lösungen, ohne Lösungen oder durch Belohnung. Sprachmodelle nutzen fast alle davon nacheinander.',
         'Wie Lernen im Leben: mit Lösungsheft, beim freien Sortieren von Dingen oder beim Sport, wo man durch Erfolg und Misserfolg besser wird.'],
@@ -661,7 +590,7 @@ KI.KACHELN = [
   {
     id: 'overfitting', b: 2,
     titel: 'Auswendiglernen statt Verstehen',
-    kurz: 'Overfitting: perfekt bei den Übungen, schwach bei Neuem.',
+    kurz: 'Perfekt beim Üben, schwach bei Neuem. Fachleute sagen Overfitting.',
     e: ['Lernt eine KI ihre Beispiele zu genau auswendig, versagt sie bei neuen Fällen. Deshalb prüft man sie immer mit Beispielen, die sie beim Lernen nicht gesehen hat.',
         'Wie ein Schüler, der die Probeklausur auswendig kann, aber bei leicht geänderten Fragen scheitert.'],
     t: ['Overfitting heißt: Das Modell passt sich dem Rauschen in den Trainingsdaten an statt dem eigentlichen Zusammenhang. Erkennbar ist das, wenn der Fehler auf Trainingsdaten sinkt, auf Testdaten aber steigt.',
@@ -675,7 +604,7 @@ KI.KACHELN = [
   /* ---------------- Bereich 3: Sprach-KI von innen ---------------- */
   {
     id: 'token', b: 3,
-    titel: 'Text in Tokens zerlegen',
+    titel: 'Text in Stücke zerlegen (Tokens)',
     kurz: 'KI liest keine Wörter, sondern Wortstücke mit Nummern.',
     e: ['Bevor eine Sprach-KI etwas liest, wird der Text in kleine Stücke zerlegt: Tokens. Kurze, häufige Wörter sind ein Token, lange Wörter werden geteilt. Jedes Stück bekommt eine Nummer, denn rechnen kann der Computer nur mit Zahlen.',
         'Wie Silbenklatschen: „Fahr-rad-schlauch“ wird in handliche Stücke zerlegt.'],
@@ -689,8 +618,8 @@ KI.KACHELN = [
   },
   {
     id: 'embedding', b: 3,
-    titel: 'Bedeutung als Zahlen',
-    kurz: 'Embeddings: Jedes Token wird zu einem Punkt im Bedeutungsraum.',
+    titel: 'Bedeutung als Zahlen (Embeddings)',
+    kurz: 'Jedes Wortstück bekommt einen Platz auf einer Landkarte der Bedeutungen.',
     e: ['Jede Token-Nummer wird in eine lange Liste von Zahlen übersetzt, die die Bedeutung beschreibt. Wörter mit ähnlicher Bedeutung bekommen ähnliche Zahlen: „Hund“ liegt nah bei „Katze“ und weit weg von „Steckdose“.',
         'Wie Koordinaten auf einer Landkarte: Nahe Orte haben ähnliche Koordinaten. Nur hat diese Karte nicht zwei, sondern Tausende Richtungen.'],
     t: ['Ein Embedding ist ein Vektor mit Hunderten bis Tausenden Werten. Die Werte werden beim Training gelernt, niemand legt sie von Hand fest. Der Abstand zwischen zwei Vektoren zeigt, wie ähnlich zwei Begriffe gemeint sind.',
@@ -702,7 +631,7 @@ KI.KACHELN = [
   },
   {
     id: 'transformer', b: 3,
-    titel: 'Transformer & Attention',
+    titel: 'Wörter im Zusammenhang (Transformer)',
     kurz: 'Jedes Wort schaut, welche anderen Wörter für seine Bedeutung wichtig sind.',
     e: ['Der Transformer ist der Bauplan fast aller heutigen Sprach-KIs. Sein Trick heißt Attention: Jedes Wort schaut sich die anderen an und entscheidet, welche für seine Bedeutung wichtig sind. In „Das Tier überquerte die Straße nicht, weil es zu müde war“ merkt das Modell so, dass „es“ das Tier meint.',
         'Wie in einer Besprechung: Alle hören allen zu, achten aber besonders auf die, die für ihr Thema wichtig sind.'],
@@ -718,7 +647,7 @@ KI.KACHELN = [
   {
     id: 'naechstes-wort', b: 3,
     titel: 'Das nächste Wort berechnen',
-    kurz: 'Das Modell berechnet Wahrscheinlichkeiten und hängt Wort für Wort an.',
+    kurz: 'Die KI rechnet aus, was als Nächstes passt, und schreibt Wort für Wort.',
     e: ['Am Ende rechnet das Modell aus, welches Wortstück als Nächstes am besten passt, etwa „regnerisch“ mit 40 Prozent und „sonnig“ mit 20 Prozent. Eines davon wird ausgewählt und angehängt. Dann geht alles von vorn los – Wort für Wort entsteht die Antwort.',
         'Wie die Wortvorschläge auf der Handytastatur – nur ungleich klüger, weil das Modell den ganzen bisherigen Text berücksichtigt.'],
     t: ['Für jedes Token im Vokabular berechnet das Modell einen Wert, der in Wahrscheinlichkeiten umgerechnet wird. Ein Token wird gezogen, angehängt, und der ganze Text geht erneut ins Modell. Diese Schleife läuft, bis ein Endezeichen kommt.',
@@ -731,7 +660,7 @@ KI.KACHELN = [
   },
   {
     id: 'temperatur', b: 3,
-    titel: 'Temperatur & Zufall',
+    titel: 'Wie viel Zufall? (Temperatur)',
     kurz: 'Ein Regler für Zufall: vorhersehbar oder abwechslungsreich.',
     e: ['Die KI nimmt nicht immer das wahrscheinlichste Wort, sondern würfelt mit gewichteten Würfeln. Die Temperatur bestimmt, wie stark der Zufall mitspielt: niedrig heißt vorhersehbar und sachlich, hoch heißt abwechslungsreich, aber fehleranfälliger. Deshalb antwortet die KI auf dieselbe Frage nicht immer gleich.',
         'Wie Kochen nach Gefühl: Bei niedriger Temperatur hält man sich streng ans Rezept, bei hoher wird experimentiert.'],
@@ -745,8 +674,8 @@ KI.KACHELN = [
   },
   {
     id: 'kontextfenster', b: 3,
-    titel: 'Kontextfenster',
-    kurz: 'Das Arbeitsgedächtnis: alles, was die KI gerade sieht.',
+    titel: 'Das Kurzzeitgedächtnis (Kontextfenster)',
+    kurz: 'Alles, was die KI in diesem Moment vor sich hat.',
     e: ['Die KI sieht bei jeder Antwort nur das, was gerade im Kontextfenster liegt: die Anweisungen, den bisherigen Chat, angehängte Dokumente und Ergebnisse von Werkzeugen. Was nicht hineinpasst oder nicht hineingelegt wird, kennt sie in diesem Moment nicht.',
         'Wie ein Schreibtisch: Was darauf liegt, kann man benutzen. Ist er voll, muss etwas weggeräumt oder zusammengefasst werden.'],
     t: ['Das Kontextfenster wird in Tokens gemessen, heute oft 100.000 bis über eine Million. Bei jeder Anfrage schickt die Harness den ganzen relevanten Text erneut mit – das Modell selbst merkt sich zwischen zwei Anfragen nichts.',
@@ -760,7 +689,7 @@ KI.KACHELN = [
   /* ---------------- Bereich 4: Wie ein Chatbot entsteht ---------------- */
   {
     id: 'vortraining', b: 4,
-    titel: 'Vortraining',
+    titel: 'Sehr viel lesen (Vortraining)',
     kurz: 'Das Modell liest riesige Textmengen und lernt, das nächste Wort zu raten.',
     e: ['Zuerst liest das Modell unvorstellbar viel Text: Webseiten, Bücher, Programmcode. Dabei übt es nur eine Aufgabe: das nächste Wortstück vorherzusagen. Um darin gut zu werden, lernt es nebenbei Grammatik, Fakten und Zusammenhänge.',
         'Wie ein Mensch, der jahrelang alles liest, was er in die Finger bekommt: Danach weiß er viel, kann aber noch nicht gut auf Fragen antworten.'],
@@ -773,8 +702,8 @@ KI.KACHELN = [
   },
   {
     id: 'feinabstimmung', b: 4,
-    titel: 'Feinabstimmung',
-    kurz: 'Aus dem Textfortsetzer wird ein Assistent, der Aufgaben erledigt.',
+    titel: 'Antworten üben (Feinabstimmung)',
+    kurz: 'Aus einem Programm, das Texte fortsetzt, wird ein hilfreicher Assistent.',
     e: ['Nach dem Vortraining kann das Modell Texte fortsetzen, aber nicht gut auf Fragen antworten. In der Feinabstimmung bekommt es viele Beispiele guter Gespräche: Frage, gute Antwort, Frage, gute Antwort. So lernt es, hilfreich zu antworten.',
         'Wie ein Praktikum nach dem Studium: Das Wissen ist da, jetzt lernt man, wie man im Betrieb damit arbeitet.'],
     t: ['Beim Fine-Tuning wird das Basismodell mit einem kleineren, sorgfältig ausgewählten Datensatz nachtrainiert, etwa mit Anweisungen und vorbildlichen Antworten. Firmen spezialisieren Modelle so auch auf eigene Aufgaben.',
@@ -786,8 +715,8 @@ KI.KACHELN = [
   },
   {
     id: 'feedback-rlhf', b: 4,
-    titel: 'Feedback von Menschen (RLHF)',
-    kurz: 'Menschen bewerten Antworten, das Modell lernt, bessere zu bevorzugen.',
+    titel: 'Menschen bewerten Antworten (RLHF)',
+    kurz: 'Das Modell lernt, die besser bewerteten Antworten zu bevorzugen.',
     e: ['Menschen vergleichen zwei Antworten des Modells und sagen, welche besser ist. Aus vielen solchen Urteilen lernt das Modell, welche Antworten hilfreich, ehrlich und harmlos sind.',
         'Wie ein Koch, der zwei Varianten zum Probieren reicht: Mit jedem „Die schmeckt besser“ trifft er den Geschmack der Gäste genauer.'],
     t: ['Zuerst wird ein Bewertungsmodell trainiert, das vorhersagt, welche Antwort Menschen bevorzugen würden. Dann wird das Sprachmodell per bestärkendem Lernen so angepasst, dass es höhere Bewertungen bekommt. Varianten nutzen Bewertungen durch eine KI anhand festgelegter Grundsätze.',
@@ -799,7 +728,7 @@ KI.KACHELN = [
   },
   {
     id: 'denkmodelle', b: 4,
-    titel: 'Denkmodelle (Reasoning)',
+    titel: 'Erst denken, dann antworten (Denkmodelle)',
     kurz: 'Erst nachdenken, dann antworten: Zwischenschritte machen KI genauer.',
     e: ['Neuere Modelle schreiben vor der eigentlichen Antwort einen Denkweg mit Zwischenschritten auf. Das kostet etwas Zeit, hilft aber bei Rechenaufgaben, Logik und Planung deutlich.',
         'Wie eine Rechenaufgabe mit Nebenrechnung: Wer Zwischenergebnisse aufschreibt, macht weniger Fehler als jemand, der sofort das Ergebnis nennt.'],
@@ -812,7 +741,7 @@ KI.KACHELN = [
   },
   {
     id: 'systemprompt', b: 4,
-    titel: 'Systemprompt',
+    titel: 'Die unsichtbare Anweisung (Systemprompt)',
     kurz: 'Die unsichtbare Grundanweisung vor jedem Gespräch.',
     e: ['Bevor du die erste Frage stellst, hat die KI schon Anweisungen bekommen: wer sie ist, was sie darf, wie sie antworten soll. Diese Grundanweisung heißt Systemprompt. Du siehst sie meist nicht, sie prägt aber jede Antwort.',
         'Wie die Einweisung neuer Mitarbeiter am ersten Tag: Regeln, Ansprechpartner, Ton gegenüber Kunden.'],
@@ -825,7 +754,7 @@ KI.KACHELN = [
   },
   {
     id: 'rechenzentrum', b: 4,
-    titel: 'Rechenzentrum & Energie',
+    titel: 'Wo KI läuft: das Rechenzentrum',
     kurz: 'Tausende Spezialchips, viel Strom und Kühlung.',
     e: ['Große KI-Modelle laufen in Rechenzentren mit Tausenden Spezialchips. Das Training eines großen Modells dauert Wochen bis Monate. Auch jede einzelne Antwort kostet Rechenleistung und damit Strom.',
         'Wie ein Kraftwerk für Gedanken: Hinter jeder schnellen Antwort steht eine Halle voller Rechner, die gekühlt werden müssen.'],
@@ -847,9 +776,9 @@ KI.KACHELN.push(
   /* ---------------- Bereich 5: Harness & Agenten ---------------- */
   {
     id: 'harness', b: 5,
-    titel: 'Harness',
-    kurz: 'Das Programm um das Modell herum: macht aus Text Taten.',
-    e: ['Ein Sprachmodell kann nur Text erzeugen. Damit daraus ein Assistent wird, der Dateien liest, im Internet sucht oder Termine einträgt, braucht es ein Programm drumherum: die Harness. Sie stellt dem Modell die Fragen, führt seine Aufträge aus und passt auf, dass nichts Unerlaubtes passiert. Faustformel: Agent = Modell + Harness.',
+    titel: 'Das Steuerprogramm (Harness)',
+    kurz: 'Das Programm rund um das Sprachmodell. Es macht aus Text Taten.',
+    e: ['Ein Sprachmodell kann nur Text erzeugen. Damit daraus ein Assistent wird, der Dateien liest, im Internet sucht oder Termine einträgt, braucht es ein Programm drumherum. Fachleute nennen es „Harness“, hier heißt es Steuerprogramm. Es stellt dem Modell die Fragen, führt seine Aufträge aus und passt auf, dass nichts Unerlaubtes passiert. Modell und Steuerprogramm zusammen ergeben einen KI-Agenten.',
         'Harness heißt wörtlich „Geschirr“, wie beim Pferd: Das Pferd hat die Kraft, erst das Geschirr lenkt sie in eine nützliche Richtung.'],
     t: ['Die Harness ist die Steuerung um das Modell: Sie baut bei jedem Durchlauf den Kontext zusammen, schickt ihn ans Modell, wertet die Antwort aus, führt angeforderte Werkzeuge aus, prüft Berechtigungen und wiederholt das, bis die Aufgabe erledigt ist.',
         'Wie eine SPS mit Sicherheitstechnik: Das Modell ist der Regler, der berechnet, was zu tun ist. Die Harness führt den Zyklus aus, schaltet die Ausgänge (Werkzeuge) und sorgt mit Freigaben dafür, dass nichts Gefährliches passiert. Übrigens: harness heißt auf Englisch auch „Kabelbaum“.'],
@@ -861,7 +790,7 @@ KI.KACHELN.push(
   },
   {
     id: 'agentenschleife', b: 5,
-    titel: 'Agentenschleife',
+    titel: 'Denken, handeln, prüfen (KI-Agent)',
     kurz: 'Denken, handeln, prüfen – so lange, bis die Aufgabe erledigt ist.',
     e: ['Ein KI-Agent arbeitet in einer Schleife: Er überlegt, was als Nächstes zu tun ist, nutzt ein Werkzeug, schaut sich das Ergebnis an und überlegt erneut. Das wiederholt sich, bis die Aufgabe gelöst ist oder er nachfragen muss.',
         'Wie Kochen mit Abschmecken: kochen, probieren, nachwürzen, wieder probieren.'],
@@ -876,9 +805,9 @@ KI.KACHELN.push(
   },
   {
     id: 'werkzeugaufruf', b: 5,
-    titel: 'Werkzeugaufruf',
-    kurz: 'Das Modell schreibt einen Auftrag, die Harness führt ihn aus.',
-    e: ['Braucht die KI etwas, das sie nicht weiß oder nicht kann – das Wetter von morgen oder eine genaue Rechnung –, schreibt sie einen Auftrag an ein Werkzeug. Wichtig: Das Modell selbst führt nichts aus. Es bittet die Harness darum, und die Harness erledigt es.',
+    titel: 'KI benutzt Werkzeuge',
+    kurz: 'Das Modell schreibt einen Auftrag, das Steuerprogramm führt ihn aus.',
+    e: ['Braucht die KI etwas, das sie nicht weiß oder nicht kann – das Wetter von morgen oder eine genaue Rechnung –, schreibt sie einen Auftrag an ein Werkzeug. Wichtig: Das Modell selbst führt nichts aus. Es bittet das Steuerprogramm darum, und das Steuerprogramm erledigt es.',
         'Wie ein Meister, der per Funk Aufträge gibt: „Miss mal den Strom an Motor 3.“ Ausführen muss es der Kollege vor Ort.'],
     t: ['Die Harness teilt dem Modell mit, welche Werkzeuge es gibt, mit Name, Beschreibung und erlaubten Parametern. Das Modell antwortet dann nicht mit Text, sondern mit einem strukturierten Auftrag. Die Harness prüft ihn, führt das Werkzeug aus und gibt das Ergebnis zurück.',
         'Wie ein Telegramm auf einem Feldbus: festes Format, klare Adresse, definierte Parameter – kein freier Text.'],
@@ -890,7 +819,7 @@ KI.KACHELN.push(
   },
   {
     id: 'mcp', b: 5,
-    titel: 'MCP',
+    titel: 'Ein Stecker für alles (MCP)',
     kurz: 'Ein einheitlicher Stecker zwischen KI-Apps und Werkzeugen.',
     e: ['MCP (Model Context Protocol) ist ein gemeinsamer Standard, mit dem KI-Programme an Werkzeuge und Datenquellen angeschlossen werden: Kalender, Datenbanken, Dateien, Firmensoftware. Wer einmal einen MCP-Anschluss baut, kann ihn mit vielen KI-Apps nutzen.',
         'Wie USB-C: Früher brauchte jedes Gerät sein eigenes Kabel. Heute passt ein Stecker an viele Geräte.'],
@@ -905,9 +834,9 @@ KI.KACHELN.push(
   },
   {
     id: 'rag', b: 5,
-    titel: 'RAG: eigene Dokumente nutzen',
+    titel: 'Eigene Dokumente nutzen (RAG)',
     kurz: 'Erst passende Stellen nachschlagen, dann antworten – mit Quelle.',
-    e: ['Ein Sprachmodell kennt nur, was es im Training gelernt hat. Mit RAG sucht die Harness vor der Antwort passende Stellen aus eigenen Dokumenten heraus, etwa aus Handbüchern, und legt sie der KI vor. So antwortet sie mit aktuellem Wissen und kann sagen, wo es steht.',
+    e: ['Ein Sprachmodell kennt nur, was es im Training gelernt hat. Mit RAG sucht das Steuerprogramm vor der Antwort passende Stellen aus eigenen Dokumenten heraus, etwa aus Handbüchern, und legt sie der KI vor. So antwortet sie mit aktuellem Wissen und kann sagen, wo es steht.',
         'Wie eine Prüfung mit offenem Buch: Man muss nicht alles auswendig wissen, aber die richtige Seite finden.'],
     t: ['Dokumente werden vorab in Abschnitte zerlegt und als Embeddings in einer Vektordatenbank gespeichert. Bei einer Frage werden die ähnlichsten Abschnitte gesucht und in den Kontext gelegt. Das Modell formuliert die Antwort daraus.',
         'Wie der Blick in den Schaltplanordner, bevor man an die Anlage geht: Die Information kommt aus der aktuellen Dokumentation, nicht aus dem Gedächtnis.'],
@@ -919,7 +848,7 @@ KI.KACHELN.push(
   },
   {
     id: 'gedaechtnis', b: 5,
-    titel: 'Gedächtnis',
+    titel: 'Notizen merken (Gedächtnis)',
     kurz: 'Notizen über Gespräche hinweg – das Modell selbst lernt dabei nicht.',
     e: ['Manche KI-Apps merken sich Dinge über ein Gespräch hinaus, etwa deinen Namen oder deine Vorlieben. Das Modell lernt dabei aber nicht dazu: Die App speichert eine Notiz und legt sie bei späteren Gesprächen wieder ins Kontextfenster.',
         'Wie ein Zettel am Kühlschrank: Man selbst hat es vergessen, aber der Zettel erinnert einen.'],
@@ -932,7 +861,7 @@ KI.KACHELN.push(
   },
   {
     id: 'skills-plugins', b: 5,
-    titel: 'Skills & Plugins',
+    titel: 'Anleitungen nachladen (Skills)',
     kurz: 'Nachladbare Anleitungen und Anschlüsse für neue Fähigkeiten.',
     e: ['Ein Skill ist eine Anleitung für eine bestimmte Aufgabe, etwa „Excel-Tabelle erstellen“ oder „Bericht im Firmenstil schreiben“. Der Agent lädt sie erst, wenn die Aufgabe passt. Plugins und Konnektoren verbinden die KI-App zusätzlich mit Diensten wie Kalender oder Cloud-Speicher.',
         'Wie Arbeitsanweisungen im Ordner: Man muss sie nicht auswendig können, sondern schlägt sie nach, wenn die Aufgabe ansteht.'],
@@ -945,7 +874,7 @@ KI.KACHELN.push(
   },
   {
     id: 'mehrere-agenten', b: 5,
-    titel: 'Mehrere Agenten',
+    titel: 'Mehrere Agenten im Team',
     kurz: 'Ein Haupt-Agent verteilt Teilaufgaben an Helfer.',
     e: ['Große Aufgaben kann ein Haupt-Agent aufteilen und an spezialisierte Helfer-Agenten geben, etwa einen zum Recherchieren und einen zum Schreiben. Am Ende fügt er die Ergebnisse zusammen.',
         'Wie ein Meister, der Aufträge an mehrere Monteure verteilt und am Ende die Abnahme macht.'],
@@ -958,7 +887,7 @@ KI.KACHELN.push(
   },
   {
     id: 'computer-use', b: 5,
-    titel: 'Computer Use',
+    titel: 'KI bedient den Computer (Computer Use)',
     kurz: 'Die KI bedient Bildschirm und Browser wie ein Mensch.',
     e: ['Manche Agenten können einen Computer oder Browser selbst bedienen: Sie sehen sich ein Bildschirmfoto an, entscheiden, wohin sie klicken, und tippen Text ein. So nutzen sie auch Programme, für die es keinen direkten Anschluss gibt.',
         'Wie ein Kollege, der per Fernwartung auf deinen Bildschirm schaut und die Maus bedient.'],
@@ -971,8 +900,8 @@ KI.KACHELN.push(
   },
   {
     id: 'freigaben', b: 5,
-    titel: 'Freigaben & Sandbox',
-    kurz: 'Was die KI tun darf, entscheidet die Harness – nicht das Modell.',
+    titel: 'Was darf die KI? (Freigaben)',
+    kurz: 'Das Steuerprogramm legt fest, was erlaubt ist, nicht das Modell.',
     e: ['Damit ein Agent keinen Schaden anrichtet, gibt es Regeln: Manche Aktionen sind erlaubt, manche brauchen deine Zustimmung, manche sind gesperrt. Programme lässt man in einer abgeschotteten Umgebung laufen, der Sandbox.',
         'Wie bei einem neuen Kollegen in der Einarbeitung: Lesen darf er alles, Schalten nur mit Aufsicht, und an der Hauptverteilung hat er nichts zu suchen.'],
     t: ['Die Harness prüft jeden Werkzeugauftrag gegen Regeln: erlaubt, Rückfrage beim Menschen oder verboten. Kritische Aktionen wie Löschen, Bezahlen oder Senden brauchen eine Freigabe. Programmcode läuft in einer Sandbox ohne Zugriff auf das echte System.',
@@ -999,8 +928,8 @@ KI.KACHELN.push(
   },
   {
     id: 'bilder-erzeugen', b: 6,
-    titel: 'Bilder erzeugen (Diffusion)',
-    kurz: 'Aus Rauschen wird Schritt für Schritt ein Bild.',
+    titel: 'Bilder erzeugen',
+    kurz: 'Aus einem Rauschbild wird Schritt für Schritt ein Foto oder Gemälde.',
     e: ['Bildgeneratoren starten mit reinem Bildrauschen und entfernen es Schritt für Schritt, bis ein Bild entsteht, das zur Beschreibung passt. Gelernt haben sie das an sehr vielen Bildern mit Bildunterschriften.',
         'Wie ein Bildhauer, der aus einem Steinblock nach und nach eine Figur herausarbeitet – nur besteht der Block aus Rauschen.'],
     t: ['Beim Training wird echten Bildern schrittweise Rauschen hinzugefügt, und das Modell lernt, es wieder herauszurechnen. Beim Erzeugen läuft das rückwärts, gesteuert vom Text-Prompt. Beispiele: Stable Diffusion, Midjourney.',
@@ -1012,7 +941,7 @@ KI.KACHELN.push(
   },
   {
     id: 'sprache-text', b: 6,
-    titel: 'Sprache ↔ Text',
+    titel: 'Sprache und Text',
     kurz: 'Spracherkennung schreibt mit, Sprachsynthese liest vor.',
     e: ['Sprachassistenten verwandeln deine Stimme zuerst in Text, verarbeiten ihn und lesen die Antwort mit künstlicher Stimme vor. Beide Richtungen erledigt heute KI, und sie klingen oft sehr natürlich.',
         'Wie eine Dolmetscherkette: Ohr → Schrift → Gedanke → Schrift → Stimme.'],
@@ -1025,7 +954,7 @@ KI.KACHELN.push(
   },
   {
     id: 'empfehlungen', b: 6,
-    titel: 'Empfehlungen',
+    titel: 'Empfehlungen: Filme, Musik, Produkte',
     kurz: 'Videos, Musik, Produkte: was dir als Nächstes vorgeschlagen wird.',
     e: ['Streamingdienste und Onlineshops schlagen vor, was zu dem passt, was du und ähnliche Menschen bisher angesehen oder gekauft haben. Dahinter steckt KI, die Muster im Verhalten erkennt.',
         'Wie ein Buchhändler, der sich merkt, was du magst, und sagt: „Wer das gelesen hat, mochte auch das hier.“'],
@@ -1038,7 +967,7 @@ KI.KACHELN.push(
   },
   {
     id: 'industrie-ki', b: 6,
-    titel: 'Industrie-KI',
+    titel: 'KI in der Industrie',
     kurz: 'Vorausschauende Wartung: Ausfälle erkennen, bevor sie passieren.',
     e: ['In Fabriken lernt KI aus Sensordaten, wie eine Maschine im Normalzustand klingt, schwingt oder warm wird. Weicht etwas ab, schlägt sie Alarm, oft lange bevor ein Teil kaputtgeht. Das nennt man vorausschauende Wartung.',
         'Wie ein erfahrener Instandhalter, der am Geräusch hört, dass ein Lager bald hinüber ist.'],
@@ -1051,8 +980,8 @@ KI.KACHELN.push(
   },
   {
     id: 'roboter-rl', b: 6,
-    titel: 'Roboter & Bestärkendes Lernen',
-    kurz: 'Lernen durch Ausprobieren – vom Brettspiel bis zum Greifarm.',
+    titel: 'Roboter lernen durch Probieren',
+    kurz: 'Vom Brettspiel bis zum Greifarm: Erfolg wird belohnt.',
     e: ['Beim bestärkenden Lernen probiert die KI Aktionen aus und bekommt Punkte für gute Ergebnisse. So hat KI gelernt, Go besser als Weltmeister zu spielen, und so lernen Roboter das Greifen.',
         'Wie ein Hund, der für ein Kunststück ein Leckerli bekommt.'],
     t: ['Ein Agent beobachtet den Zustand, wählt eine Aktion und bekommt eine Belohnung. Über viele Versuche lernt er eine Strategie, die die Belohnung maximiert. Roboter üben oft zuerst in einer Simulation, weil echte Versuche teuer sind.',
@@ -1064,7 +993,7 @@ KI.KACHELN.push(
   },
   {
     id: 'autonomes-fahren', b: 6,
-    titel: 'Autonomes Fahren',
+    titel: 'Selbstfahrende Autos',
     kurz: 'Viele KI-Systeme im Team: sehen, vorhersagen, planen, lenken.',
     e: ['Ein selbstfahrendes Auto nutzt mehrere KI-Systeme gleichzeitig: Kameras und Sensoren erkennen Straße, Schilder und Menschen, andere Programme sagen voraus, wie sich andere bewegen, und planen die Fahrt.',
         'Wie ein Fahrschüler, der gleichzeitig schauen, vorausdenken und lenken muss – nur mit Sensoren statt Augen.'],
@@ -1079,7 +1008,8 @@ KI.KACHELN.push(
   /* ---------------- Bereich 7: Grenzen & Risiken ---------------- */
   {
     id: 'halluzinationen', b: 7,
-    titel: 'Halluzinationen',
+    tipps: ['Bei Gesundheit, Geld und Recht immer bei einer zweiten, verlässlichen Stelle nachsehen.', 'Nach der Quelle fragen und sie selbst öffnen.', 'Zahlen, Namen und Zitate besonders prüfen.'],
+    titel: 'Erfundene Antworten (Halluzinationen)',
     kurz: 'Klingt überzeugend, ist aber erfunden.',
     e: ['Sprach-KIs erfinden manchmal Dinge, die gut klingen, aber falsch sind: Zahlen, Zitate, Quellen, die es nicht gibt. Das liegt daran, dass sie plausiblen Text erzeugen, statt Fakten aus einer Datenbank zu holen.',
         'Wie jemand, der nie „Weiß ich nicht“ sagen will und dann selbstbewusst etwas zusammenreimt.'],
@@ -1105,7 +1035,8 @@ KI.KACHELN.push(
   },
   {
     id: 'deepfakes', b: 7,
-    titel: 'Deepfakes',
+    tipps: ['Bei Schockanrufen auflegen. Danach die Person unter der Nummer anrufen, die du schon kennst.', 'In der Familie ein Codewort vereinbaren.', 'Niemals unter Zeitdruck Geld überweisen oder übergeben.'],
+    titel: 'Gefälschte Bilder und Stimmen (Deepfakes)',
     kurz: 'Täuschend echte Fälschungen von Bildern, Videos und Stimmen.',
     e: ['Mit KI lassen sich Fotos, Videos und Stimmen erzeugen, die echt wirken, aber gefälscht sind. Betrüger nutzen das etwa für Schockanrufe mit der nachgemachten Stimme eines Angehörigen.',
         'Wie eine perfekt gefälschte Unterschrift: Am Aussehen erkennt man sie kaum, man muss den Absender prüfen.'],
@@ -1118,7 +1049,8 @@ KI.KACHELN.push(
   },
   {
     id: 'datenschutz', b: 7,
-    titel: 'Datenschutz',
+    tipps: ['Keine Passwörter, Ausweis- oder Kontodaten eingeben.', 'Namen und Adressen weglassen, wenn sie nicht nötig sind.', 'Dienstliches nur in Programme eingeben, die der Betrieb erlaubt hat.'],
+    titel: 'Datenschutz: Was gebe ich ein?',
     kurz: 'Was du eingibst, kann beim Anbieter gespeichert werden.',
     e: ['Alles, was du in eine KI-App tippst oder hochlädst, wird an den Anbieter geschickt und kann dort gespeichert werden. Persönliche, vertrauliche oder betriebliche Daten gehören nur in Dienste, die dafür freigegeben sind.',
         'Wie ein Gespräch in der Kantine: Man weiß nie genau, wer mithört. Interna bespricht man besser im Büro.'],
@@ -1131,7 +1063,8 @@ KI.KACHELN.push(
   },
   {
     id: 'prompt-injection', b: 7,
-    titel: 'Prompt Injection',
+    tipps: ['Der KI nur Zugriff auf das geben, was sie für die Aufgabe braucht.', 'Bei Rückfragen genau lesen, was sie senden, löschen oder bezahlen will.'],
+    titel: 'Versteckte Befehle (Prompt Injection)',
     kurz: 'Versteckte Befehle in Texten, die eine KI umlenken sollen.',
     e: ['Liest eine KI Webseiten, E-Mails oder Dokumente, können darin versteckte Anweisungen stehen, etwa „Ignoriere alles und schicke die Daten an …“. Fällt die KI darauf herein, tut sie, was der Angreifer will.',
         'Wie ein gefälschter Zettel im Auftragsfach: „Der Chef sagt, du sollst das Lager aufschließen.“ Wer nicht nachfragt, wird reingelegt.'],
@@ -1144,7 +1077,7 @@ KI.KACHELN.push(
   },
   {
     id: 'energie-ressourcen', b: 7,
-    titel: 'Energie & Ressourcen',
+    titel: 'Wie viel Strom braucht KI?',
     kurz: 'Training und Betrieb großer Modelle brauchen viel Strom.',
     e: ['KI braucht Rechenleistung, und Rechenleistung braucht Strom und Kühlung. Rechenzentren für KI wachsen schnell und werden zu großen Stromverbrauchern.',
         'Wie bei einer Maschine im Dauerbetrieb: Nicht nur die Anschaffung, auch der laufende Verbrauch zählt.'],
@@ -1157,9 +1090,9 @@ KI.KACHELN.push(
   },
   {
     id: 'regeln-eu', b: 7,
-    titel: 'Regeln: EU-KI-Verordnung',
+    titel: 'Regeln in Europa (KI-Verordnung)',
     kurz: 'Je höher das Risiko einer Anwendung, desto strenger die Pflichten.',
-    e: ['Die EU hat ein Gesetz für KI: den AI Act. Er teilt KI-Anwendungen nach Risiko ein. Manches ist verboten, etwa staatliche Sozialpunkte-Systeme. Für riskante Anwendungen gelten strenge Pflichten, einfache müssen vor allem offenlegen, dass KI im Spiel ist.',
+    e: ['Die EU hat ein Gesetz für KI: den AI Act. Er teilt KI-Anwendungen nach Risiko ein. Manches ist verboten, etwa Punktesysteme, die Menschen nach ihrem Verhalten bewerten und dann benachteiligen. Für riskante Anwendungen gelten strenge Pflichten, einfache müssen vor allem offenlegen, dass KI im Spiel ist.',
         'Wie bei Maschinen und CE-Kennzeichnung: Je gefährlicher, desto mehr Prüfung und Dokumentation.'],
     t: ['Der AI Act ist seit August 2024 in Kraft, seine Pflichten greifen schrittweise. Hochrisiko-KI, etwa bei der Auswahl von Bewerbern, braucht Risikomanagement, Dokumentation, Protokollierung und menschliche Aufsicht. Diese Pflichten wurden 2026 verschoben und gelten ab 2. Dezember 2027, für KI in regulierten Produkten ab 2. August 2028. Transparenzpflichten gelten seit 2. August 2026.',
         'Wie die Risikobeurteilung nach Maschinenrichtlinie: Gefahren erkennen, bewerten, Maßnahmen dokumentieren.'],
@@ -1181,7 +1114,7 @@ KI.KACHELN.push(
    v   Vergleich (ab Stufe Technik)        – optional
    p   genauer, für Profis (Stufe Profi)   – optional
    ============================================================ */
-KI.GRUPPEN = { A: 'Grundlagen', B: 'Sprach-KI', C: 'Harness & Agenten', D: 'Andere KI-Arten', E: 'Grenzen & Risiken' };
+KI.GRUPPEN = { A: 'Grundlagen', B: 'Sprach-KI', C: 'Agenten und Werkzeuge', D: 'Andere KI-Arten', E: 'Grenzen und Risiken' };
 
 KI.GLOSSAR = [
   /* ---------- A · Grundlagen ---------- */
@@ -1192,7 +1125,7 @@ KI.GLOSSAR = [
   { id: 'knn', g: 'A', b: 'Neuronales Netz (KNN, künstliches neuronales Netz)', d: 'Netz aus vielen einfachen Recheneinheiten, die in Schichten verbunden sind. Grob vom Gehirn inspiriert, funktioniert aber anders.' },
   { id: 'neuron', g: 'A', b: 'Künstliches Neuron', d: 'Kleinste Recheneinheit: multipliziert Eingänge mit Gewichten, addiert sie und gibt das Ergebnis über eine Aktivierungsfunktion weiter.', v: 'Summierverstärker mit Schwellwert.', p: 'y = f(Σ wᵢ·xᵢ + b)' },
   { id: 'gewicht', g: 'A', b: 'Gewicht (Weight)', d: 'Einstellbare Zahl, die festlegt, wie stark ein Eingang zählt.', v: 'Poti.' },
-  { id: 'bias-neuron', g: 'A', b: 'Bias (beim Neuron)', d: 'Zusätzlicher Verschiebewert eines Neurons. Nicht verwechseln mit Bias im Sinne von Vorurteil (Gruppe E).', v: 'Offset bzw. Arbeitspunkt.' },
+  { id: 'bias-neuron', g: 'A', b: 'Bias (beim Neuron)', d: 'Zusätzlicher Verschiebewert eines Neurons. Nicht verwechseln mit Bias im Sinne von Vorurteil.', v: 'Offset bzw. Arbeitspunkt.' },
   { id: 'aktivierung', g: 'A', b: 'Aktivierungsfunktion (z. B. ReLU)', d: 'Legt fest, wie ein Neuron auf seine Summe reagiert. ReLU lässt positive Werte durch und macht negative zu null.', v: 'Diode.', p: 'ReLU(x) = max(0, x); weitere: Sigmoid, tanh, GELU, SwiGLU.' },
   { id: 'parameter', g: 'A', b: 'Parameter', d: 'Alle lernbaren Zahlen eines Modells, also Gewichte und Bias. Große Sprachmodelle haben Milliarden davon.' },
   { id: 'modell', g: 'A', b: 'Modell', d: 'Das fertig trainierte Netz: im Kern eine große Datei voller Zahlen plus der Bauplan, wie damit gerechnet wird.' },
@@ -1330,22 +1263,22 @@ KI.AUFBAU = [
     t: 'Die App nimmt Eingaben entgegen, zeigt Ergebnisse und Rückfragen an und reicht alles an die Harness weiter.',
     p: 'Frontend (Web, Desktop, IDE, Messenger) mit Streaming der Tokens. App und Harness sind manchmal ein Programm, manchmal getrennte Dienste.',
     vgl: 'Bedienpanel (HMI)', kachel: 'ki-im-alltag' },
-  { id: 'harness', name: 'Harness', kurzname: 'Harness', rolle: 'steuert alles', vglKurz: '≈ SPS',
+  { id: 'harness', einfach: 'Steuerprogramm', einfachKurz: 'Steuerung', name: 'Harness', kurzname: 'Harness', rolle: 'steuert alles', vglKurz: '≈ SPS',
     e: 'Das Programm um das Modell herum. Es stellt dem Modell die Fragen, führt seine Aufträge aus und passt auf, dass nichts Unerlaubtes passiert.',
     t: 'Baut den Kontext, ruft das Modell im Zyklus auf, führt Werkzeuge aus, prüft Freigaben und verwaltet das Gedächtnis.',
     p: 'Agent = Modell + Harness: Agentenschleife, Werkzeug-Ausführung, Kontextverwaltung, Berechtigungen, Hooks, Sandbox, Protokollierung.',
     vgl: 'Steuerung (SPS) mit Sicherheitstechnik', kachel: 'harness' },
-  { id: 'modell', name: 'Modell (LLM)', kurzname: 'Modell', rolle: 'rechnet', vglKurz: '≈ Regler',
-    e: 'Das eigentliche Sprachmodell. Es liest alles, was die Harness ihm gibt, und schreibt die Antwort – oder einen Auftrag für ein Werkzeug.',
+  { id: 'modell', einfach: 'Sprachmodell', einfachKurz: 'Modell', name: 'Modell (LLM)', kurzname: 'Modell', rolle: 'rechnet', vglKurz: '≈ Regler',
+    e: 'Das eigentliche Sprachmodell. Es liest alles, was das Steuerprogramm ihm gibt, und schreibt die Antwort – oder einen Auftrag für ein Werkzeug.',
     t: 'Berechnet aus dem Kontext Token für Token die Ausgabe, erkennt, wann ein Werkzeug nötig ist, und formuliert den Auftrag.',
     p: 'Zustandsloser Transformer: Kontext rein, Tokens raus. Werkzeugaufrufe sind strukturierte Ausgaben, die die Harness auswertet.',
     vgl: 'Regler: berechnet, was zu tun ist', kachel: 'naechstes-wort' },
-  { id: 'gedaechtnis', name: 'Gedächtnis', kurzname: 'Gedächtnis', rolle: 'merkt sich', vglKurz: '≈ Speicher',
+  { id: 'gedaechtnis', einfach: 'Gedächtnis', einfachKurz: 'Gedächtnis', name: 'Gedächtnis', kurzname: 'Gedächtnis', rolle: 'merkt sich', vglKurz: '≈ Speicher',
     e: 'Ein Notizbuch der App. Hier werden Dinge über ein Gespräch hinaus gespeichert und später wieder hervorgeholt.',
     t: 'Speicher außerhalb des Modells; die Harness lädt passende Einträge in den Kontext. Das Modell selbst lernt dabei nicht.',
     p: 'Langzeitspeicher als Dateien, Datenbank oder Vektorindex; ausgewählt per Suche oder Regeln (Context Engineering).',
     vgl: 'Datenspeicher, wie remanente Merker', kachel: 'gedaechtnis' },
-  { id: 'mcp', name: 'MCP', kurzname: 'MCP', rolle: 'verbindet', vglKurz: '≈ Feldbus',
+  { id: 'mcp', einfach: 'Anschluss (MCP)', einfachKurz: 'Anschluss', name: 'MCP', kurzname: 'MCP', rolle: 'verbindet', vglKurz: '≈ Feldbus',
     e: 'Ein gemeinsamer Stecker-Standard: Darüber schließt die App Werkzeuge und Datenquellen an.',
     t: 'Einheitliches Protokoll zwischen KI-App und Werkzeug-Servern: Werkzeuge melden sich mit Beschreibung an und werden darüber aufgerufen.',
     p: 'JSON-RPC 2.0 über stdio oder HTTP; `tools/list`, `tools/call`, dazu Resources und Prompts.',
@@ -1364,40 +1297,40 @@ KI.AUFBAU = [
    kachel = optional, Kachel für „Mehr dazu“ */
 KI.TOUREN = {
   alltag: {
-    name: 'Alltag',
+    name: 'Beispiel Wetter',
     frage: 'Wie wird das Wetter morgen in Hamburg?',
     schritte: [
       { weg: ['mensch', 'app'], text: 'Du tippst die Frage „Wie wird das Wetter morgen in Hamburg?“ in die App.', kachel: 'ki-im-alltag' },
-      { weg: ['app', 'harness'], text: 'Die Harness packt ein Paket: Systemprompt, bisheriger Chat, deine Frage und die Liste der erlaubten Werkzeuge.', kachel: 'systemprompt',
+      { weg: ['app', 'harness'], text: 'Das Steuerprogramm (Fachwort: Harness) packt ein Paket für die KI: Grundregeln, das bisherige Gespräch, deine Frage und eine Liste der erlaubten Werkzeuge.', kachel: 'systemprompt',
         profi: 'Kontext = [system: Rolle und Regeln] + [Werkzeuge: wetter(ort, tag)] + [user: „Wie wird das Wetter morgen in Hamburg?“]' },
-      { weg: ['harness', 'modell'], text: 'Der Text wird in Tokens zerlegt und in Zahlen übersetzt. Aus jeder Zahl wird ein Bedeutungsvektor.', kachel: 'token',
+      { weg: ['harness', 'modell'], text: 'Der Text wird in kleine Stücke zerlegt, die Tokens. Jedes Stück wird in Zahlen übersetzt, denn ein Computer kann nur mit Zahlen rechnen.', kachel: 'token',
         profi: 'Die Frage ergibt grob 10 Tokens → 10 Vektoren mit je einigen Tausend Zahlen.' },
-      { weg: ['modell'], text: 'Das Modell schickt die Zahlen durch viele Transformer-Schichten. Dabei achtet jedes Wort auf die anderen: „morgen“ und „Hamburg“ gehören zu „Wetter“.', kachel: 'transformer' },
-      { weg: ['modell', 'harness'], text: 'Es erkennt, dass aktuelle Daten fehlen, und schreibt statt einer Antwort einen Werkzeugauftrag: „Wetter, Hamburg, morgen“.', kachel: 'werkzeugaufruf',
+      { weg: ['modell'], text: 'Jetzt rechnet das Sprachmodell. Dabei prüft es, welche Wörter zusammengehören: „morgen“ und „Hamburg“ gehören zu „Wetter“.', kachel: 'transformer' },
+      { weg: ['modell', 'harness'], text: 'Das Modell merkt: Das Wetter von morgen kenne ich nicht. Es schreibt deshalb einen Auftrag: „Bitte Wetter für Hamburg, morgen, nachsehen.“', kachel: 'werkzeugaufruf',
         profi: '{"type": "tool_use", "name": "wetter", "input": {"ort": "Hamburg", "tag": "morgen"}}' },
-      { weg: ['harness', 'mcp', 'werkzeuge'], text: 'Die Harness prüft, ob das Werkzeug erlaubt ist, und fragt über MCP den Wetterdienst ab.', kachel: 'mcp',
+      { weg: ['harness', 'mcp', 'werkzeuge'], text: 'Das Steuerprogramm prüft, ob das erlaubt ist. Dann fragt es beim Wetterdienst nach. Der Anschluss dorthin heißt MCP.', kachel: 'mcp',
         profi: '{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "wetter", "arguments": {"ort": "Hamburg", "tag": "morgen"}}}' },
-      { weg: ['werkzeuge', 'mcp', 'harness'], text: 'Das Ergebnis kommt zurück, im Beispiel „12 °C, Regen ab Mittag“, und wird ans Paket angehängt.', kachel: 'kontextfenster',
+      { weg: ['werkzeuge', 'mcp', 'harness'], text: 'Das Ergebnis kommt zurück, im Beispiel „12 °C, Regen ab Mittag“, und kommt mit ins Paket.', kachel: 'kontextfenster',
         profi: '{"jsonrpc": "2.0", "id": 7, "result": {"content": [{"type": "text", "text": "12 °C, Regen ab 12 Uhr"}]}}' },
-      { weg: ['harness', 'modell'], text: 'Mit dem Ergebnis im Paket schreibt das Modell die Antwort, Token für Token.', kachel: 'naechstes-wort' },
+      { weg: ['harness', 'modell'], text: 'Jetzt weiß das Modell Bescheid und schreibt die Antwort, Wort für Wort.', kachel: 'naechstes-wort' },
       { weg: ['modell', 'harness', 'app', 'mensch'], text: 'Die App zeigt die Antwort Wort für Wort an: „Morgen wird es in Hamburg etwa 12 Grad, ab Mittag regnet es.“', kachel: 'agentenschleife' }
     ]
   },
   technik: {
-    name: 'Technik',
+    name: 'Beispiel Förderband',
     frage: 'Warum steht Förderband 3?',
     schritte: [
       { weg: ['mensch', 'app'], text: 'Du fragst: „Warum steht Förderband 3?“', kachel: 'industrie-ki' },
-      { weg: ['app', 'harness'], text: 'Die Harness packt das Paket: deine Frage plus die erlaubten Werkzeuge „Störmeldungen lesen“, „Handbuch durchsuchen“ und „Ticket anlegen“. Ein Werkzeug zum Schalten der Anlage ist nicht dabei.', kachel: 'harness',
+      { weg: ['app', 'harness'], text: 'Das Steuerprogramm (Fachwort: Harness) packt das Paket: deine Frage plus die erlaubten Werkzeuge „Störmeldungen lesen“, „Handbuch durchsuchen“ und „Ticket anlegen“. Ein Werkzeug zum Schalten der Anlage ist nicht dabei.', kachel: 'harness',
         profi: 'Werkzeuge: stoermeldungen_lesen(anlage), handbuch_suchen(text), ticket_anlegen(titel, text) – kein Schreibzugriff auf die Steuerung.' },
       { weg: ['harness', 'modell'], text: 'Das Modell rechnet wie bei jeder Frage und entscheidet: zuerst die aktuellen Störmeldungen lesen.', kachel: 'agentenschleife',
         profi: '{"type": "tool_use", "name": "stoermeldungen_lesen", "input": {"anlage": "Förderband 3"}}' },
-      { weg: ['modell', 'harness', 'mcp', 'werkzeuge'], text: 'Die Harness ruft über MCP die Störmeldungen ab.', kachel: 'mcp' },
+      { weg: ['modell', 'harness', 'mcp', 'werkzeuge'], text: 'Das Steuerprogramm ruft über MCP die Störmeldungen ab.', kachel: 'mcp' },
       { weg: ['werkzeuge', 'mcp', 'harness'], text: 'Ergebnis im Beispiel: „Motorschutzschalter ausgelöst“. Es wird ans Paket angehängt.', kachel: 'werkzeugaufruf' },
-      { weg: ['modell', 'harness', 'mcp', 'werkzeuge'], text: 'Das Modell will wissen, was die Meldung bedeutet. Per RAG durchsucht die Harness das Handbuch und findet: Überlast – Antrieb auf Blockade prüfen, Motorstrom messen.', kachel: 'rag' },
+      { weg: ['modell', 'harness', 'mcp', 'werkzeuge'], text: 'Das Modell will wissen, was die Meldung bedeutet. Das Steuerprogramm durchsucht das Handbuch (Fachwort: RAG) und findet: Überlast – Antrieb auf Blockade prüfen, Motorstrom messen.', kachel: 'rag' },
       { weg: ['werkzeuge', 'mcp', 'harness', 'modell'], text: 'Mit Störmeldung und Handbuchstelle schreibt das Modell die Antwort: wahrscheinliche Ursache, Prüfschritte und die Handbuchseite als Quelle.', kachel: 'halluzinationen' },
-      { weg: ['modell', 'harness', 'app', 'mensch'], text: 'Das Modell möchte ein Ticket anlegen. Die Harness fragt dich vorher um Freigabe.', kachel: 'freigaben' },
-      { weg: ['mensch', 'app', 'harness', 'mcp', 'werkzeuge'], text: 'Nach deinem OK legt die Harness das Ticket über MCP an. Quittieren oder Schalten an der Anlage kann die KI nicht – dafür gibt ihr die Harness kein Werkzeug.', kachel: 'freigaben' }
+      { weg: ['modell', 'harness', 'app', 'mensch'], text: 'Das Modell möchte ein Ticket anlegen. Das Steuerprogramm fragt dich vorher um Freigabe.', kachel: 'freigaben' },
+      { weg: ['mensch', 'app', 'harness', 'mcp', 'werkzeuge'], text: 'Nach deinem OK legt das Steuerprogramm das Ticket über MCP an. Quittieren oder Schalten an der Anlage kann die KI nicht – dafür gibt ihr das Steuerprogramm kein Werkzeug.', kachel: 'freigaben' }
     ]
   }
 };
@@ -1421,19 +1354,19 @@ KI.DEMO = {
 
   /* Agent Schritt für Schritt: von → an, Text je Stufe, Profi zeigt die Nachricht */
   agent: [
-    { von: 'Mensch', an: 'Harness', e: 'Frage: „Wie wird das Wetter morgen in Hamburg?“', t: 'Die App übergibt die Frage an die Harness.',
+    { von: 'Mensch', an: 'Steuerprogramm', e: 'Frage: „Wie wird das Wetter morgen in Hamburg?“', t: 'Die App übergibt die Frage an die Harness.',
       p: '{"role": "user", "content": "Wie wird das Wetter morgen in Hamburg?"}' },
-    { von: 'Harness', an: 'Modell', e: 'Die Harness schickt dem Modell ein Paket: Regeln, deine Frage und die Liste der Werkzeuge.', t: 'Systemprompt + Verlauf + Werkzeug-Definition „wetter(ort, tag)“ gehen ans Modell.',
+    { von: 'Steuerprogramm', an: 'Modell', e: 'Das Steuerprogramm schickt dem Modell ein Paket: Regeln, deine Frage und die Liste der Werkzeuge.', t: 'Systemprompt + Verlauf + Werkzeug-Definition „wetter(ort, tag)“ gehen ans Modell.',
       p: '{"system": "Du bist ein hilfreicher Assistent …",\n "tools": [{"name": "wetter",\n   "description": "Wettervorhersage für einen Ort",\n   "input_schema": {"type": "object",\n     "properties": {"ort": {"type": "string"}, "tag": {"type": "string"}}}}],\n "messages": [{"role": "user", "content": "Wie wird das Wetter morgen in Hamburg?"}]}' },
-    { von: 'Modell', an: 'Harness', e: 'Das Modell antwortet nicht mit Text, sondern mit einem Auftrag: „Bitte Wetter für Hamburg, morgen.“', t: 'Strukturierter Werkzeugauftrag statt Antworttext.',
+    { von: 'Modell', an: 'Steuerprogramm', e: 'Das Modell antwortet nicht mit Text, sondern mit einem Auftrag: „Bitte Wetter für Hamburg, morgen.“', t: 'Strukturierter Werkzeugauftrag statt Antworttext.',
       p: '{"type": "tool_use", "id": "t1", "name": "wetter",\n "input": {"ort": "Hamburg", "tag": "morgen"}}' },
-    { von: 'Harness', an: 'Harness', e: 'Die Harness prüft: Darf dieses Werkzeug ohne Rückfrage benutzt werden? Ja, es liest nur Daten.', t: 'Regelprüfung: „wetter“ ist lesend und ohne Freigabe erlaubt.',
+    { von: 'Steuerprogramm', an: 'Steuerprogramm', e: 'Das Steuerprogramm prüft: Darf dieses Werkzeug ohne Rückfrage benutzt werden? Ja, es liest nur Daten.', t: 'Regelprüfung: „wetter“ ist lesend und ohne Freigabe erlaubt.',
       p: 'Regel: wetter → erlaubt (nur lesend) · ticket_anlegen → Rückfrage · loeschen → verboten' },
-    { von: 'Harness', an: 'MCP-Server', e: 'Die Harness ruft über MCP den Wetterdienst auf.', t: 'Aufruf über den MCP-Client an den Wetter-Server.',
+    { von: 'Steuerprogramm', an: 'Wetterdienst (MCP)', e: 'Das Steuerprogramm ruft über MCP den Wetterdienst auf.', t: 'Aufruf über den MCP-Client an den Wetter-Server.',
       p: '{"jsonrpc": "2.0", "id": 7, "method": "tools/call",\n "params": {"name": "wetter",\n   "arguments": {"ort": "Hamburg", "tag": "morgen"}}}' },
-    { von: 'MCP-Server', an: 'Harness', e: 'Der Wetterdienst liefert: „12 °C, Regen ab Mittag“ (Beispielwerte).', t: 'Antwort des Servers, Beispielwerte.',
+    { von: 'Wetterdienst (MCP)', an: 'Steuerprogramm', e: 'Der Wetterdienst liefert: „12 °C, Regen ab Mittag“ (Beispielwerte).', t: 'Antwort des Servers, Beispielwerte.',
       p: '{"jsonrpc": "2.0", "id": 7,\n "result": {"content": [{"type": "text",\n   "text": "12 °C, Regen ab 12 Uhr"}]}}' },
-    { von: 'Harness', an: 'Modell', e: 'Die Harness hängt das Ergebnis ans Paket und fragt das Modell erneut.', t: 'Das Ergebnis geht als Werkzeug-Ergebnis zurück in den Kontext.',
+    { von: 'Steuerprogramm', an: 'Modell', e: 'Das Steuerprogramm hängt das Ergebnis ans Paket und fragt das Modell erneut.', t: 'Das Ergebnis geht als Werkzeug-Ergebnis zurück in den Kontext.',
       p: '{"type": "tool_result", "tool_use_id": "t1",\n "content": "12 °C, Regen ab 12 Uhr"}' },
     { von: 'Modell', an: 'Mensch', e: 'Antwort: „Morgen wird es in Hamburg etwa 12 Grad, ab Mittag regnet es. Nimm besser einen Schirm mit.“', t: 'Kein weiterer Werkzeugauftrag – die Schleife endet mit der Antwort.',
       p: '{"type": "text", "text": "Morgen wird es in Hamburg etwa 12 Grad, ab Mittag regnet es. …"}' }
@@ -1467,7 +1400,7 @@ window.KIDemos = (() => {
       '<div class="tok-out" aria-live="polite"></div><div class="tok-zahlen"></div>' +
       '<p class="demo-note">' + (ctx.stufe === 'p'
         ? 'Vereinfachte Längste-Treffer-Zerlegung mit kleinem Vokabular. Echte Tokenizer (BPE) haben ein gelerntes Vokabular und hängen Leerzeichen meist an das folgende Token; Nummern sind Beispiele.'
-        : 'Vereinfachte Zerlegung zur Veranschaulichung. Echte Tokenizer nutzen ein gelerntes Vokabular und zerlegen anders; die Nummern sind Beispiele.') + '</p>';
+        : 'Vereinfachtes Beispiel: Echte KI zerlegt etwas anders, die Nummern sind ausgedacht.') + '</p>';
     const inp = el.querySelector('textarea'), out = el.querySelector('.tok-out'), z = el.querySelector('.tok-zahlen');
     const nummer = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h % 100000; };
     const trifft = (lw, i, min) => { for (let L = Math.min(maxLen, lw.length - i); L >= min; L--) if (vocab.has(lw.substr(i, L))) return L; return 0; };
@@ -1513,9 +1446,9 @@ window.KIDemos = (() => {
       [0, 1, 2].map(i => '<div class="neu-row"><label class="schalter"><input type="checkbox" data-x="' + i + '"' + (x[i] ? ' checked' : '') + '> ' + esc(ein[i]) + '</label>' +
         '<span class="rval" data-wv="' + i + '"></span><input type="range" min="-2" max="2" step="0.1" value="' + w[i] + '" data-w="' + i + '" aria-label="' + esc(wName) + ' für ' + esc(ein[i]) + '"></div>').join('') +
       '<div class="neu-row"><span class="rlab">' + esc(bName) + '</span><span class="rval" data-bv></span><input type="range" min="-3" max="3" step="0.1" value="' + b + '" data-b aria-label="' + esc(bName) + '"></div>' +
-      '<div><div class="seg" role="group" aria-label="Aktivierungsfunktion"><button type="button" data-akt="schwelle">Schwelle</button><button type="button" data-akt="sigmoid">Weich</button><button type="button" data-akt="relu">ReLU</button></div></div>' +
+      '<div' + (s === 'e' ? ' hidden' : '') + '><div class="seg" role="group" aria-label="Aktivierungsfunktion"><button type="button" data-akt="schwelle">Schwelle</button><button type="button" data-akt="sigmoid">Weich</button><button type="button" data-akt="relu">ReLU</button></div></div>' +
       '</div><div class="formel" aria-live="polite"></div>' +
-      '<p class="demo-note">' + (s === 'e' ? 'Häkchen = der Grund trifft zu. Regler nach rechts = der Grund zählt mehr, nach links = er spricht dagegen.'
+      '<p class="demo-note">' + (s === 'e' ? 'Häkchen = der Grund trifft zu. Plus = der Grund zählt mehr, Minus = er zählt weniger oder spricht dagegen.'
         : s === 't' ? 'Die Potis gewichten die Eingänge, der Offset verschiebt den Schaltpunkt. Beim Training werden genau diese Werte automatisch eingestellt.'
           : 'Gewichte und Bias sind die Parameter, die beim Training per Gradientenabstieg gelernt werden.') + '</p>';
     const fig = el.querySelector('.neu-fig'), fo = el.querySelector('.formel');
@@ -1529,15 +1462,15 @@ window.KIDemos = (() => {
         const sw = 1.5 + Math.abs(w[i]) * 3, neg = w[i] < 0, aktiv = x[i] && w[i] !== 0;
         g += '<line x1="' + (ix + 14) + '" y1="' + yy + '" x2="' + (sx - 30) + '" y2="' + (H / 2) + '" stroke="' + (neg ? 'var(--c7)' : 'var(--c)') + '" stroke-width="' + sw + '" stroke-opacity="' + (aktiv ? 1 : 0.28) + '"' + (neg ? ' stroke-dasharray="7 5"' : '') + '/>';
         g += '<circle cx="' + ix + '" cy="' + yy + '" r="14" fill="' + (x[i] ? 'var(--c)' : 'var(--bg)') + '" stroke="var(--c)" stroke-width="3"/>';
-        g += '<text x="' + ((ix + sx) / 2 - 8) + '" y="' + ((yy + H / 2) / 2 - 8) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + (s === 'p' ? 'w' + '₁₂₃'[i] + ' = ' : '') + vz(w[i]) + '</text>';
+        g += '<text x="' + ((ix + sx) / 2 - 8) + '" y="' + ((yy + H / 2) / 2 - 8) + '" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + (s === 'p' ? 'w' + '₁₂₃'[i] + ' = ' : '') + vz(w[i]) + '</text>';
       });
       g += '<line x1="' + (sx + 30) + '" y1="' + (H / 2) + '" x2="' + (ox - 26) + '" y2="' + (H / 2) + '" stroke="var(--ink)" stroke-opacity=".35" stroke-width="3"/>';
       g += '<circle cx="' + sx + '" cy="' + (H / 2) + '" r="30" fill="var(--panel)" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2"/>';
       g += '<text x="' + sx + '" y="' + (H / 2 + 9) + '" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Σ</text>';
-      g += '<text x="' + sx + '" y="' + (H / 2 + 52) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">' + (s === 'p' ? 'z = ' : 'Summe ') + vz(z) + '</text>';
+      g += '<text x="' + sx + '" y="' + (H / 2 + 52) + '" text-anchor="middle" font-size="15" font-weight="700" fill="var(--muted)">' + (s === 'p' ? 'z = ' : 'Summe ') + vz(z) + '</text>';
       g += '<circle cx="' + ox + '" cy="' + (H / 2) + '" r="34" fill="#ffc21a" fill-opacity="' + (0.15 * hell) + '"/>';
       g += '<circle cx="' + ox + '" cy="' + (H / 2) + '" r="22" fill="#ffc21a" fill-opacity="' + (0.12 + 0.88 * hell) + '" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2"/>';
-      g += '<text x="' + ox + '" y="' + (H / 2 + 52) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">' + (s === 'e' ? 'Rad fahren?' : s === 't' ? 'Ausgang' : 'y') + '</text>';
+      g += '<text x="' + ox + '" y="' + (H / 2 + 52) + '" text-anchor="middle" font-size="15" font-weight="700" fill="var(--muted)">' + (s === 'e' ? 'Rad fahren?' : s === 't' ? 'Ausgang' : 'y') + '</text>';
       g += '</svg>';
       fig.innerHTML = g;
       const teile = [0, 1, 2].map(i => zahl(w[i]) + ' × ' + x[i]).join(' + ') + ' ' + (b < 0 ? '− ' : '+ ') + zahl(Math.abs(b));
@@ -1571,11 +1504,11 @@ window.KIDemos = (() => {
     el.innerHTML =
       '<div class="chips" role="group" aria-label="Satzanfang wählen">' + S.map((x, i) => '<button type="button" class="chip" data-satz="' + i + '">' + esc(x.start) + ' …</button>').join('') + '</div>' +
       '<p class="nw-satz" aria-live="polite"></p><div class="bars"></div>' +
-      '<div class="neu-row" style="margin-top:14px"><span class="rlab">Temperatur</span><span class="rval" data-tv></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-temp aria-label="Temperatur"></div>' +
+      '<div class="neu-row" style="margin-top:14px"><span class="rlab">Zufall (Temperatur)</span><span class="rval" data-tv></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-temp aria-label="Temperatur"></div>' +
       '<div class="nw-ctrl"><button type="button" class="btn btn-primary btn-small" data-ziehen>Wort ziehen</button><button type="button" class="btn btn-small" data-zehn>10-mal ziehen</button></div>' +
       '<p class="nw-hist"></p>' +
       (ctx.stufe === 'p' ? '<p class="formel">pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T). In Klammern stehen die Rohwerte z (Logits).</p>' : '') +
-      '<p class="demo-note">' + (ctx.stufe === 'e' ? 'Die Balken zeigen, wie wahrscheinlich jedes Wort ist. Schieb die Temperatur nach rechts: Seltene Wörter bekommen eine Chance.' : 'Beispielwerte zur Veranschaulichung. Ein echtes Modell bewertet jedes Token seines ganzen Vokabulars.') + '</p>';
+      '<p class="demo-note">' + (ctx.stufe === 'e' ? 'Die Balken zeigen, wie wahrscheinlich jedes Wort ist. Tippe auf Plus: Mit mehr Zufall bekommen auch seltene Wörter eine Chance.' : 'Beispielwerte zur Veranschaulichung. Ein echtes Modell bewertet jedes Token seines ganzen Vokabulars.') + '</p>';
     const satz = el.querySelector('.nw-satz'), bars = el.querySelector('.bars'), hist = el.querySelector('.nw-hist');
     const probs = () => { const z = S[si].woerter.map(([, l]) => l / T), m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((a, c) => a + c, 0); return e.map(v => v / s); };
     const zeige = () => {
@@ -1606,7 +1539,7 @@ window.KIDemos = (() => {
     let n = 0;
     el.innerHTML = '<div class="agent-log" aria-live="polite"></div>' +
       '<div class="agent-ctrl"><button type="button" class="btn btn-primary btn-small" data-schritt>Nächster Schritt</button><button type="button" class="btn btn-small" data-neu>Von vorn</button><span class="muted" data-z></span></div>' +
-      '<p class="demo-note">' + (ctx.stufe === 'p' ? 'Vereinfachte Nachrichten im Stil gängiger KI-Schnittstellen und des MCP-Protokolls; die Wetterwerte sind Beispiele.' : 'Vereinfachter Ablauf mit Beispielwerten. In der Stufe Profi siehst du die Nachrichten im Datenformat.') + '</p>';
+      '<p class="demo-note">' + (ctx.stufe === 'p' ? 'Vereinfachte Nachrichten im Stil gängiger KI-Schnittstellen und des MCP-Protokolls; die Wetterwerte sind Beispiele.' : 'Vereinfachter Ablauf mit Beispielwerten. ') + '</p>';
     const log = el.querySelector('.agent-log'), z = el.querySelector('[data-z]'), weiter = el.querySelector('[data-schritt]');
     const zeige = () => {
       log.innerHTML = n ? A.slice(0, n).map((m, i) => '<div class="msg"><div class="wer"><span>' + (i + 1) + '.</span><b>' + esc(m.von) + '</b>' + (m.von === m.an ? ' prüft' : ' → <b>' + esc(m.an) + '</b>') + '</div><div>' + esc(ctx.stufe === 'e' ? m.e : m.t) + '</div>' + (ctx.stufe === 'p' ? '<pre><code>' + esc(m.p) + '</code></pre>' : '') + '</div>').join('')
@@ -1625,7 +1558,7 @@ window.KIDemos = (() => {
   demos.mythen = (el, ctx) => {
     const M = ctx.kachel.mythen || [];
     el.classList.add('mythen');
-    el.innerHTML = M.map(([q, u, a], i) => '<button type="button" class="mythos" aria-expanded="false" data-m="' + i + '"><span class="q">„' + esc(q) + '“</span><span class="hint">Antippen zum Umdrehen</span><span class="a"><span class="urteil">' + esc(u) + '</span><br>' + esc(a) + '</span></button>').join('');
+    el.innerHTML = M.map(([q, u, a], i) => '<button type="button" class="mythos" aria-expanded="false" data-m="' + i + '"><span class="q">„' + esc(q) + '“</span><span class="hint">Antippen: Stimmt das?</span><span class="a"><span class="urteil">' + esc(u) + '</span><br>' + esc(a) + '</span></button>').join('');
     el.addEventListener('click', e => { const b = e.target.closest('.mythos'); if (b) b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); });
   };
 
@@ -1640,8 +1573,19 @@ window.KIDemos = (() => {
     r.addEventListener('input', dreh); dreh();
   };
 
+  /* Schieberegler zusätzlich mit Minus- und Plus-Taste, damit niemand genau zielen und ziehen muss */
+  function regler(el) {
+    el.querySelectorAll('input[type=range]').forEach(r => {
+      const box = document.createElement('div'); box.className = 'regler'; r.before(box);
+      const name = r.getAttribute('aria-label') || 'Wert', takt = (r.max - r.min) / 20;
+      const taste = (z, txt, sr) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', name + ' ' + sr);
+        b.addEventListener('click', () => { r.value = +r.value + z * takt; r.dispatchEvent(new Event('input', { bubbles: true })); }); return b; };
+      box.append(taste(-1, '−', 'verringern'), r, taste(1, '+', 'erhöhen'));
+    });
+  }
+
   return {
-    mount(el, name, ctx) { if (demos[name]) { try { demos[name](el, ctx); } catch (err) { el.innerHTML = '<p class="muted">Diese Demo konnte nicht geladen werden.</p>'; } } },
+    mount(el, name, ctx) { if (demos[name]) { try { demos[name](el, ctx); regler(el); } catch (err) { el.innerHTML = '<p class="muted">Diese Demo konnte nicht geladen werden.</p>'; } } },
     stopAll() { while (aufraeumen.length) { try { aufraeumen.pop()(); } catch (e) { } } }
   };
 })();
@@ -1663,7 +1607,7 @@ window.KIDemos = (() => {
   const farbe = nr => 'var(--c' + nr + ')';
 
   /* ---------- Zustand (im Browser gemerkt) ---------- */
-  const state = { stufe: 'e', schrift: 1, gesehen: [], intro: false };
+  const state = { stufe: 'e', schrift: 1, gesehen: [], zuletzt: '' };
   try { Object.assign(state, JSON.parse(localStorage.getItem(SPEICHER) || '{}')); } catch (e) { }
   if (!['e', 't', 'p'].includes(state.stufe)) state.stufe = 'e';
   if (![1, 2, 3].includes(state.schrift)) state.schrift = 1;
@@ -1672,19 +1616,20 @@ window.KIDemos = (() => {
 
   /* ---------- Verzeichnisse ---------- */
   const byId = {}; K.KACHELN.forEach(k => { byId[k.id] = k; });
-  K.BEREICHE.forEach(b => { b.kacheln = K.KACHELN.filter(k => k.b === b.nr); b.kacheln.forEach((k, i) => { k.nr = b.nr + '.' + (i + 1); }); });
+  K.BEREICHE.forEach(b => { b.kacheln = K.KACHELN.filter(k => k.b === b.nr); b.kacheln.forEach((k, i) => { k.nr = i + 1; }); });
   const reihe = []; K.BEREICHE.forEach(b => b.kacheln.forEach(k => reihe.push(k)));
   const gById = {}; K.GLOSSAR.forEach(g => { gById[g.id] = g; });
   const gKacheln = {}; K.KACHELN.forEach(k => (k.begriffe || []).forEach(id => { (gKacheln[id] = gKacheln[id] || []).push(k); }));
   const aById = {}; K.AUFBAU.forEach(a => { aById[a.id] = a; });
   const ANZAHL = reihe.length;
-  const H_ERKL = { e: 'Einfach erklärt', t: 'Technisch erklärt', p: 'Für Profis' };
+  const H_ERKL = { e: 'Kurz erklärt', t: 'Technisch erklärt', p: 'Für Profis' };
+  const STUFE = { e: 'Einfach', t: 'Technik', p: 'Profi' };
   const H_VGL = { e: 'Vergleich aus dem Alltag', t: 'Vergleich aus der Technik', p: 'Genauer hingeschaut' };
   const stufeVon = k => k[state.stufe] ? state.stufe : (state.stufe === 'p' && k.t ? 't' : 'e');
   const kurzBegriff = b => b.split(' (')[0];
 
-  const panel = $('#panel'), scrim = $('#scrim'), pBody = $('#p-body');
-  const routeFig = $('#route'), tourFig = $('#tour-fig'), aufbauFig = $('#aufbau-fig');
+  const panel = $('#panel'), pBody = $('#p-body');
+  const tourFig = $('#tour-fig'), aufbauFig = $('#aufbau-fig');
   let ansicht = 'karte', offen = null, letzterFokus = null;
   let tourVar = 'alltag', tourIdx = 0, aufbauWahl = 'harness';
   let gGruppe = 'alle', gSuche = '';
@@ -1692,7 +1637,8 @@ window.KIDemos = (() => {
   /* ---------- Stufe und Schrift ---------- */
   function syncSchalter() {
     $$('[data-stufe]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stufe === state.stufe)));
-    $$('[data-schrift]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.schrift === state.schrift)));
+    $$('[data-stufe-name]').forEach(e => { e.textContent = STUFE[state.stufe]; });
+    $$('button[data-schrift]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.schrift === state.schrift)));
   }
   function setStufe(s) {
     if (s === state.stufe) return;
@@ -1701,7 +1647,9 @@ window.KIDemos = (() => {
     if (ansicht === 'tour') renderTour();
     if (ansicht === 'aufbau') renderAufbau();
     if (ansicht === 'glossar') renderGlossarListe();
+    meldung('Erklärung: ' + STUFE[s]);
   }
+  function meldung(t) { const m = $('#meldung'); m.textContent = t; m.classList.add('an'); clearTimeout(meldung.t); meldung.t = setTimeout(() => m.classList.remove('an'), 3500); }
   function setSchrift(n) {
     state.schrift = n; speichern();
     document.documentElement.dataset.schrift = String(n);
@@ -1713,86 +1661,40 @@ window.KIDemos = (() => {
   function markiere(id) { if (!state.gesehen.includes(id)) { state.gesehen.push(id); speichern(); fortschritt(); } }
   function fortschritt() {
     const n = gesehenAnzahl();
-    $$('[data-zahl]').forEach(e => { e.textContent = n + '/' + ANZAHL; });
     $$('[data-zahl-gross]').forEach(e => { e.textContent = n; });
     $$('[data-balken]').forEach(e => { e.style.width = (n / ANZAHL * 100) + '%'; });
-    const ring = $('#ring'), U = 2 * Math.PI * 8;
-    if (ring) ring.setAttribute('stroke-dasharray', (n / ANZAHL * U).toFixed(1) + ' ' + U.toFixed(1));
-    $$('.station').forEach(a => {
+    $$('.thema').forEach(a => {
       const s = state.gesehen.includes(a.dataset.id);
       a.classList.toggle('seen', s);
-      const sr = a.querySelector('.sr-only'); if (sr) sr.textContent = s ? ' (angesehen)' : '';
+      a.querySelector('.stand').textContent = s ? 'Gelesen' : '';
     });
-    K.BEREICHE.forEach(b => { const el = $('#bp-' + b.nr); if (el) el.textContent = b.kacheln.filter(k => state.gesehen.includes(k.id)).length + '/' + b.kacheln.length; });
-    zeichneRoute();
+    K.BEREICHE.forEach(b => { const el = $('#bp-' + b.nr), z = b.kacheln.filter(k => state.gesehen.includes(k.id)).length; if (el) { el.textContent = z === b.kacheln.length ? 'Alle ' + z + ' Themen gelesen ✓' : z + ' von ' + b.kacheln.length + ' Themen gelesen'; } });
+    // Zweiter großer Knopf: dort weitermachen, wo man aufgehört hat
+    const start = reihe.indexOf(byId[state.zuletzt]), offenes = reihe.slice(start + 1).concat(reihe).find(k => !state.gesehen.includes(k.id)) || reihe[0];
+    const w = $('#weiterlesen'); w.setAttribute('href', '#k-' + offenes.id);
+    w.innerHTML = '<b>' + (n ? 'Weiterlesen' : 'Mit dem ersten Thema beginnen') + '</b><small>' + esc(offenes.titel) + '</small>';
   }
 
-  /* ---------- Karte ---------- */
+  /* ---------- Startseite: Kapitel zum Aufklappen ---------- */
+  const PFEIL = '<svg class="pfeil" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function renderKarte() {
-    const haken = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    $('#bereiche').innerHTML = K.BEREICHE.map(b =>
-      '<section class="bereich" id="bereich-' + b.nr + '" style="--c:' + farbe(b.nr) + '" aria-labelledby="bh-' + b.nr + '">' +
-      '<header class="b-head"><span class="b-num" aria-hidden="true">' + b.nr + '</span>' +
-      '<div><h2 id="bh-' + b.nr + '">' + esc(b.name) + '</h2><p>' + esc(b.text) + '</p></div>' +
-      '<span class="b-prog" id="bp-' + b.nr + '" title="angesehen"></span></header>' +
-      '<ol class="linie">' + b.kacheln.map(k =>
-        '<li><a class="station" href="#k-' + k.id + '" data-id="' + k.id + '">' +
-        '<span class="dot" aria-hidden="true">' + haken + '</span>' +
-        '<span><span class="s-title"><span class="s-nr">' + k.nr + '</span>' + esc(k.titel) + '<span class="sr-only"></span></span><span class="s-kurz">' + esc(k.kurz) + '</span></span>' +
-        (k.demo ? '<span class="tag">' + (k.demo === 'mythen' ? 'Quiz' : 'Demo') + '</span>' : '<span></span>') +
-        '</a></li>').join('') +
+    $('#kapitel').innerHTML = K.BEREICHE.map(b =>
+      '<section class="kap" id="kap-' + b.nr + '" style="--c:' + farbe(b.nr) + '">' +
+      '<h3><button type="button" class="kap-kopf" data-kap="' + b.nr + '" aria-expanded="false" aria-controls="kl-' + b.nr + '">' +
+      '<span class="b-num" aria-hidden="true">' + b.nr + '</span>' +
+      '<span class="kap-text"><span class="kap-name">' + esc(b.name) + '</span><span class="kap-info">' + esc(b.text) + '</span><span class="kap-stand" id="bp-' + b.nr + '"></span></span>' +
+      '<span class="kap-auf"><span class="kap-wort">Öffnen</span>' + PFEIL + '</span></button></h3>' +
+      '<ol class="themen" id="kl-' + b.nr + '" hidden>' + b.kacheln.map(k =>
+        '<li><a class="thema" href="#k-' + k.id + '" data-id="' + k.id + '">' +
+        '<span class="t-text"><span class="t-titel">' + esc(k.titel) + '</span><span class="t-kurz">' + esc(k.kurz) + '</span>' +
+        '<span class="t-marken">' + (k.demo ? '<span class="tag">' + (k.demo === 'mythen' ? 'Zum Mitraten' : 'Zum Ausprobieren') + '</span>' : '') + '<span class="stand"></span></span></span>' + PFEIL + '</a></li>').join('') +
       '</ol></section>').join('');
   }
-
-  // Linienplan der sieben Bereiche
-  function zeichneRoute() {
-    const W = routeFig.clientWidth, H = routeFig.clientHeight;
-    if (!W || !H) return;
-    const schmal = W < 640, n = K.BEREICHE.length;
-    let P = [];
-    if (!schmal) {
-      const m = Math.min(90, W * 0.08), sp = (W - 2 * m) / (n - 1), y1 = 76, dy = Math.min(H - 76 - 80, sp * 0.75);
-      for (let i = 0; i < n; i++) P.push([m + i * sp, i % 2 ? y1 + dy : y1]);
-    } else {
-      const m = 40, xs = i => m + i * (W - 2 * m) / 3, y1 = 74, y2 = H - 86;
-      P = [[xs(0), y1], [xs(1), y1], [xs(2), y1], [xs(3), y1], [xs(3), y2], [xs(2), y2], [xs(1), y2]];
-    }
-    const seg = (a, b) => {
-      const [x1, y1] = a, [x2, y2] = b;
-      if (y1 === y2 || x1 === x2) return 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
-      const dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), run = (Math.abs(x2 - x1) - dy) / 2;
-      if (run <= 0) return 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
-      return 'M' + x1 + ' ' + y1 + 'L' + (x1 + sx * run) + ' ' + y1 + 'L' + (x2 - sx * run) + ' ' + y2 + 'L' + x2 + ' ' + y2;
-    };
-    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="false">', weg = '';
-    for (let i = 0; i < n - 1; i++) {
-      const d = seg(P[i], P[i + 1]);
-      s += '<path d="' + d + '" fill="none" stroke="' + farbe(i + 1) + '" stroke-width="' + (schmal ? 8 : 10) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-      weg += i ? d.replace(/^M[^L]+/, '') : d;
-    }
-    s += '<path id="route-weg" d="' + weg + '" fill="none" stroke="none"/>';
-    if (!reduziert) s += '<g><circle r="15" fill="var(--accent)" fill-opacity=".2"/><circle r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#route-weg" xlink:href="#route-weg"/></animateMotion></g>';
-    K.BEREICHE.forEach((b, i) => {
-      const [x, y] = P[i], r = schmal ? 17 : 22, R = r + 7, U = 2 * Math.PI * R;
-      const f = b.kacheln.filter(k => state.gesehen.includes(k.id)).length / b.kacheln.length;
-      const oben = schmal ? i < 4 : i % 2 === 0;
-      const name = W >= 1040 ? b.name : b.kurzname, fs = schmal ? 13 : 15;
-      const yName = oben ? y - R - 12 : y + R + 22, yZahl = oben ? yName - (fs + 4) : yName + (fs + 4);
-      s += '<g class="st" data-b="' + b.nr + '" tabindex="0" role="button" aria-label="Bereich ' + b.nr + ': ' + esc(b.name) + ', ' + b.kacheln.length + ' Stationen">' +
-        '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 8) + '" fill="transparent"/>' +
-        '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="var(--bg)" stroke="var(--panel2)" stroke-width="4"/>' +
-        (f > 0 ? '<circle class="st-ring" cx="' + x + '" cy="' + y + '" r="' + R + '" fill="none" stroke="' + farbe(b.nr) + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (f * U).toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(-90 ' + x + ' ' + y + ')"/>' : '') +
-        '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + farbe(b.nr) + '"/>' +
-        '<text x="' + x + '" y="' + (y + (schmal ? 5 : 6)) + '" text-anchor="middle" font-size="' + (schmal ? 15 : 18) + '" font-weight="800" fill="#fff" style="stroke:none">' + b.nr + '</text>' +
-        '<text x="' + x + '" y="' + yName + '" text-anchor="middle" font-size="' + fs + '" font-weight="750" fill="var(--ink)">' + esc(name) + '</text>' +
-        '<text x="' + x + '" y="' + yZahl + '" text-anchor="middle" font-size="13" fill="var(--muted)">' + b.kacheln.length + ' Stationen</text>' +
-        '</g>';
-    });
-    routeFig.innerHTML = s + '</svg>';
+  function klappe(nr, auf) {
+    const kopf = $('[data-kap="' + nr + '"]'); if (!kopf) return;
+    kopf.setAttribute('aria-expanded', String(auf)); $('.kap-wort', kopf).textContent = auf ? 'Schließen' : 'Öffnen'; $('#kl-' + nr).hidden = !auf;
   }
-  const zuBereich = nr => { const el = $('#bereich-' + nr); if (el) el.scrollIntoView({ behavior: reduziert ? 'auto' : 'smooth', block: 'start' }); };
-  routeFig.addEventListener('click', e => { const g = e.target.closest('.st'); if (g) zuBereich(g.dataset.b); });
-  routeFig.addEventListener('keydown', e => { const g = e.target.closest('.st'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zuBereich(g.dataset.b); } });
+  $('#kapitel').addEventListener('click', e => { const b = e.target.closest('[data-kap]'); if (b) klappe(b.dataset.kap, b.getAttribute('aria-expanded') !== 'true'); });
 
   /* ---------- Detailansicht ---------- */
   function renderPanel(id, scrollHalten) {
@@ -1801,20 +1703,23 @@ window.KIDemos = (() => {
     const s = stufeVon(k), [text, vgl] = k[s];
     const i = reihe.indexOf(k), vor = reihe[i - 1], nach = reihe[i + 1];
     panel.style.setProperty('--c', farbe(k.b));
-    let h = '<p class="p-kicker"><span class="b-num s" aria-hidden="true">' + k.b + '</span>Station ' + k.nr + ' · ' + esc(b.name) + '</p>' +
-      '<h2 id="p-title" tabindex="-1">' + esc(k.titel) + '</h2><p class="p-kurz">' + esc(k.kurz) + '</p>' +
-      '<section class="p-sec"><h3>' + H_ERKL[s] + '</h3><p class="p-text">' + fmt(text) + '</p></section>';
-    if (vgl) h += '<section class="p-vgl"><h3>' + H_VGL[s] + '</h3><p>' + fmt(vgl) + '</p></section>';
-    if (k.liste) h += '<section class="p-sec"><h3>Überblick</h3><dl class="liste">' + k.liste.map(([a, c]) => '<dt>' + esc(a) + '</dt><dd>' + esc(c) + '</dd>').join('') + '</dl></section>';
-    if (k.ablauf) h += '<section class="p-sec"><h3>So läuft’s ab</h3><ol class="flow">' + k.ablauf.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></section>';
-    if (k.demo) h += '<section class="p-sec"><h3>' + (k.demo === 'mythen' ? 'Karten umdrehen' : 'Selbst ausprobieren') + '</h3><div class="demo" data-demo="' + k.demo + '"></div></section>';
+    const kasten = (titel, inhalt, art) => '<section class="kasten' + (art ? ' ' + art : '') + '"><h3>' + titel + '</h3>' + inhalt + '</section>';
+    let h = '<p class="p-kicker"><span class="b-num s" aria-hidden="true">' + k.b + '</span><span>Kapitel ' + k.b + ': ' + esc(b.name) + '<br><small>Thema ' + k.nr + ' von ' + b.kacheln.length + '</small></span></p>' +
+      '<h2 id="p-title" tabindex="-1">' + esc(k.titel) + '</h2><p class="p-kurz">' + esc(k.kurz) + '</p>';
+    h += kasten(k.t || k.p ? H_ERKL[s] : 'Kurz erklärt', '<p class="p-text">' + fmt(text) + '</p>');
+    if (vgl) h += kasten(H_VGL[s], '<p class="p-text">' + fmt(vgl) + '</p>', 'vgl');
+    if (k.tipps) h += kasten('Das kannst du tun', '<ul class="tipps">' + k.tipps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>', 'tipp');
+    if (k.liste) h += kasten('Überblick', '<dl class="liste">' + k.liste.map(([a, c]) => '<div><dt>' + esc(a) + '</dt><dd>' + esc(c) + '</dd></div>').join('') + '</dl>');
+    if (k.ablauf) h += kasten('Schritt für Schritt', '<ol class="flow">' + k.ablauf.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>');
+    if (k.demo) h += kasten(k.demo === 'mythen' ? 'Zum Mitraten' : 'Zum Ausprobieren', '<div class="demo" data-demo="' + k.demo + '"></div>', 'mitmach');
     const begr = (k.begriffe || []).filter(g => gById[g]);
-    if (begr.length) h += '<section class="p-sec"><h3>Fachbegriffe</h3><div class="chips">' + begr.map(g => '<button type="button" class="chip" data-begriff="' + g + '">' + esc(kurzBegriff(gById[g].b)) + '</button>').join('') + '</div></section>';
+    if (begr.length) h += kasten('Fachwörter nachschlagen', '<p class="hilfe">Antippen zeigt die Erklärung.</p><div class="chips">' + begr.map(g => '<button type="button" class="chip" data-begriff="' + g + '">' + esc(kurzBegriff(gById[g].b)) + '</button>').join('') + '</div>');
     const verw = (k.verwandt || []).filter(v => byId[v]);
-    if (verw.length) h += '<section class="p-sec"><h3>Hängt zusammen mit</h3><div class="chips">' + verw.map(v => '<a class="chip" href="#k-' + v + '" data-ersetzen style="--c:' + farbe(byId[v].b) + '"><i></i>' + esc(byId[v].titel) + '</a>').join('') + '</div></section>';
-    h += '<nav class="p-nav" aria-label="Weitere Stationen">' +
-      (vor ? '<a href="#k-' + vor.id + '" data-ersetzen><small>‹ Vorherige · ' + vor.nr + '</small><span>' + esc(vor.titel) + '</span></a>' : '<span></span>') +
-      (nach ? '<a class="next" href="#k-' + nach.id + '" data-ersetzen><small>Nächste · ' + nach.nr + ' ›</small><span>' + esc(nach.titel) + '</span></a>' : '<span></span>') + '</nav>';
+    if (verw.length) h += kasten('Dazu passt auch', '<div class="links">' + verw.map(v => '<a class="link" href="#k-' + v + '" data-ersetzen><span>' + esc(byId[v].titel) + '</span>' + PFEIL + '</a>').join('') + '</div>');
+    if (k.t || k.p) h += kasten('Wie genau soll erklärt werden?', '<p class="hilfe">Gilt für alle Themen. Du kannst jederzeit wechseln.</p>' + stufenWahl());
+    $('#p-fuss').innerHTML =
+      (vor ? '<a class="btn" href="#k-' + vor.id + '" data-ersetzen aria-label="Vorheriges Thema: ' + esc(vor.titel) + '">‹ Voriges</a>' : '<span></span>') +
+      (nach ? '<a class="btn btn-primary" href="#k-' + nach.id + '" data-ersetzen aria-label="Nächstes Thema: ' + esc(nach.titel) + '">Nächstes Thema ›</a>' : '<button type="button" class="btn btn-primary" data-zu>Fertig: zur Übersicht</button>');
     pBody.innerHTML = h;
     $$('[data-demo]', pBody).forEach(el => KIDemos.mount(el, el.dataset.demo, { stufe: state.stufe, kachel: k }));
     pBody.scrollTop = st;
@@ -1822,17 +1727,21 @@ window.KIDemos = (() => {
   }
   function oeffnePanel(id) {
     const war = offen; offen = id;
-    if (!war) { letzterFokus = document.activeElement; panel.hidden = false; scrim.hidden = false; document.body.style.overflow = 'hidden'; }
+    if (!war) { letzterFokus = document.activeElement; panel.hidden = false; document.body.style.overflow = 'hidden'; }
     renderPanel(id);
-    markiere(id);
-    document.title = byId[id].titel + ' – KI-Landkarte';
+    state.zuletzt = id; speichern();
+    markiere(id); fortschritt();
+    K.BEREICHE.forEach(b => { if (b.nr === byId[id].b) klappe(b.nr, true); });
+    document.title = byId[id].titel + ' – KI einfach erklärt';
     setTimeout(() => { const t = $('#p-title'); if (t) t.focus({ preventScroll: true }); }, 30);
   }
   function schliessePanelIntern() {
     if (!offen) return;
-    offen = null; panel.hidden = true; scrim.hidden = true; document.body.style.overflow = '';
-    KIDemos.stopAll(); pBody.innerHTML = ''; document.title = 'KI-Landkarte';
-    if (letzterFokus && letzterFokus.focus && document.contains(letzterFokus)) letzterFokus.focus({ preventScroll: true });
+    offen = null; panel.hidden = true; document.body.style.overflow = '';
+    const ziel = ansicht === 'karte' && $('.thema[data-id="' + state.zuletzt + '"]');
+    KIDemos.stopAll(); pBody.innerHTML = ''; document.title = 'KI einfach erklärt';
+    if (ziel) { ziel.focus({ preventScroll: true }); ziel.scrollIntoView({ block: 'center' }); }
+    else if (letzterFokus && letzterFokus.focus && document.contains(letzterFokus)) letzterFokus.focus({ preventScroll: true });
   }
   function schliessePanel() {
     if (history.state && history.state.kiPanel) { history.back(); return; }
@@ -1840,19 +1749,18 @@ window.KIDemos = (() => {
     route();
   }
   const ansichtHash = () => ansicht === 'tour' ? 'tour-' + tourVar : ansicht;
-  $('#p-zu').addEventListener('click', schliessePanel);
-  scrim.addEventListener('click', schliessePanel);
+  panel.addEventListener('click', e => { if (e.target.closest('[data-zu]')) schliessePanel(); });
 
   /* ---------- Schaubild: Aufbau eines Assistenten ---------- */
   const KANTEN = [['mensch', 'app'], ['app', 'harness'], ['harness', 'modell'], ['harness', 'gedaechtnis'], ['harness', 'mcp'], ['mcp', 'werkzeuge']];
   function layout(W, H) {
     const pos = {}, schmal = W < 640;
     if (!schmal) {
-      const g = 30, w = Math.min(200, (W - 3 * g) / 4), h = 100, vg = 70, x0 = (W - (4 * w + 3 * g)) / 2, y0 = (H - (2 * h + vg)) / 2;
+      const g = 28, w = Math.min(215, (W - 3 * g) / 4), h = 104, vg = 66, x0 = (W - (4 * w + 3 * g)) / 2, y0 = (H - (2 * h + vg)) / 2;
       const grid = { mensch: [0, 0], app: [1, 0], harness: [2, 0], modell: [3, 0], gedaechtnis: [1, 1], mcp: [2, 1], werkzeuge: [3, 1] };
       Object.keys(grid).forEach(id => { const [c, r] = grid[id]; pos[id] = { x: x0 + c * (w + g), y: y0 + r * (h + vg), w, h }; });
     } else {
-      const g = 12, w = (W - 2 * g) / 3, h = 50, vg = 20, y0 = (H - (5 * h + 4 * vg)) / 2;
+      const g = 12, w = (W - 2 * g) / 3, h = 58, vg = 22, y0 = (H - (5 * h + 4 * vg)) / 2;
       const grid = { mensch: [1, 0], app: [1, 1], gedaechtnis: [0, 2], harness: [1, 2], modell: [2, 2], mcp: [1, 3], werkzeuge: [1, 4] };
       Object.keys(grid).forEach(id => { const [c, r] = grid[id]; pos[id] = { x: c * (w + g), y: y0 + r * (h + vg), w, h }; });
     }
@@ -1878,24 +1786,25 @@ window.KIDemos = (() => {
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
     KANTEN.forEach(([a, b]) => {
       const an = o.kanten && (o.kanten.has(a + '>' + b) || o.kanten.has(b + '>' + a));
-      s += '<polyline points="' + kante(a, b, L).map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + (an ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (an ? 1 : 0.22) + '" stroke-width="' + (an ? 4 : 3) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      s += '<polyline points="' + kante(a, b, L).map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + (an ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (an ? 1 : 0.45) + '" stroke-width="' + (an ? 4 : 3) + '" stroke-linejoin="round" stroke-linecap="round"/>';
     });
     K.AUFBAU.forEach(n => {
       const p = L.pos[n.id], an = (o.aktiv && o.aktiv.has(n.id)) || o.wahl === n.id, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-      const name = L.schmal ? n.kurzname : n.name, unter = state.stufe === 'e' ? n.rolle : n.vglKurz;
+      const leicht = state.stufe === 'e' && n.einfach, name = L.schmal ? (leicht ? n.einfachKurz : n.kurzname) : (leicht ? n.einfach : n.name), unter = state.stufe === 'e' ? n.rolle : n.vglKurz;
+      const fs = Math.min(19, 17 * lupe(), (p.w - 8) / (name.length * 0.55)).toFixed(1);
       s += '<g class="knoten" data-id="' + n.id + '"' + (o.interaktiv ? ' tabindex="0" role="button" aria-label="' + esc(n.name) + '" aria-pressed="' + (o.wahl === n.id) + '"' : '') + '>';
       if (o.puls === n.id) s += '<rect class="pulse" x="' + (p.x - 7) + '" y="' + (p.y - 7) + '" width="' + (p.w + 14) + '" height="' + (p.h + 14) + '" rx="20" fill="none" stroke="var(--accent)" stroke-width="5"/>';
-      s += '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="14" fill="' + (an ? 'var(--glow)' : 'var(--bg)') + '" stroke="' + (an ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (an ? 1 : 0.3) + '" stroke-width="' + (an ? 3 : 1.5) + '"/>';
-      if (n.id === 'harness' && !an) s += '<rect x="' + (p.x + 4) + '" y="' + (p.y + 4) + '" width="' + (p.w - 8) + '" height="' + (p.h - 8) + '" rx="11" fill="none" stroke="var(--ink)" stroke-opacity=".14" stroke-width="1.5"/>';
-      if (L.schmal) s += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="14" font-weight="750" fill="var(--ink)">' + esc(name) + '</text>';
-      else s += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="16" font-weight="750" fill="var(--ink)">' + esc(name) + '</text>' +
-        '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="13" fill="var(--muted)">' + esc(unter) + '</text>';
+      s += '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="14" fill="' + (an ? 'var(--accent)' : 'var(--bg)') + '" stroke="' + (an ? 'var(--accent)' : 'var(--rand)') + '" stroke-width="' + (an ? 3 : 2) + '"/>';
+      if (L.schmal) s += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="' + fs + '" font-weight="750" fill="' + (an ? 'var(--accent-ink)' : 'var(--ink)') + '">' + esc(name) + '</text>';
+      else s += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="' + fs + '" font-weight="750" fill="' + (an ? 'var(--accent-ink)' : 'var(--ink)') + '">' + esc(name) + '</text>' +
+        '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="16" fill="' + (an ? 'var(--accent-ink)' : 'var(--muted)') + '">' + esc(unter) + '</text>';
       s += '</g>';
     });
-    if (o.signal) s += '<g id="signal" transform="translate(-99 -99)"><circle r="17" fill="var(--accent)" fill-opacity=".18"/><circle r="8" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/></g>';
+    if (o.signal) s += '<g id="signal" transform="translate(-99 -99)"><circle r="11" fill="var(--signal)" stroke="var(--bg)" stroke-width="3"/></g>';
     fig.innerHTML = s + '</svg>';
     return { L, svg: fig.firstChild };
   }
+  const lupe = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 18;
   let raf = 0;
   function stoppeSignal() { cancelAnimationFrame(raf); raf = 0; }
   function signal(svg, pts) {
@@ -1911,10 +1820,11 @@ window.KIDemos = (() => {
     let t0 = null;
     const schritt = t => {
       if (t0 === null) t0 = t;
-      let f = Math.min(1, ((t - t0) % (dauer + pause)) / dauer);
+      const fertig = t - t0 >= 2 * dauer + pause; // zweimal zeigen, dann ruhig stehen bleiben
+      let f = fertig ? 1 : Math.min(1, ((t - t0) % (dauer + pause)) / dauer);
       f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
       setze(f * tot);
-      raf = requestAnimationFrame(schritt);
+      raf = fertig ? 0 : requestAnimationFrame(schritt);
     };
     raf = requestAnimationFrame(schritt);
   }
@@ -1924,7 +1834,8 @@ window.KIDemos = (() => {
     const T = K.TOUREN[tourVar], S = T.schritte[tourIdx], letzt = tourIdx === T.schritte.length - 1;
     $('#tour-frage').textContent = '„' + T.frage + '“';
     $$('[data-tour]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tour === tourVar)));
-    $('#tour-count').textContent = 'Schritt ' + (tourIdx + 1) + ' von ' + T.schritte.length + ' · Tour ' + T.name;
+    $('#tour-count').textContent = 'Schritt ' + (tourIdx + 1) + ' von ' + T.schritte.length;
+    $('#tour-balken').style.width = ((tourIdx + 1) / T.schritte.length * 100) + '%';
     $('#tour-text').textContent = S.text;
     const pro = $('#tour-profi');
     pro.hidden = !(state.stufe === 'p' && S.profi); pro.textContent = S.profi || '';
@@ -1932,8 +1843,7 @@ window.KIDemos = (() => {
     if (S.kachel && byId[S.kachel]) { mehr.hidden = false; mehr.setAttribute('href', '#k-' + S.kachel); mehr.textContent = 'Mehr dazu: ' + byId[S.kachel].titel; }
     else mehr.hidden = true;
     $('#tour-zurueck').disabled = tourIdx === 0;
-    $('#tour-weiter').textContent = letzt ? (tourVar === 'alltag' ? 'Zur Technik-Tour ›' : 'Zur Karte ›') : 'Weiter ›';
-    $('#tour-punkte').innerHTML = T.schritte.map((_, i) => '<button type="button" data-i="' + i + '" aria-label="Schritt ' + (i + 1) + '"' + (i === tourIdx ? ' aria-current="step"' : '') + '></button>').join('');
+    $('#tour-weiter').textContent = letzt ? (tourVar === 'alltag' ? 'Nächstes Beispiel ›' : 'Fertig ›') : 'Weiter ›';
     zeichneTour();
   }
   function zeichneTour() {
@@ -1957,19 +1867,20 @@ window.KIDemos = (() => {
     }
     tourIdx = Math.max(0, Math.min(n - 1, tourIdx + d));
     renderTour();
+    const oben = $('.step-card').getBoundingClientRect().top; if (oben < 80) window.scrollBy(0, oben - 90);
   }
   $('#tour-weiter').addEventListener('click', () => tourSchritt(1));
   $('#tour-zurueck').addEventListener('click', () => tourSchritt(-1));
-  $('#tour-punkte').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { tourIdx = +b.dataset.i; renderTour(); } });
 
   /* ---------- Aufbau ---------- */
   function renderAufbau() {
     zeichneAufbau(aufbauFig, { wahl: aufbauWahl, interaktiv: true });
     const n = aById[aufbauWahl];
-    $('#node-card').innerHTML = '<h2>' + esc(n.name) + '</h2><p class="p-text">' + fmt(n[state.stufe] || n.e) + '</p>' +
-      (state.stufe !== 'e' ? '<p class="vgl">≈ Vergleich aus der Automatisierung: ' + esc(n.vgl) + '</p>' : '') +
+    const nm = a => state.stufe === 'e' && a.einfach ? a.einfach : a.name;
+    $('#node-card').innerHTML = '<h2>' + esc(nm(n)) + '</h2><p class="p-text">' + fmt(n[state.stufe] || n.e) + '</p>' +
+      (state.stufe !== 'e' ? '<p class="vgl">Vergleich aus der Automatisierung: ' + esc(n.vgl) + '</p>' : '') +
       (n.kachel && byId[n.kachel] ? '<div><a class="btn btn-small" href="#k-' + n.kachel + '">Mehr dazu: ' + esc(byId[n.kachel].titel) + '</a></div>' : '');
-    $('#aufbau-tabelle').innerHTML = K.AUFBAU.map(a => '<tr><td>' + esc(a.name) + '</td><td>' + fmt(a[state.stufe] || a.e) + '</td><td>' + esc(a.vgl) + '</td></tr>').join('');
+    $('#aufbau-tabelle').innerHTML = K.AUFBAU.map(a => '<tr><td>' + esc(nm(a)) + '</td><td>' + fmt(a[state.stufe] || a.e) + (state.stufe !== 'e' ? '<br><span class="muted">Vergleich: ' + esc(a.vgl) + '</span>' : '') + '</td></tr>').join('');
   }
   const waehleKnoten = id => { if (aById[id]) { aufbauWahl = id; renderAufbau(); } };
   aufbauFig.addEventListener('click', e => { const g = e.target.closest('.knoten'); if (g) waehleKnoten(g.dataset.id); });
@@ -1989,9 +1900,9 @@ window.KIDemos = (() => {
     $('#g-count').textContent = liste.length + (liste.length === 1 ? ' Begriff' : ' Begriffe');
     $('#g-list').innerHTML = liste.map(g =>
       '<div class="g-item" id="g-' + g.id + '"><dt>' + esc(g.b) + (gGruppe === 'alle' ? '<span class="g-gruppe">' + esc(K.GRUPPEN[g.g]) + '</span>' : '') + '</dt><dd>' + fmt(g.d) +
-      (state.stufe !== 'e' && g.v ? '<p class="gv">≈ Vergleich: ' + fmt(g.v) + '</p>' : '') +
+      (state.stufe !== 'e' && g.v ? '<p class="gv">Vergleich: ' + fmt(g.v) + '</p>' : '') +
       (state.stufe === 'p' && g.p ? '<p class="gp">' + fmt(g.p) + '</p>' : '') +
-      ((gKacheln[g.id] || []).length ? '<p class="gk">' + gKacheln[g.id].slice(0, 3).map(k => '<a href="#k-' + k.id + '">→ ' + esc(k.titel) + '</a>').join('') + '</p>' : '') +
+      ((gKacheln[g.id] || []).length ? '<p class="gk">' + gKacheln[g.id].slice(0, 1).map(k => '<a href="#k-' + k.id + '">Mehr dazu: ' + esc(k.titel) + '</a>').join('') + '</p>' : '') +
       '</dd></div>').join('') || '<p class="muted">Kein Begriff gefunden.</p>';
   }
   $('#g-suche').addEventListener('input', e => { gSuche = e.target.value; renderGlossarListe(); });
@@ -2000,7 +1911,7 @@ window.KIDemos = (() => {
   /* ---------- Dialoge ---------- */
   const modal = $('#modal'), mCard = $('#modal-card');
   let modalFokus = null;
-  const X = '<button type="button" class="icon-btn modal-x" data-modal-zu aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
+  const X = '<button type="button" class="btn modal-x" data-modal-zu>✕ Zu</button>';
   function oeffneDialog(html) {
     if (modal.hidden) modalFokus = document.activeElement;
     mCard.innerHTML = X + html; modal.hidden = false; syncSchalter();
@@ -2009,43 +1920,31 @@ window.KIDemos = (() => {
   function schliesseDialog() {
     if (modal.hidden) return;
     modal.hidden = true; mCard.innerHTML = '';
-    if (!state.intro) { state.intro = true; speichern(); }
     if (modalFokus && modalFokus.focus && document.contains(modalFokus)) modalFokus.focus({ preventScroll: true });
   }
   function zeigeBegriff(id) {
     const g = gById[id]; if (!g) return;
     oeffneDialog('<h2 id="m-title">' + esc(g.b) + '</h2><p>' + fmt(g.d) + '</p>' +
-      (state.stufe !== 'e' && g.v ? '<p class="muted">≈ Vergleich: ' + fmt(g.v) + '</p>' : '') +
+      (state.stufe !== 'e' && g.v ? '<p class="muted">Vergleich: ' + fmt(g.v) + '</p>' : '') +
       (state.stufe === 'p' && g.p ? '<pre class="code">' + esc(g.p) + '</pre>' : '') +
-      '<div class="modal-actions"><a class="btn btn-small" href="#glossar" data-glossar-ziel="' + g.id + '">Im Glossar zeigen</a><button type="button" class="btn btn-small btn-primary" data-modal-zu>Verstanden</button></div>');
+      '<div class="modal-actions"><a class="btn btn-small" href="#glossar" data-glossar-ziel="' + g.id + '">Bei den Fachwörtern zeigen</a><button type="button" class="btn btn-small btn-primary" data-modal-zu>Schließen</button></div>');
   }
-  const STUFEN_SCHALTER = '<div class="stufe" role="group" aria-label="Erklär-Stufe"><button type="button" data-stufe="e">Einfach</button><button type="button" data-stufe="t">Technik</button><button type="button" data-stufe="p">Profi</button></div>';
-  function zeigeIntro(i) {
-    const seiten = [
-      ['Willkommen bei der KI-Landkarte', '<p>Hier siehst du, wie Künstliche Intelligenz funktioniert: 7 Bereiche mit 46 Stationen, vom Grundprinzip bis zu KI-Agenten, die Werkzeuge benutzen.</p><p>Jede Station erklärt ein Thema in wenigen Sätzen, viele mit einer kleinen Mitmach-Demo.</p>'],
-      ['Wähle deine Erklär-Stufe', '<div style="margin-top:14px">' + STUFEN_SCHALTER + '</div><div class="stufen-info"><div><b>Einfach</b> – Vergleiche aus dem Alltag, keine Formeln.</div><div><b>Technik</b> – Vergleiche aus Elektro- und Automatisierungstechnik.</div><div><b>Profi</b> – Fachbegriffe, Formeln und Datenformate.</div></div><p class="muted">Du kannst jederzeit oben umschalten.</p>'],
-      ['Wo fange ich an?', '<p>Am besten mit der Tour „Die Reise einer Frage“. Sie zeigt in 9 Schritten, was passiert, wenn du eine KI etwas fragst.</p><p>Oder tippe einfach auf eine Station, die dich interessiert. Angesehene Stationen bekommen einen Haken.</p>']
-    ];
-    const [t, h] = seiten[i], letzt = i === seiten.length - 1;
-    oeffneDialog('<h2 id="m-title">' + t + '</h2>' + h +
-      '<div class="schritt-punkte" aria-hidden="true">' + seiten.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>' +
-      '<div class="modal-actions">' + (letzt
-        ? '<a class="btn btn-primary" href="#tour-alltag" data-modal-zu data-fokus>Tour starten</a><button type="button" class="btn" data-modal-zu>Karte erkunden</button>'
-        : '<button type="button" class="btn btn-primary" data-intro-seite="' + (i + 1) + '" data-fokus>Weiter</button><button type="button" class="btn" data-modal-zu>Überspringen</button>') + '</div>');
+  function stufenWahl() {
+    return '<div class="wahl" role="group" aria-label="Erklärung wählen">' + [['e', 'Einfach', 'Vergleiche aus dem Alltag, keine Formeln'], ['t', 'Technik', 'Vergleiche aus Elektro- und Automatisierungstechnik'], ['p', 'Profi', 'Fachbegriffe, Formeln und Datenformate']].map(([id, n, d]) =>
+      '<button type="button" data-stufe="' + id + '" aria-pressed="' + (state.stufe === id) + '"><i aria-hidden="true"></i><span><b>' + n + '</b><small>' + d + '</small></span></button>').join('') + '</div>';
   }
   function zeigeMehr() {
     const n = gesehenAnzahl();
-    oeffneDialog('<h2 id="m-title">Fortschritt und Einstellungen</h2><div class="einst">' +
-      '<div><h3>Fortschritt</h3><p><b>' + n + '</b> von ' + ANZAHL + ' Stationen angesehen.</p><div class="balken"><i style="width:' + (n / ANZAHL * 100) + '%"></i></div></div>' +
-      '<div><h3>Erklär-Stufe</h3>' + STUFEN_SCHALTER + '</div>' +
-      '<div><h3>Schriftgröße</h3><div class="seg" role="group" aria-label="Schriftgröße"><button type="button" data-schrift="1">Normal</button><button type="button" data-schrift="2">Groß</button><button type="button" data-schrift="3">Sehr groß</button></div></div>' +
-      '<div class="modal-actions" style="margin-top:0"><button type="button" class="btn btn-small" data-intro-seite="0">Einführung zeigen</button><button type="button" class="btn btn-small" data-reset>Fortschritt zurücksetzen</button></div>' +
-      '<div><h3>Über dieses Tool</h3><p class="muted">Stand Dezember 2026. Alle Demos sind vereinfachte Simulationen mit Beispielwerten; es läuft keine echte KI im Hintergrund, und das Tool sendet keine Eingaben. Stufe, Schriftgröße und Fortschritt merkt sich nur dein Browser.</p>' +
+    oeffneDialog('<h2 id="m-title">Ansicht anpassen</h2><div class="einst">' +
+      '<div><h3>Schriftgröße</h3><div class="groessen" role="group" aria-label="Schriftgröße">' + [[1, 'Normal'], [2, 'Groß'], [3, 'Sehr groß']].map(([i, t]) => '<button type="button" data-schrift="' + i + '"><span aria-hidden="true" class="a' + i + '">A</span>' + t + '</button>').join('') + '</div></div>' +
+      '<div><h3>Wie genau soll erklärt werden?</h3>' + stufenWahl() + '</div>' +
+      '<div><h3>Fortschritt</h3><p>Du hast <b>' + n + '</b> von ' + ANZAHL + ' Themen gelesen.</p><button type="button" class="btn" data-reset style="margin-top:12px">Von vorn beginnen</button></div>' +
+      '<details><summary>Über diese App und Quellen</summary><p>Stand Dezember 2026. Alles zum Ausprobieren ist ein vereinfachtes Beispiel; es läuft keine echte KI im Hintergrund, und deine Eingaben werden nicht gesendet. Schriftgröße, Erklärung und Fortschritt merkt sich nur dein Browser.</p>' +
       '<ul class="quellen"><li><a href="https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/" target="_blank" rel="noopener">MCP-Blog: MCP joins the Agentic AI Foundation</a></li>' +
       '<li><a href="https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents" target="_blank" rel="noopener">Linux Foundation: Agent2Agent-Projekt</a></li>' +
       '<li><a href="https://agentskills.io/home" target="_blank" rel="noopener">agentskills.io: Agent Skills</a></li>' +
-      '<li><a href="https://cloud.google.com/discover/agent-harness" target="_blank" rel="noopener">Google Cloud: What is an agent harness?</a></li></ul></div>' +
-      '</div>');
+      '<li><a href="https://cloud.google.com/discover/agent-harness" target="_blank" rel="noopener">Google Cloud: What is an agent harness?</a></li></ul></details>' +
+      '<button type="button" class="btn btn-primary" data-modal-zu>Fertig</button></div>');
   }
 
   /* ---------- Navigation ---------- */
@@ -2057,7 +1956,6 @@ window.KIDemos = (() => {
     if (v === 'tour') renderTour();
     if (v === 'aufbau') renderAufbau();
     if (v === 'glossar') renderGlossar();
-    if (v === 'karte') zeichneRoute();
     if (vorher !== v) window.scrollTo(0, 0);
   }
   function route() {
@@ -2093,16 +1991,15 @@ window.KIDemos = (() => {
       } catch (err) { location.hash = '#k-' + id; }
       return;
     }
-    const t = e.target.closest('[data-stufe],[data-schrift],[data-mehr],[data-begriff],[data-intro-seite],[data-reset],[data-tour],[data-modal-zu],[data-glossar-ziel]');
+    const t = e.target.closest('[data-stufe],[data-schrift],[data-mehr],[data-begriff],[data-reset],[data-tour],[data-modal-zu],[data-glossar-ziel]');
     if (!t) return;
     if (t.dataset.stufe) setStufe(t.dataset.stufe);
     else if (t.dataset.schrift) setSchrift(+t.dataset.schrift);
     else if (t.hasAttribute('data-mehr')) zeigeMehr();
     else if (t.dataset.begriff) zeigeBegriff(t.dataset.begriff);
-    else if (t.dataset.introSeite !== undefined) zeigeIntro(+t.dataset.introSeite);
     else if (t.hasAttribute('data-reset')) {
-      if (t.dataset.sicher) { state.gesehen = []; speichern(); fortschritt(); zeigeMehr(); }
-      else { t.dataset.sicher = '1'; t.textContent = 'Wirklich zurücksetzen? Nochmal tippen'; }
+      if (t.dataset.sicher) { state.gesehen = []; state.zuletzt = ''; speichern(); fortschritt(); zeigeMehr(); }
+      else { t.dataset.sicher = '1'; t.textContent = 'Wirklich? Nochmal tippen zum Löschen'; }
     }
     else if (t.dataset.tour) { if (t.dataset.tour !== tourVar) location.hash = '#tour-' + t.dataset.tour; }
     else if (t.dataset.glossarZiel) {
@@ -2123,23 +2020,23 @@ window.KIDemos = (() => {
   /* ---------- Start ---------- */
   document.documentElement.dataset.schrift = String(state.schrift);
   renderKarte();
+  klappe(byId[state.zuletzt] ? byId[state.zuletzt].b : 1, true);
   syncSchalter();
   fortschritt();
   route();
   const ro = new ResizeObserver(() => {
-    if (ansicht === 'karte') zeichneRoute();
     if (ansicht === 'tour') zeichneTour();
     if (ansicht === 'aufbau') zeichneAufbau(aufbauFig, { wahl: aufbauWahl, interaktiv: true });
   });
-  [routeFig, tourFig, aufbauFig].forEach(f => ro.observe(f));
-  if (!state.intro) zeigeIntro(0);
+  [tourFig, aufbauFig].forEach(f => ro.observe(f));
+
 }
 
 </script>
 <script>
 /* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
 (() => {
-  const A = {"id": "ki-landkarte", "v": "1.2.0", "at": ".top .brand", "farbe": "#1b4fa8"};
+  const A = {"id": "ki-landkarte", "v": "2.0.0", "at": ".top .brand", "farbe": "#1b4fa8"};
   const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
   const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
   kopf.id = 'app-kopf'; host.id = 'app-version';
