@@ -8,8 +8,8 @@
    "symbol": "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "39d65f74e4f8",
+   "bild": "f2ebdee8"
   },
   {
    "id": "sng-editor",
@@ -19,8 +19,8 @@
    "symbol": "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "b844ad4c2ac2",
+   "bild": "ce0ae2c4"
   },
   {
    "id": "lichtpult",
@@ -30,8 +30,8 @@
    "symbol": "M8 3h8l2 7H6zM9 14l-3 7M12 14v7M15 14l3 7M12 3V1",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "8915f17f5c20",
+   "bild": "491ba268"
   },
   {
    "id": "foto-simulator",
@@ -41,8 +41,8 @@
    "symbol": "M4 7h3.5L9 4.5h6L16.5 7H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "b73295a40f3a",
+   "bild": "32a5e122"
   },
   {
    "id": "meine-bibliothek",
@@ -52,8 +52,8 @@
    "symbol": "M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "1397dc27179c",
+   "bild": "e1e5eb0c"
   },
   {
    "id": "personen-karteikarten",
@@ -63,8 +63,8 @@
    "symbol": "M3 5h18v14H3zM11 10.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0M5.5 16c.6-1.8 2-2.5 3.500-2.500s2.900.7 3.500 2.500M15 10h3.500M15 14h3.500",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "3ee0d3cce749",
+   "bild": "b8079668"
   },
   {
    "id": "stammbaum-editor",
@@ -74,8 +74,8 @@
    "symbol": "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "21f2eebd23d9",
+   "bild": "c088bb59"
   },
   {
    "id": "raumaufmass",
@@ -85,8 +85,8 @@
    "symbol": "M3 16.500 16.500 3 21 7.500 7.500 21zM7 12.500l2 2M10 9.500l2.500 2.500M13 6.500l2 2",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "f0509b5ce34c",
+   "bild": "9dea3900"
   },
   {
    "id": "etikettendruck",
@@ -96,19 +96,19 @@
    "symbol": "M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3M7 14h10v7H7z",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "1c94ef0fe1bc",
+   "bild": "7f024402"
   },
   {
    "id": "mifare-editor",
-   "name": "MIFARE-Editor",
-   "text": "Karten-Dumps von MIFARE Classic ansehen und bearbeiten.",
-   "farbe": "#94600f",
-   "symbol": "M3 5h18v14H3zM7 10h4v4H7zM14.500 9.500c1.300 1.500 1.300 3.500 0 5M17 8c2.200 2.400 2.200 5.600 0 8",
+   "name": "MIFARE Dump Editor",
+   "text": "",
+   "farbe": "#8b298e",
+   "symbol": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
    "auto": true,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "0bc5dfaea11e",
+   "bild": "396becc6"
   },
   {
    "id": "ki-landkarte",
@@ -118,8 +118,8 @@
    "symbol": "M5 19 10 9l5 6 4-10M6.500 19a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M11.500 9a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M16.500 15a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M20.500 5a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0",
    "auto": false,
    "seit": "2026-12-27",
-   "hash": "",
-   "bild": ""
+   "hash": "5b4581731f4d",
+   "bild": "76ed1243"
   }
  ]
 }
