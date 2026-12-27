@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interaktive Landkarte, die erklärt, wie Künstliche Intelligenz funktioniert – in drei Erklär-Stufen.">
+<title>KI-Landkarte</title>
+<style>
+/* VOICE   ruhiges Lernwerkzeug für Erwachsene, sachlich und genau, auch für Elektriker und IT-Leute
+   IDEA    ein Linienplan wie im Nahverkehr: sieben farbige Linien, jedes Thema eine Station zum Besuchen
+   PICTURE oben die Route durch die sieben Bereiche; in Tour und Aufbau der Schaltplan des Assistenten mit wanderndem Signalpunkt
+   COLOUR  weißer Grund, fast schwarze Schrift, sieben Linienfarben, Blau für Fokus und Signal; nachts #0e1116
+   TYPE    Systemschrift (läuft offline, ohne Web-Fonts), 800 für Titel, 400/600 für Text
+   LAYOUT  Laptop: Kopfleiste, Titel und Route über volle Breite, Bereiche in Spalten, Details als Seitenleiste rechts;
+           Handy: Route, Bereiche untereinander, Details als Vollbild, Tab-Leiste unten */
+
+:root{
+  --bg:#ffffff;--ink:#121417;--muted:#59626e;--line:#e1e5ea;--panel:#f3f5f7;--panel2:#e8ecf0;
+  --accent:#0a5cff;--accent-ink:#ffffff;--glow:rgba(10,92,255,.18);
+  --c1:#1e66f5;--c2:#e8650f;--c3:#0c9a87;--c4:#d2307b;--c5:#7a43dd;--c6:#2c9638;--c7:#dd3227;
+  --code-bg:#0f1420;--code-ink:#dfe6f3;
+  --fs:1;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0e1116;--ink:#eef1f5;--muted:#a3adba;--line:#283039;--panel:#161b22;--panel2:#1e242d;
+    --accent:#6e9dff;--accent-ink:#0b0e13;--glow:rgba(110,157,255,.22);
+    --c1:#5d8dff;--c2:#ff9548;--c3:#33c7b1;--c4:#ff68a6;--c5:#a98cff;--c6:#5fc768;--c7:#ff6b5f;
+    --code-bg:#0a0d12;--code-ink:#dfe6f3;color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0e1116;--ink:#eef1f5;--muted:#a3adba;--line:#283039;--panel:#161b22;--panel2:#1e242d;
+  --accent:#6e9dff;--accent-ink:#0b0e13;--glow:rgba(110,157,255,.22);
+  --c1:#5d8dff;--c2:#ff9548;--c3:#33c7b1;--c4:#ff68a6;--c5:#a98cff;--c6:#5fc768;--c7:#ff6b5f;
+  --code-bg:#0a0d12;--code-ink:#dfe6f3;color-scheme:dark;
+}
+:root[data-schrift="2"]{--fs:1.125}
+:root[data-schrift="3"]{--fs:1.25}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{font-size:calc(100% * var(--fs));-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:800}
+h2{font-size:1.375rem;font-weight:800}
+h3{font-size:.95rem;font-weight:700;letter-spacing:0}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:.875em}
+code{background:var(--panel2);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;border-radius:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+
+/* ---------- Kopfleiste ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;height:64px;padding:0 max(16px,env(safe-area-inset-left));background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.0625rem;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{flex:none}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{display:flex;align-items:center;height:44px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:600;color:var(--muted)}
+.nav a:hover{background:var(--panel);color:var(--ink)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
+.top-end{margin-left:auto;display:flex;align-items:center;gap:10px}
+.prog-pill{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:.875rem;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--bg);cursor:pointer}
+.prog-pill svg{flex:none}
+
+/* Stufen-Schalter */
+.stufe{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.stufe button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:650;font-size:.875rem;cursor:pointer;white-space:nowrap}
+.stufe button:hover{color:var(--ink)}
+.stufe button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.icon-btn:hover{background:var(--panel)}
+
+/* Tab-Leiste (Handy) */
+.tabbar{display:none}
+
+/* ---------- Ansichten ---------- */
+main{min-height:60vh}
+.view{max-width:1240px;margin:0 auto;padding:28px max(16px,4vw) 56px}
+.lead{font-size:1.0625rem;color:var(--muted);max-width:62ch;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:650;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel)}
+.btn-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-primary:hover{background:var(--ink);opacity:.88}
+.btn-small{min-height:40px;padding:0 14px;font-size:.9375rem;border-radius:10px}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* Startseite */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.fortschritt{min-width:240px;padding:16px 18px;border-radius:16px;background:var(--panel)}
+.fortschritt b{font-size:1.75rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.balken{height:8px;margin-top:10px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px;transition:width .4s}
+
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.route{height:250px;margin-top:22px}
+.route .st{cursor:pointer}
+.route .st:hover .st-ring{stroke-width:5}
+.route text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+
+.bereiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px 32px;align-items:start;margin-top:20px}
+.bereich{margin:0 0 18px;padding-top:4px}
+.b-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;margin-bottom:6px}
+.b-num{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:1.25rem}
+.b-num.s{width:28px;height:28px;font-size:.875rem}
+.b-head h2{font-size:1.25rem;margin-top:2px}
+.b-head p{color:var(--muted);font-size:.9375rem;margin-top:4px}
+.b-prog{font-weight:650;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
+.linie{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.linie::before{content:"";position:absolute;left:21px;top:20px;bottom:24px;width:6px;border-radius:3px;background:var(--c)}
+.station{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 8px;align-items:start;padding:10px 10px 10px 0;border-radius:14px;color:inherit;text-decoration:none}
+.station:hover{background:var(--panel)}
+.dot{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin:2px 0 0 12px;border-radius:50%;background:var(--bg);border:4px solid var(--c)}
+.dot svg{display:none;color:#fff}
+.seen .dot{background:var(--c)}
+.seen .dot svg{display:block}
+.s-title{display:block;font-weight:700;line-height:1.3}
+.s-nr{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px}
+.s-kurz{display:block;color:var(--muted);font-size:.9375rem;line-height:1.45;margin-top:3px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:.8125rem;font-weight:600;color:var(--muted);white-space:nowrap;margin-top:2px}
+.fuss{margin-top:16px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
+
+/* ---------- Detailansicht ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,14,20,.38)}
+.panel{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(600px,100%);display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.16);animation:rein .22s ease-out}
+@keyframes rein{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.p-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.p-head .stufe{margin-left:auto}
+.p-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 40px}
+.p-kicker{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--muted);font-size:.9375rem}
+.p-body h2{font-size:clamp(1.75rem,3.4vw,2.25rem);margin-top:12px}
+.p-kurz{font-size:1.125rem;color:var(--muted);margin-top:10px}
+.p-sec{margin-top:26px}
+.p-sec h3{margin-bottom:10px}
+.p-text{font-size:1.0625rem;line-height:1.6}
+.p-vgl{margin-top:20px;padding:16px 18px;border-radius:14px;background:var(--panel);border-left:0}
+.p-vgl h3{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--c)}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f}
+.flow li{position:relative;counter-increment:f;padding:2px 0 16px 46px;min-height:40px}
+.flow li::before{content:counter(f);position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:.875rem}
+.flow li::after{content:"";position:absolute;left:13px;top:32px;bottom:2px;width:4px;border-radius:2px;background:var(--c);opacity:.35}
+.flow li:last-child::after{display:none}
+.liste{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-top:1px solid var(--line)}
+.liste dt,.liste dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.liste dt{font-weight:650;padding-right:14px}
+.liste dd{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:.9375rem;text-decoration:none;cursor:pointer}
+.chip:hover{background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.p-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.p-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);text-decoration:none;min-height:64px}
+.p-nav a:hover{background:var(--panel)}
+.p-nav a.next{text-align:right}
+.p-nav small{color:var(--muted);font-weight:600}
+.p-nav span{font-weight:650;line-height:1.3}
+
+/* ---------- Demos ---------- */
+.demo{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
+.demo-note{margin-top:12px;font-size:.875rem;color:var(--muted)}
+.demo label.lbl{display:block;font-weight:650;font-size:.9375rem;margin-bottom:6px}
+.demo textarea,.demo input[type=text]{width:100%;font-size:1rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);resize:vertical}
+.tok-out{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:14px;min-height:56px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;padding:6px 8px 4px;border-radius:8px;font-weight:600;line-height:1.2}
+.tok small{font-size:.75rem;font-weight:500;opacity:.75;font-variant-numeric:tabular-nums;margin-top:2px}
+.tok-zahlen{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:.9375rem}
+.tok-zahlen b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.neu-fig{height:230px}
+.neu-ctrl{display:grid;gap:12px;margin-top:10px}
+.neu-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.neu-row .rlab{font-weight:600;font-size:.9375rem}
+.neu-row .rval{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.neu-row input[type=range]{grid-column:1/-1}
+.schalter{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.schalter input{width:22px;height:22px;accent-color:var(--c)}
+.formel{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel);font-size:.9375rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);background:transparent}
+.nw-satz{font-size:1.25rem;font-weight:650;line-height:1.4;margin:6px 0 12px}
+.nw-satz em{font-style:normal;padding:0 6px;border-radius:6px;background:var(--glow)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:.9375rem}
+.bar span:first-child{font-weight:600;overflow-wrap:anywhere}
+.bar .tr{height:22px;border-radius:6px;background:var(--panel);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .25s}
+.bar .pv{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.bar.hit span:first-child{color:var(--c)}
+.nw-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.nw-hist{margin-top:10px;font-size:.9375rem;color:var(--muted)}
+.agent-log{display:grid;gap:10px;margin-top:4px}
+.msg{padding:12px 14px;border-radius:14px;background:var(--panel);animation:auf .25s ease-out}
+@keyframes auf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg .wer{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700;font-size:.875rem;color:var(--muted);margin-bottom:4px}
+.msg .wer b{color:var(--ink)}
+.msg pre{margin:8px 0 0;padding:12px;border-radius:10px;background:var(--code-bg);color:var(--code-ink);overflow-x:auto;font-size:.8125rem;line-height:1.5;white-space:pre}
+.agent-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.agent-ctrl .muted{font-variant-numeric:tabular-nums}
+.mythen{display:grid;gap:10px}
+.mythos{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:64px}
+.mythos:hover{background:var(--panel)}
+.mythos .q{font-weight:700;font-size:1.0625rem}
+.mythos .hint{display:block;margin-top:4px;color:var(--muted);font-size:.875rem}
+.mythos .a{display:none;margin-top:8px}
+.mythos[aria-expanded=true]{background:var(--panel)}
+.mythos[aria-expanded=true] .a{display:block}
+.mythos[aria-expanded=true] .hint{display:none}
+.urteil{display:inline-block;margin-bottom:4px;padding:2px 10px;border-radius:999px;background:var(--c);color:#fff;font-weight:700;font-size:.8125rem}
+.stack3d{height:290px;perspective:900px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--panel)}
+.stack3d .turm{position:relative;width:220px;height:140px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg)}
+.stack3d .lage{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg));font-weight:700;font-size:.875rem;color:var(--ink)}
+.stack3d .lage.e{border-style:dashed}
+.drehen{margin-top:8px}
+
+/* ---------- Tour und Aufbau ---------- */
+#v-tour{display:flex;flex-direction:column}
+.kopf{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-weight:650;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.aufbau-fig{height:360px;margin-top:20px}
+#aufbau-fig .knoten{cursor:pointer}
+.demo.mythen{padding:0;border:0;background:none}
+.aufbau-fig text{pointer-events:none}
+.step-card{margin-top:18px;padding:20px 22px;border-radius:18px;background:var(--panel)}
+.step-count{font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+.step-text{font-size:clamp(1.125rem,2.2vw,1.375rem);font-weight:600;line-height:1.45;margin-top:6px;max-width:60ch}
+.code{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--code-bg);color:var(--code-ink);overflow-x:auto;font-size:.8125rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.step-card .btn{margin-top:16px}
+.step-ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px}
+.punkte{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.punkte button{width:12px;height:12px;padding:0;border-radius:50%;border:0;background:var(--panel2);cursor:pointer}
+.punkte button[aria-current=step]{background:var(--accent);transform:scale(1.25)}
+.node-card{margin-top:18px;padding:20px 22px;border-radius:18px;background:var(--panel);display:grid;gap:8px}
+.node-card h2{font-size:1.5rem}
+.node-card .vgl{color:var(--muted)}
+.tabelle{margin-top:28px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9375rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.875rem;color:var(--muted);font-weight:650}
+td:first-child{font-weight:700;white-space:nowrap}
+
+/* ---------- Glossar ---------- */
+.g-tools{display:grid;gap:12px;margin-top:22px}
+.g-tools input{width:100%;max-width:560px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:1rem}
+.g-count{margin-top:16px;color:var(--muted);font-size:.9375rem}
+.g-list{margin:8px 0 0;columns:2 420px;column-gap:40px}
+.g-item{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--line)}
+.g-item dt{font-weight:750;font-size:1.0625rem;line-height:1.3}
+.g-item dd{margin:6px 0 0}
+.g-item .gv,.g-item .gp{margin-top:6px;font-size:.9375rem;color:var(--muted)}
+.g-item .gp{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.8125rem;overflow-wrap:anywhere}
+.g-item .gk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.g-item .gk a{font-size:.875rem;font-weight:600;color:var(--accent);text-decoration:none}
+.g-gruppe{display:inline-block;font-size:.8125rem;font-weight:650;color:var(--muted);margin-left:6px}
+
+/* ---------- Dialoge ---------- */
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
+.modal-scrim{position:absolute;inset:0;background:rgba(10,14,20,.45)}
+.modal-card{position:relative;width:min(560px,100%);max-height:calc(100% - 24px);overflow-y:auto;padding:26px 24px 22px;border-radius:20px;background:var(--bg);box-shadow:0 24px 60px rgba(0,0,0,.3);animation:auf .2s ease-out}
+.modal-card h2{font-size:1.5rem;padding-right:40px}
+.modal-card p{margin-top:10px}
+.modal-x{position:absolute;top:12px;right:12px}
+.modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.intro-pic{height:120px;margin:-4px 0 14px}
+.einst{display:grid;gap:18px;margin-top:16px}
+.einst h3{margin-bottom:8px}
+.stufen-info{display:grid;gap:8px;margin-top:14px}
+.stufen-info div{padding:10px 12px;border-radius:12px;background:var(--panel)}
+.schritt-punkte{display:flex;gap:6px;margin-top:18px}
+.schritt-punkte i{width:8px;height:8px;border-radius:50%;background:var(--panel2)}
+.schritt-punkte i.on{background:var(--ink)}
+.quellen{margin:6px 0 0;padding-left:18px;font-size:.9375rem}
+.quellen li{margin:4px 0}
+
+/* ---------- Bewegung ---------- */
+@keyframes puls{0%,100%{opacity:.25}50%{opacity:.9}}
+.pulse{animation:puls 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- Breiten ---------- */
+@media (max-width:1060px){
+  .nav a{padding:0 10px}
+  .prog-pill .pl{display:none}
+}
+@media (max-width:860px){
+  .nav{display:none}
+  .prog-pill{display:none}
+  .top{gap:10px}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;border:0;background:none;color:var(--muted);font-size:.8125rem;font-weight:650;text-decoration:none;cursor:pointer}
+  .tabbar [aria-current=page]{color:var(--ink)}
+  .tabbar [aria-current=page] svg{color:var(--accent)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .intro{grid-template-columns:1fr}
+  .fortschritt{min-width:0}
+  .step-ctrl{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5;padding:10px;margin-inline:-10px;border-radius:16px;background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+}
+@media (max-width:760px){
+  .panel{width:100%;border-left:0;animation:hoch .22s ease-out}
+  @keyframes hoch{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  .p-body{padding:18px 16px 40px}
+  .p-head{padding:8px 10px}
+}
+@media (max-width:640px){
+  .route{height:290px}
+  .aufbau-fig{height:350px}
+  #v-tour .kopf{order:1}
+  #v-tour .step-card{order:2;margin-top:14px}
+  #tour-fig{order:3;margin-top:8px}
+  #v-tour .step-ctrl{order:4}
+  #v-tour h1{font-size:1.75rem}
+  .brand .bt{display:none}
+  .stufe button{padding:0 11px}
+  .view{padding-top:20px}
+  .liste{grid-template-columns:1fr}
+  .liste dt{border-bottom:0;padding-bottom:0}
+  .bar{grid-template-columns:6.2em minmax(0,1fr) 3.4em}
+  table thead{display:none}
+  table tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+  table td{border:0;padding:2px 0;white-space:normal}
+  table td:first-child{font-size:1.0625rem}
+  .p-nav{grid-template-columns:1fr}
+  .p-nav a.next{text-align:left}
+}
+@media (max-width:380px){
+  .stufe button{padding:0 9px;font-size:.8125rem}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#karte" aria-label="KI-Landkarte, zur Startseite">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 25 L13 17 L21 17 L29 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="25" r="4.5" fill="var(--c1)"/><circle cx="17" cy="17" r="4.5" fill="var(--c3)"/><circle cx="29" cy="9" r="4.5" fill="var(--c5)"/></svg>
+    <span class="bt">KI-Landkarte</span>
+  </a>
+  <nav class="nav" aria-label="Ansichten">
+    <a href="#karte" data-nav="karte">Karte</a>
+    <a href="#tour-alltag" data-nav="tour">Tour</a>
+    <a href="#aufbau" data-nav="aufbau">Aufbau</a>
+    <a href="#glossar" data-nav="glossar">Glossar</a>
+  </nav>
+  <div class="top-end">
+    <div class="stufe" role="group" aria-label="Erklär-Stufe" data-stufe-schalter>
+      <button type="button" data-stufe="e">Einfach</button><button type="button" data-stufe="t">Technik</button><button type="button" data-stufe="p">Profi</button>
+    </div>
+    <button type="button" class="prog-pill" data-mehr aria-label="Fortschritt und Einstellungen">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--panel2)" stroke-width="3"/><circle id="ring" cx="10" cy="10" r="8" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="0 51" transform="rotate(-90 10 10)" stroke-linecap="round"/></svg>
+      <span data-zahl>0/46</span><span class="pl">gesehen</span>
+    </button>
+  </div>
+</header>
+
+<main id="inhalt">
+  <!-- Karte -->
+  <section class="view" id="v-karte" aria-labelledby="t-karte">
+    <div class="intro">
+      <div>
+        <h1 id="t-karte">So funktioniert KI</h1>
+        <p class="lead">Eine Landkarte mit 7 Bereichen und 46 Stationen: vom künstlichen Neuron bis zum KI-Agenten, der Werkzeuge benutzt. Tippe auf eine Station.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#tour-alltag">Tour starten: Die Reise einer Frage</a>
+          <a class="btn" href="#aufbau">Aufbau ansehen</a>
+        </div>
+      </div>
+      <div class="fortschritt" aria-live="polite">
+        <div><b data-zahl-gross>0</b> <span class="muted">von 46 Stationen angesehen</span></div>
+        <div class="balken"><i data-balken></i></div>
+      </div>
+    </div>
+    <div class="fig route" id="route" role="img" aria-label="Linienplan der sieben Bereiche: 1 Was ist KI?, 2 Wie Maschinen lernen, 3 Sprach-KI von innen, 4 Wie ein Chatbot entsteht, 5 Harness und Agenten, 6 Andere KI-Arten, 7 Grenzen und Risiken"></div>
+    <div class="bereiche" id="bereiche"></div>
+    <p class="fuss">Alle Mitmach-Demos sind vereinfachte Simulationen mit Beispielwerten, es läuft keine echte KI im Hintergrund. Das Tool sendet keine Daten. Stand: November 2026 · Version 1</p>
+  </section>
+
+  <!-- Tour -->
+  <section class="view" id="v-tour" aria-labelledby="t-tour" hidden>
+    <div class="kopf">
+      <div>
+        <h1 id="t-tour">Die Reise einer Frage</h1>
+        <p class="lead" id="tour-frage"></p>
+      </div>
+      <div class="seg" role="group" aria-label="Tour wählen">
+        <button type="button" data-tour="alltag">Alltag</button><button type="button" data-tour="technik">Technik</button>
+      </div>
+    </div>
+    <div class="fig aufbau-fig" id="tour-fig" role="img" aria-label="Schaubild: Mensch, App, Harness, Modell, Gedächtnis, MCP und Werkzeuge; der Leuchtpunkt zeigt den aktuellen Weg"></div>
+    <div class="step-card" aria-live="polite">
+      <p class="step-count" id="tour-count"></p>
+      <p class="step-text" id="tour-text"></p>
+      <pre class="code" id="tour-profi" hidden></pre>
+      <a class="btn btn-small" id="tour-mehr" href="#karte">Mehr dazu</a>
+    </div>
+    <div class="step-ctrl">
+      <button type="button" class="btn" id="tour-zurueck">‹ Zurück</button>
+      <div class="punkte" id="tour-punkte"></div>
+      <button type="button" class="btn btn-primary" id="tour-weiter">Weiter ›</button>
+    </div>
+  </section>
+
+  <!-- Aufbau -->
+  <section class="view" id="v-aufbau" aria-labelledby="t-aufbau" hidden>
+    <h1 id="t-aufbau">Aufbau eines KI-Assistenten</h1>
+    <p class="lead">Agent = Modell + Harness. Tippe auf einen Baustein, um zu sehen, was er macht.</p>
+    <div class="fig aufbau-fig" id="aufbau-fig" role="img" aria-label="Schaubild der Bausteine: Mensch, App, Harness, Modell, Gedächtnis, MCP und Werkzeuge"></div>
+    <div class="node-card" id="node-card" aria-live="polite"></div>
+    <div class="tabelle">
+      <table>
+        <thead><tr><th>Baustein</th><th>Aufgabe</th><th>Vergleich aus der Automatisierung</th></tr></thead>
+        <tbody id="aufbau-tabelle"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Glossar -->
+  <section class="view" id="v-glossar" aria-labelledby="t-glossar" hidden>
+    <h1 id="t-glossar">Glossar</h1>
+    <p class="lead">Alle Fachbegriffe von KI bis MCP. Ab Stufe Technik mit Vergleich, ab Stufe Profi mit Details.</p>
+    <div class="g-tools">
+      <input type="search" id="g-suche" placeholder="Begriff suchen, z. B. MCP oder Harness" aria-label="Begriff suchen" autocomplete="off">
+      <div class="chips" id="g-gruppen" role="group" aria-label="Gruppe wählen"></div>
+    </div>
+    <p class="g-count" id="g-count"></p>
+    <dl class="g-list" id="g-list"></dl>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="p-title" hidden>
+  <div class="p-head">
+    <button type="button" class="icon-btn" id="p-zu" aria-label="Schließen">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="stufe" role="group" aria-label="Erklär-Stufe" data-stufe-schalter>
+      <button type="button" data-stufe="e">Einfach</button><button type="button" data-stufe="t">Technik</button><button type="button" data-stufe="p">Profi</button>
+    </div>
+  </div>
+  <div class="p-body" id="p-body"></div>
+</aside>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" data-modal-zu></div>
+  <div class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="m-title"></div>
+</div>
+
+<nav class="tabbar" aria-label="Ansichten">
+  <a href="#karte" data-nav="karte"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6h6l5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="18" r="2.5" fill="currentColor"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="20" cy="6" r="2.5" fill="currentColor"/></svg>Karte</a>
+  <a href="#tour-alltag" data-nav="tour"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Tour</a>
+  <a href="#aufbau" data-nav="aufbau"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="4" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.5" y="14" width="7" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7h4M12 10v4" stroke="currentColor" stroke-width="2"/></svg>Aufbau</a>
+  <a href="#glossar" data-nav="glossar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 17a3 3 0 013-3h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Glossar</a>
+  <button type="button" data-mehr><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>Mehr</button>
+</nav>
+
+<!-- ============ INHALTE (hier kannst du Texte ändern oder ergänzen) ============ -->
+<script>
+/* ============================================================
+   INHALTE – Teil 1: Bereiche und Kacheln der Bereiche 1 bis 4
+   ------------------------------------------------------------
+   Jede Kachel:
+     id        kurzer Name ohne Umlaute (für Links)
+     b         Nummer des Bereichs (1–7)
+     titel     Überschrift der Kachel
+     kurz      ein Satz: was hier grob passiert
+     e, t, p   Erklär-Stufen Einfach, Technik, Profi:
+               [ „Kurz gesagt“, „Vergleich“ bzw. „Genauer hingeschaut“ ]
+               (fehlt eine Stufe, wird die nächst einfachere gezeigt)
+     ablauf    optional: Schritte für „So läuft’s ab“
+     liste     optional: Paare [links, rechts] für eine Übersicht
+     demo      optional: Name einer Mitmach-Demo
+     begriffe  Glossar-IDs (siehe daten-glossar)
+     verwandt  IDs verwandter Kacheln
+   Text-Auszeichnung: `Code` und **fett**
+   ============================================================ */
+window.KI = window.KI || {};
+
+KI.BEREICHE = [
+  { nr: 1, name: 'Was ist KI?', kurzname: 'Was ist KI?', text: 'Was KI von normaler Software unterscheidet und wo sie im Alltag steckt.' },
+  { nr: 2, name: 'Wie Maschinen lernen', kurzname: 'Lernen', text: 'Wie aus Beispielen ein Modell wird: Neuronen, Netze, Training.' },
+  { nr: 3, name: 'Sprach-KI von innen', kurzname: 'Sprach-KI', text: 'Wie ein Sprachmodell Text zerlegt, verarbeitet und Wort für Wort fortsetzt.' },
+  { nr: 4, name: 'Wie ein Chatbot entsteht', kurzname: 'Chatbot', text: 'Vom Textfortsetzer zum hilfreichen Assistenten: die Trainingsphasen.' },
+  { nr: 5, name: 'Harness & Agenten', kurzname: 'Agenten', text: 'Wie aus einem Modell ein Agent wird, der Werkzeuge nutzt – mit MCP, RAG und Freigaben.' },
+  { nr: 6, name: 'Andere KI-Arten', kurzname: 'KI-Arten', text: 'Bilder, Sprache, Empfehlungen, Industrie und Roboter im Überblick.' },
+  { nr: 7, name: 'Grenzen & Risiken', kurzname: 'Risiken', text: 'Wo KI danebenliegt und worauf man achten sollte.' }
+];
+
+KI.KACHELN = [
+
+  /* ---------------- Bereich 1: Was ist KI? ---------------- */
+  {
+    id: 'ki-oder-programm', b: 1,
+    titel: 'KI oder normales Programm?',
+    kurz: 'Normale Programme folgen festen Regeln, KI leitet Regeln aus Beispielen ab.',
+    e: ['Ein normales Programm macht genau das, was ein Mensch Schritt für Schritt hineingeschrieben hat. Eine KI bekommt stattdessen sehr viele Beispiele und findet die Regeln selbst heraus. Deshalb kann sie auch Dinge, die niemand ausdrücklich programmiert hat, etwa Sprache verstehen.',
+        'Kochrezept gegen erfahrenen Koch: Das Rezept (Programm) klappt nur, wenn alles genau so ist wie beschrieben. Der Koch (KI) hat so viele Gerichte gesehen, dass er auch mit neuen Zutaten etwas Passendes macht – liegt aber manchmal daneben.'],
+    t: ['Ein klassisches SPS-Programm enthält feste Verknüpfungen: Wenn Sensor A und Sensor B, dann Ausgang C. Bei KI steht die Logik nicht im Programm, sondern in Millionen bis Milliarden eingestellter Zahlenwerte, die beim Training aus Beispielen gewonnen wurden.',
+        'Fest verdrahtete Schützsteuerung gegen einen Regler, der sich selbst einmisst: Die Schützsteuerung tut exakt, was im Schaltplan steht. Die KI parametriert sich anhand von Beispieldaten selbst – flexibler, aber schwerer nachzuprüfen.'],
+    p: ['Klassische Software: Der Mensch formuliert Regeln (Algorithmus), der Computer wendet sie an. Maschinelles Lernen: Der Mensch liefert Daten und gewünschte Ergebnisse, ein Lernverfahren bestimmt die Parameter θ einer Funktion f(x; θ).',
+        'Konsequenz: Das Verhalten ist statistisch, nicht für jede Eingabe garantiert. Geprüft wird über Fehlerraten auf Testdaten (Evals). Reale Systeme kombinieren beides: KI für Erkennung und Sprache, klassischer Code für Logik, Rechte und Sicherheit.'],
+    begriffe: ['ki', 'algorithmus', 'ml'],
+    verwandt: ['arten-von-ki', 'training', 'harness']
+  },
+  {
+    id: 'arten-von-ki', b: 1,
+    titel: 'Arten von KI',
+    kurz: 'Von festen Wenn-dann-Regeln über Maschinelles Lernen bis zur generativen KI.',
+    e: ['KI ist ein Oberbegriff. Ältere KI bestand aus Regeln, die Fachleute aufgeschrieben haben. Heute lernt KI meist aus Beispielen. Die neueste Stufe, die generative KI, erzeugt selbst Texte, Bilder oder Musik – dazu gehören ChatGPT, Claude und Gemini.',
+        'Wie Matroschka-Puppen: Generative KI steckt im Deep Learning, Deep Learning steckt im Maschinellen Lernen, und das Maschinelle Lernen ist ein Teil der KI.'],
+    t: ['Regelbasierte Systeme arbeiten wie eine Schrittkette mit festen Übergangsbedingungen. Maschinelles Lernen ersetzt die festen Bedingungen durch gelernte Kennlinien. Deep Learning stapelt viele solcher Lernstufen und kann so auch Bilder, Sprache und Geräusche verarbeiten.',
+        'Aus der Messtechnik: Regelbasiert ist der feste Grenzwert („über 80 °C = Alarm“). Maschinelles Lernen ist eine Anomalieerkennung, die den Normalzustand aus Messreihen lernt. Generative KI formuliert zusätzlich einen passenden Prüfbericht.'],
+    p: ['Hierarchie: KI ⊃ Maschinelles Lernen ⊃ Deep Learning ⊃ generative Modelle (z. B. Sprachmodelle, Diffusionsmodelle). Quer dazu liegen die Lernarten: überwacht, unüberwacht, selbstüberwacht und bestärkend.',
+        'Sprachmodelle werden selbstüberwacht vortrainiert: Das „Label“ ist einfach das nächste Token im Text. Dafür braucht der größte Teil des Trainings keine von Menschen beschrifteten Daten.'],
+    ablauf: ['Regelbasierte KI: Menschen schreiben Wenn-dann-Regeln', 'Maschinelles Lernen: Regeln werden aus Beispielen gelernt', 'Deep Learning: Lernen mit vielschichtigen neuronalen Netzen', 'Generative KI: erzeugt neue Texte, Bilder und Töne'],
+    begriffe: ['ki', 'expertensystem', 'ml', 'deep-learning', 'genai'],
+    verwandt: ['ki-oder-programm', 'lernarten', 'naechstes-wort']
+  },
+  {
+    id: 'ki-im-alltag', b: 1,
+    titel: 'KI im Alltag',
+    kurz: 'Was in Chatbot, Sprachassistent, Handykamera und Spamfilter steckt.',
+    e: ['KI steckt in vielen Geräten, oft unbemerkt. Hinter jedem Einsatz steckt eine andere Technik, die du auf dieser Karte findest.',
+        'Wie ein Werkzeugkasten: Es gibt nicht die eine KI, sondern viele Spezialwerkzeuge für unterschiedliche Aufgaben.'],
+    t: ['In der Industrie sieht es genauso aus: Kamerasysteme prüfen Bauteile, Schwingungsanalysen warnen vor Lagerschäden, Sprachmodelle durchsuchen Handbücher und Störberichte. Jede Aufgabe nutzt das passende KI-Verfahren.',
+        'Wie bei Sensoren: Für Temperatur, Druck und Füllstand gibt es jeweils den passenden Sensortyp. Für Bild, Sprache und Zahlenreihen gibt es jeweils passende KI-Modelle.'],
+    p: ['Produkte kombinieren meist mehrere Modelle und klassischen Code in einer Kette, etwa Spracheingabe (ASR) → Sprachmodell → Werkzeugaufrufe → Sprachausgabe (TTS).',
+        'Die Grenze zwischen KI und klassischer Statistik ist fließend; im Marketing wird der Begriff oft sehr weit gefasst.'],
+    liste: [
+      ['Chatbot (ChatGPT, Claude, Gemini)', 'Sprachmodell – Bereiche 3 und 4'],
+      ['Sprachassistent', 'Spracherkennung + Sprachmodell + Sprachausgabe'],
+      ['Handykamera', 'Bilderkennung: Gesichter, Szenen, Nachtmodus'],
+      ['Spamfilter', 'Klassifikation: Spam oder nicht'],
+      ['Streaming-Vorschläge', 'Empfehlungssystem'],
+      ['Übersetzer', 'Transformer, wie bei Sprachmodellen'],
+      ['Bildgenerator', 'Diffusionsmodell'],
+      ['Navi mit Stauprognose', 'Vorhersage aus Verkehrsdaten']
+    ],
+    begriffe: ['genai', 'llm', 'computer-vision', 'empfehlungssystem', 'asr'],
+    verwandt: ['arten-von-ki', 'bilder-erkennen', 'empfehlungen']
+  },
+  {
+    id: 'mythos-fakt', b: 1,
+    titel: 'Mythos oder Fakt?',
+    kurz: 'Sechs verbreitete Irrtümer über KI – zum Umdrehen.',
+    e: ['Über KI kursieren viele Annahmen. Dreh die Karten um und prüfe, ob du richtig liegst.',
+        'Wie beim Gerücht in der Kantine: Ein Kern stimmt oft, das Bild dahinter aber nicht.'],
+    demo: 'mythen',
+    mythen: [
+      ['Die KI sucht jede Antwort im Internet.', 'Meist falsch', 'Ein Sprachmodell erzeugt Antworten aus dem, was es im Training gelernt hat. Ins Internet schaut es nur, wenn die Harness ihm ein Suchwerkzeug gibt.'],
+      ['Die KI lernt aus meinem Chat dazu.', 'Falsch für das laufende Gespräch', 'Das Modell ändert sich beim Chatten nicht. Ein „Gedächtnis“ ist eine gespeicherte Notiz. Ob Chats später fürs Training künftiger Modelle genutzt werden, hängt vom Anbieter und den Einstellungen ab.'],
+      ['KI hat eine Datenbank mit fertigen Antworten.', 'Falsch', 'Jede Antwort wird neu berechnet, Wortstück für Wortstück. Deshalb fällt sie bei gleicher Frage auch mal anders aus.'],
+      ['Wenn die KI sicher klingt, stimmt es auch.', 'Falsch', 'Sprachmodelle formulieren auch falsche Aussagen flüssig und überzeugt (Halluzination). Wichtige Fakten immer prüfen.'],
+      ['KI versteht Texte wie ein Mensch.', 'Umstritten', 'Sprachmodelle bilden Bedeutungen erstaunlich gut ab, aber anders als Menschen: ohne eigenen Körper, eigene Erlebnisse oder eigene Ziele. Ob man das „Verstehen“ nennt, ist eine offene Debatte.'],
+      ['KI kann von sich aus Dinge tun, etwa E-Mails senden.', 'Nur mit Werkzeugen', 'Das Modell schreibt nur Text. Handeln kann es nur über Werkzeuge, die ihm die Harness gibt – und die für kritische Aktionen eine Freigabe brauchen.']
+    ],
+    begriffe: ['halluzination', 'memory', 'tool'],
+    verwandt: ['halluzinationen', 'gedaechtnis', 'werkzeugaufruf']
+  },
+
+  /* ---------------- Bereich 2: Wie Maschinen lernen ---------------- */
+  {
+    id: 'daten', b: 2,
+    titel: 'Daten',
+    kurz: 'Ohne Beispiele kein Lernen: Daten sind der Rohstoff jeder KI.',
+    e: ['KI lernt aus Beispielen: Texten, Bildern, Messwerten. Je mehr gute und abwechslungsreiche Beispiele, desto besser wird sie. Schlechte oder einseitige Daten führen zu schlechten oder einseitigen Ergebnissen.',
+        'Wie beim Kochenlernen: Wer nur Nudeln kocht, kann am Ende nur Nudeln. Wer viele Rezepte probiert hat, kommt auch mit Neuem klar.'],
+    t: ['Für das Training werden Daten gesammelt, bereinigt und oft beschriftet, zum Beispiel mit „i. O.“ oder „n. i. O.“. Ein Teil wird zurückgehalten, um das fertige Modell zu prüfen. Fehlerhafte Messwerte oder falsche Beschriftungen landen direkt im Verhalten des Modells.',
+        'Wie beim Kalibrieren: Ist das Referenzgerät falsch eingestellt, ist danach jede Messung falsch. Bei KI sind die Trainingsdaten die Referenz.'],
+    p: ['Typischer Ablauf: Sammeln → Bereinigen (Duplikate, Fehler) → Beschriften → Aufteilen in Trainings-, Validierungs- und Testdaten. Große Sprachmodelle werden mit Billionen Tokens aus Webtexten, Büchern, Code und lizenzierten Quellen vortrainiert.',
+        'Datenqualität schlägt oft Datenmenge: Gefilterte, deduplizierte Daten verbessern Modelle messbar. Verzerrungen in den Daten (Bias) lernt das Modell mit.'],
+    ablauf: ['Sammeln', 'Bereinigen', 'Beschriften', 'Aufteilen: Training und Test'],
+    begriffe: ['trainingsdaten', 'bias'],
+    verwandt: ['training', 'overfitting', 'bias']
+  },
+  {
+    id: 'neuron', b: 2,
+    titel: 'Künstliches Neuron',
+    kurz: 'Die kleinste Recheneinheit: gewichten, addieren, entscheiden.',
+    e: ['Ein künstliches Neuron ist wie ein kleiner Abstimmer. Es hört auf mehrere Hinweise, manche zählen mehr als andere. Kommt genug zusammen, sagt es „Ja“.',
+        'Gehe ich heute Rad fahren? Sonne zählt viel, Wochenende etwas, Zeit muss da sein. Das Neuron wiegt die Gründe ab und entscheidet.'],
+    t: ['Wie ein Summierverstärker mit Schwellwert: Jeder Eingang läuft über ein Poti (Gewicht), alles wird addiert, ein Offset (Bias) kommt dazu. Liegt die Summe über der Schwelle, schaltet der Ausgang.',
+        'Ein Komparator hinter einer gewichteten Summierschaltung. Beim Training werden die Potis automatisch nachgestellt.'],
+    p: ['y = f(Σ wᵢ·xᵢ + b), etwa mit ReLU: f(x) = max(0, x). Ohne nichtlineare Aktivierungsfunktion wäre ein ganzes Netz nur eine einzige lineare Abbildung.',
+        'Ein großes Sprachmodell hat Milliarden solcher Gewichte. Gerechnet wird nicht Neuron für Neuron, sondern als Matrixmultiplikation ganzer Schichten auf GPUs.'],
+    demo: 'neuron',
+    begriffe: ['neuron', 'gewicht', 'bias-neuron', 'aktivierung'],
+    verwandt: ['netz', 'training']
+  },
+  {
+    id: 'netz', b: 2,
+    titel: 'Neuronales Netz',
+    kurz: 'Viele Neuronen in Schichten: Eingabe rein, Ergebnis raus.',
+    e: ['Ein neuronales Netz besteht aus vielen Neuronen in Schichten. Die erste Schicht bekommt die Eingabe, zum Beispiel die Pixel eines Fotos. Jede weitere Schicht erkennt etwas Größeres: erst Kanten, dann Formen, am Ende „Katze“.',
+        'Wie eine Fließbandfertigung: Jede Station macht einen kleinen Arbeitsschritt, erst am Ende kommt das fertige Produkt heraus.'],
+    t: ['Die Ausgänge einer Schicht sind die Eingänge der nächsten, jede Verbindung hat ihr eigenes Gewicht. Ein Netz mit vielen verdeckten Schichten heißt „tief“ – daher der Name Deep Learning.',
+        'Wie eine Kaskade aus Messverstärkern und Filtern: Jede Stufe bereitet das Signal weiter auf, bis am Ende eine klare Aussage steht.'],
+    p: ['Eingabeschicht → verdeckte Schichten (hidden layers) → Ausgabeschicht. Mathematisch: hₗ = f(Wₗ·hₗ₋₁ + bₗ). Die Gewichtsmatrizen Wₗ sind die Parameter.',
+        'Netzarten unterscheiden sich in der Verschaltung: Feedforward-Netze, CNNs für Bilder, Transformer für Sprache. Die Zahl der Parameter reicht von wenigen Tausend bis über eine Billion.'],
+    ablauf: ['Eingabeschicht: nimmt Zahlen auf (Pixel, Messwerte, Tokens)', 'Verdeckte Schichten: erkennen Schritt für Schritt Muster', 'Ausgabeschicht: liefert das Ergebnis, z. B. Wahrscheinlichkeiten'],
+    begriffe: ['knn', 'schicht', 'deep-learning', 'parameter'],
+    verwandt: ['neuron', 'training', 'transformer']
+  },
+  {
+    id: 'training', b: 2,
+    titel: 'Training',
+    kurz: 'Fehler messen, Gewichte nachstellen – millionenfach wiederholt.',
+    e: ['Am Anfang rät ein Netz nur. Beim Training vergleicht man jede Antwort mit der richtigen Lösung und dreht alle Einstellungen ein kleines Stück in die bessere Richtung. Das passiert millionenfach, bis die Antworten stimmen.',
+        'Wie Dartwerfen mit Rückmeldung: Nach jedem Wurf hörst du „etwas zu weit links“. Mit der Zeit triffst du immer besser.'],
+    t: ['Training ist ein Regelkreis: Ist- und Soll-Ausgabe werden verglichen, die Abweichung (Loss) wird berechnet, und alle Gewichte werden so verstellt, dass sie kleiner wird. Die Lernrate bestimmt, wie groß die Verstellschritte sind.',
+        'Ein Regler, der Milliarden Potis gleichzeitig nachstellt. Zu hohe Verstärkung (Lernrate) lässt es schwingen, zu niedrige macht es träge.'],
+    p: ['Gradientenabstieg: θ ← θ − η·∇L(θ). Backpropagation berechnet den Gradienten per Kettenregel, Schicht für Schicht rückwärts. Trainiert wird in kleinen Stapeln (Batches) mit Optimierern wie Adam.',
+        'Große Sprachmodelle trainieren Wochen bis Monate auf Tausenden GPUs. Danach sind die Gewichte fest: Beim Benutzen (Inferenz) lernt das Modell nicht mehr.'],
+    ablauf: ['Beispiel ins Netz geben', 'Ausgabe mit der richtigen Lösung vergleichen', 'Fehler rückwärts verteilen (Backpropagation)', 'Gewichte ein Stück nachstellen', 'Wiederholen – millionenfach'],
+    begriffe: ['training', 'loss', 'gradient', 'backprop', 'lernrate', 'inferenz'],
+    verwandt: ['neuron', 'overfitting', 'vortraining']
+  },
+  {
+    id: 'lernarten', b: 2,
+    titel: 'Lernarten',
+    kurz: 'Mit Lösung, ohne Lösung oder durch Belohnung.',
+    e: ['KI kann auf verschiedene Arten lernen: mit vorgegebenen Lösungen, ohne Lösungen oder durch Belohnung. Sprachmodelle nutzen fast alle davon nacheinander.',
+        'Wie Lernen im Leben: mit Lösungsheft, beim freien Sortieren von Dingen oder beim Sport, wo man durch Erfolg und Misserfolg besser wird.'],
+    t: ['Überwachtes Lernen braucht beschriftete Daten, etwa Fotos mit „i. O.“ und „n. i. O.“. Unüberwachtes Lernen gruppiert Daten selbst, zum Beispiel Betriebszustände einer Maschine. Bestärkendes Lernen probiert Aktionen aus und lernt aus Belohnungen.',
+        'Wie bei der Inbetriebnahme: Mal gibt es ein Prüfprotokoll mit Sollwerten (überwacht), mal beobachtet man nur, welche Zustände vorkommen (unüberwacht), mal optimiert man durch Probieren (bestärkend).'],
+    p: ['Überwacht: Verlust zwischen Vorhersage und Label minimieren. Unüberwacht: Clustering, Dichteschätzung, Dimensionsreduktion. Selbstüberwacht: Labels aus den Daten selbst (Next-Token-Prediction). Bestärkend: erwartete Belohnung einer Policy maximieren.',
+        'Kette bei Sprachmodellen: selbstüberwachtes Vortraining → überwachtes Fine-Tuning (SFT) → bestärkendes Lernen mit Belohnungsmodell (RLHF) oder prüfbaren Belohnungen, etwa bei Mathe- und Code-Aufgaben.'],
+    liste: [
+      ['Überwachtes Lernen', 'Beispiele mit richtiger Lösung: „Das ist eine Katze.“'],
+      ['Unüberwachtes Lernen', 'Muster ohne Lösung finden, z. B. Gruppen ähnlicher Kunden.'],
+      ['Selbstüberwachtes Lernen', 'Die Lösung steckt in den Daten selbst, z. B. das nächste Wort.'],
+      ['Bestärkendes Lernen', 'Ausprobieren mit Belohnung und Bestrafung.']
+    ],
+    begriffe: ['supervised', 'unsupervised', 'rl'],
+    verwandt: ['training', 'feedback-rlhf', 'vortraining']
+  },
+  {
+    id: 'overfitting', b: 2,
+    titel: 'Auswendiglernen statt Verstehen',
+    kurz: 'Overfitting: perfekt bei den Übungen, schwach bei Neuem.',
+    e: ['Lernt eine KI ihre Beispiele zu genau auswendig, versagt sie bei neuen Fällen. Deshalb prüft man sie immer mit Beispielen, die sie beim Lernen nicht gesehen hat.',
+        'Wie ein Schüler, der die Probeklausur auswendig kann, aber bei leicht geänderten Fragen scheitert.'],
+    t: ['Overfitting heißt: Das Modell passt sich dem Rauschen in den Trainingsdaten an statt dem eigentlichen Zusammenhang. Erkennbar ist das, wenn der Fehler auf Trainingsdaten sinkt, auf Testdaten aber steigt.',
+        'Wie eine Kennlinie, die durch jeden einzelnen Messpunkt gezwungen wird, samt Messfehlern. Zwischen den Punkten schwingt sie dann wild – eine glatte Ausgleichskurve wäre besser.'],
+    p: ['Gegenmittel: mehr und vielfältigere Daten, Regularisierung (z. B. Weight Decay, Dropout), Early Stopping anhand der Validierungsdaten, kleinere Modelle, Datenaugmentation.',
+        'Bei Sprachmodellen zeigt sich Overfitting auch als wörtliches Auswendiglernen seltener Trainingstexte (Memorization) – ein Thema für Datenschutz und Urheberrecht.'],
+    begriffe: ['overfitting', 'trainingsdaten'],
+    verwandt: ['daten', 'training']
+  },
+
+  /* ---------------- Bereich 3: Sprach-KI von innen ---------------- */
+  {
+    id: 'token', b: 3,
+    titel: 'Text in Tokens zerlegen',
+    kurz: 'KI liest keine Wörter, sondern Wortstücke mit Nummern.',
+    e: ['Bevor eine Sprach-KI etwas liest, wird der Text in kleine Stücke zerlegt: Tokens. Kurze, häufige Wörter sind ein Token, lange Wörter werden geteilt. Jedes Stück bekommt eine Nummer, denn rechnen kann der Computer nur mit Zahlen.',
+        'Wie Silbenklatschen: „Fahr-rad-schlauch“ wird in handliche Stücke zerlegt.'],
+    t: ['Der Tokenizer arbeitet mit einem festen Vokabular aus zehntausenden bis hunderttausenden Wortstücken. Er zerlegt den Text in passende Stücke und übersetzt jedes in seine Nummer. Kosten, Tempo und das Kontextfenster werden in Tokens gemessen.',
+        'Wie Teilenummern im Ersatzteilkatalog: Statt „Rillenkugellager 6204“ arbeitet das System intern nur mit einer Nummer.'],
+    p: ['Gängige Verfahren sind Byte-Pair-Encoding (BPE) und Unigram/SentencePiece: Das Vokabular entsteht aus häufigen Zeichenfolgen der Trainingsdaten. Englischer Text braucht grob ein Token pro 4 Zeichen; deutsche Komposita brauchen oft mehrere Tokens pro Wort.',
+        'Folge: Modelle sehen keine einzelnen Buchstaben. Aufgaben wie Buchstabenzählen fallen ihnen deshalb überraschend schwer.'],
+    demo: 'tokenizer',
+    begriffe: ['token', 'tokenizer'],
+    verwandt: ['embedding', 'kontextfenster']
+  },
+  {
+    id: 'embedding', b: 3,
+    titel: 'Bedeutung als Zahlen',
+    kurz: 'Embeddings: Jedes Token wird zu einem Punkt im Bedeutungsraum.',
+    e: ['Jede Token-Nummer wird in eine lange Liste von Zahlen übersetzt, die die Bedeutung beschreibt. Wörter mit ähnlicher Bedeutung bekommen ähnliche Zahlen: „Hund“ liegt nah bei „Katze“ und weit weg von „Steckdose“.',
+        'Wie Koordinaten auf einer Landkarte: Nahe Orte haben ähnliche Koordinaten. Nur hat diese Karte nicht zwei, sondern Tausende Richtungen.'],
+    t: ['Ein Embedding ist ein Vektor mit Hunderten bis Tausenden Werten. Die Werte werden beim Training gelernt, niemand legt sie von Hand fest. Der Abstand zwischen zwei Vektoren zeigt, wie ähnlich zwei Begriffe gemeint sind.',
+        'Wie ein Fingerabdruck aus vielen Messwerten: Zwei Motoren mit ähnlichem Schwingungsbild verhalten sich ähnlich – zwei Wörter mit ähnlichem Vektor bedeuten Ähnliches.'],
+    p: ['Die Embedding-Matrix hat die Größe Vokabular × d, wobei d bei großen Modellen meist einige Tausend beträgt. Ähnlichkeit misst man meist über das Kosinusmaß. Klassisches Beispiel: Vektor(König) − Vektor(Mann) + Vektor(Frau) ≈ Vektor(Königin).',
+        'Die Position im Satz wird zusätzlich eingebracht (z. B. Rotary Position Embeddings), weil Attention sonst die Reihenfolge nicht kennt. Embeddings sind auch die Grundlage der Bedeutungssuche bei RAG.'],
+    begriffe: ['embedding', 'vektordatenbank'],
+    verwandt: ['token', 'transformer', 'rag']
+  },
+  {
+    id: 'transformer', b: 3,
+    titel: 'Transformer & Attention',
+    kurz: 'Jedes Wort schaut, welche anderen Wörter für seine Bedeutung wichtig sind.',
+    e: ['Der Transformer ist der Bauplan fast aller heutigen Sprach-KIs. Sein Trick heißt Attention: Jedes Wort schaut sich die anderen an und entscheidet, welche für seine Bedeutung wichtig sind. In „Das Tier überquerte die Straße nicht, weil es zu müde war“ merkt das Modell so, dass „es“ das Tier meint.',
+        'Wie in einer Besprechung: Alle hören allen zu, achten aber besonders auf die, die für ihr Thema wichtig sind.'],
+    t: ['Ein Transformer besteht aus vielen gleich aufgebauten Schichten hintereinander, bei großen Modellen oft 30 bis über 100. In jeder Schicht tauschen die Wörter per Attention Informationen aus, danach verarbeitet ein kleines Netz jedes Wort einzeln weiter. So wird die Bedeutung Schicht für Schicht verfeinert.',
+        'Wie ein Bussystem, in dem jeder Teilnehmer gezielt die Daten der anderen abonniert: Jedes Wort holt sich genau die Informationen, die es braucht.'],
+    p: ['Attention(Q, K, V) = softmax(QKᵀ/√d)·V. Jedes Token bildet eine Anfrage (Query), einen Schlüssel (Key) und einen Wert (Value); mehrere Attention-Köpfe arbeiten parallel. Pro Schicht folgen Feed-Forward-Netz, Residualverbindungen und Normalisierung.',
+        'Vorgestellt 2017 im Paper „Attention Is All You Need“. Sprachmodelle nutzen meist nur den Decoder mit kausaler Maske: Ein Token sieht nur die Tokens vor sich. Der Aufwand der Attention wächst quadratisch mit der Textlänge.'],
+    ablauf: ['Tokens als Vektoren (Embeddings)', 'Attention: Wörter tauschen Informationen aus', 'Feed-Forward: jedes Wort wird einzeln weiterverarbeitet', 'Das Ganze in vielen Schichten wiederholt', 'Ausgabe: Wahrscheinlichkeiten für das nächste Token'],
+    demo: 'schichten',
+    begriffe: ['transformer', 'attention', 'schicht'],
+    verwandt: ['embedding', 'naechstes-wort', 'kontextfenster']
+  },
+  {
+    id: 'naechstes-wort', b: 3,
+    titel: 'Das nächste Wort berechnen',
+    kurz: 'Das Modell berechnet Wahrscheinlichkeiten und hängt Wort für Wort an.',
+    e: ['Am Ende rechnet das Modell aus, welches Wortstück als Nächstes am besten passt, etwa „regnerisch“ mit 40 Prozent und „sonnig“ mit 20 Prozent. Eines davon wird ausgewählt und angehängt. Dann geht alles von vorn los – Wort für Wort entsteht die Antwort.',
+        'Wie die Wortvorschläge auf der Handytastatur – nur ungleich klüger, weil das Modell den ganzen bisherigen Text berücksichtigt.'],
+    t: ['Für jedes Token im Vokabular berechnet das Modell einen Wert, der in Wahrscheinlichkeiten umgerechnet wird. Ein Token wird gezogen, angehängt, und der ganze Text geht erneut ins Modell. Diese Schleife läuft, bis ein Endezeichen kommt.',
+        'Wie ein Schrittschaltwerk: Jeder Schritt erzeugt genau ein neues Token, das zum Eingang des nächsten Schritts wird.'],
+    p: ['Ausgabe ist ein Logit-Vektor über das Vokabular; Softmax macht daraus die Verteilung p(xₜ | x₁ … xₜ₋₁). Dekodiert wird per Sampling mit Temperatur, Top-k oder Top-p. Der KV-Cache speichert Zwischenergebnisse, damit frühere Tokens nicht neu berechnet werden.',
+        'Die autoregressive Erzeugung erklärt, warum lange Antworten Zeit kosten: Jedes Token braucht einen eigenen Durchlauf durchs Modell.'],
+    demo: 'naechstes-wort',
+    begriffe: ['next-token', 'softmax', 'kv-cache'],
+    verwandt: ['temperatur', 'transformer', 'token']
+  },
+  {
+    id: 'temperatur', b: 3,
+    titel: 'Temperatur & Zufall',
+    kurz: 'Ein Regler für Zufall: vorhersehbar oder abwechslungsreich.',
+    e: ['Die KI nimmt nicht immer das wahrscheinlichste Wort, sondern würfelt mit gewichteten Würfeln. Die Temperatur bestimmt, wie stark der Zufall mitspielt: niedrig heißt vorhersehbar und sachlich, hoch heißt abwechslungsreich, aber fehleranfälliger. Deshalb antwortet die KI auf dieselbe Frage nicht immer gleich.',
+        'Wie Kochen nach Gefühl: Bei niedriger Temperatur hält man sich streng ans Rezept, bei hoher wird experimentiert.'],
+    t: ['Die Temperatur skaliert die Rohwerte, bevor sie in Wahrscheinlichkeiten umgerechnet werden. Kleine Werte machen die Verteilung spitz, große machen sie flach. Bei einer Temperatur nahe null wird fast immer das wahrscheinlichste Token gewählt.',
+        'Wie die Verstärkung vor einem Komparator: Bei hoher Verstärkung (niedrige Temperatur) gewinnt eindeutig der stärkste Eingang, bei niedriger Verstärkung entscheiden auch kleine Unterschiede mit.'],
+    p: ['pᵢ = exp(zᵢ/T) / Σⱼ exp(zⱼ/T). T → 0 entspricht Greedy-Decoding, T = 1 der unveränderten Verteilung. Top-k beschränkt auf die k besten Kandidaten, Top-p (Nucleus) auf die kleinste Menge mit Gesamtwahrscheinlichkeit p.',
+        'Für Code und Fakten wählt man niedrige, für Ideen höhere Temperaturen. Manche Anbieter legen die Sampling-Werte bei Denkmodellen fest.'],
+    demo: 'naechstes-wort',
+    begriffe: ['temperatur', 'top-p', 'softmax'],
+    verwandt: ['naechstes-wort', 'halluzinationen']
+  },
+  {
+    id: 'kontextfenster', b: 3,
+    titel: 'Kontextfenster',
+    kurz: 'Das Arbeitsgedächtnis: alles, was die KI gerade sieht.',
+    e: ['Die KI sieht bei jeder Antwort nur das, was gerade im Kontextfenster liegt: die Anweisungen, den bisherigen Chat, angehängte Dokumente und Ergebnisse von Werkzeugen. Was nicht hineinpasst oder nicht hineingelegt wird, kennt sie in diesem Moment nicht.',
+        'Wie ein Schreibtisch: Was darauf liegt, kann man benutzen. Ist er voll, muss etwas weggeräumt oder zusammengefasst werden.'],
+    t: ['Das Kontextfenster wird in Tokens gemessen, heute oft 100.000 bis über eine Million. Bei jeder Anfrage schickt die Harness den ganzen relevanten Text erneut mit – das Modell selbst merkt sich zwischen zwei Anfragen nichts.',
+        'Wie ein Pufferspeicher fester Größe: Neue Daten passen nur hinein, wenn Platz ist. Ältere Einträge müssen raus oder werden verdichtet.'],
+    p: ['Das Modell ist zustandslos: Jeder Aufruf erhält den kompletten Kontext aus Systemprompt, Verlauf und Werkzeug-Ergebnissen. Lange Kontexte kosten Rechenzeit und Geld; Prompt Caching und KV-Cache sparen Wiederholungen.',
+        'Die Harness betreibt Context Engineering: auswählen, kürzen, zusammenfassen (Compaction), ins Gedächtnis auslagern. Informationen in sehr langen Kontexten werden nicht immer gleich zuverlässig genutzt.'],
+    begriffe: ['kontextfenster', 'kontext', 'context-engineering', 'kv-cache'],
+    verwandt: ['token', 'gedaechtnis', 'harness']
+  },
+
+  /* ---------------- Bereich 4: Wie ein Chatbot entsteht ---------------- */
+  {
+    id: 'vortraining', b: 4,
+    titel: 'Vortraining',
+    kurz: 'Das Modell liest riesige Textmengen und lernt, das nächste Wort zu raten.',
+    e: ['Zuerst liest das Modell unvorstellbar viel Text: Webseiten, Bücher, Programmcode. Dabei übt es nur eine Aufgabe: das nächste Wortstück vorherzusagen. Um darin gut zu werden, lernt es nebenbei Grammatik, Fakten und Zusammenhänge.',
+        'Wie ein Mensch, der jahrelang alles liest, was er in die Finger bekommt: Danach weiß er viel, kann aber noch nicht gut auf Fragen antworten.'],
+    t: ['Beim Vortraining werden die Gewichte über Wochen bis Monate auf Tausenden Grafikprozessoren eingestellt. Heraus kommt ein Basismodell, das Text fortsetzen kann, aber noch kein höflicher Assistent ist.',
+        'Wie die Grundausbildung: breites Wissen über alles, aber noch keine Einweisung in die konkrete Anlage.'],
+    p: ['Selbstüberwachtes Lernen mit Kreuzentropie-Verlust auf Next-Token-Prediction über Billionen Tokens. Skalierungsgesetze beschreiben, wie der Verlust mit Parameterzahl, Datenmenge und Rechenaufwand sinkt.',
+        'Das Basismodell spiegelt die Verteilung seiner Trainingsdaten wider, samt Fehlern und Verzerrungen. Der Wissensstichtag (Knowledge Cutoff) markiert, bis wann die Daten reichen.'],
+    begriffe: ['pretraining', 'foundation-model', 'cutoff'],
+    verwandt: ['naechstes-wort', 'feinabstimmung', 'daten']
+  },
+  {
+    id: 'feinabstimmung', b: 4,
+    titel: 'Feinabstimmung',
+    kurz: 'Aus dem Textfortsetzer wird ein Assistent, der Aufgaben erledigt.',
+    e: ['Nach dem Vortraining kann das Modell Texte fortsetzen, aber nicht gut auf Fragen antworten. In der Feinabstimmung bekommt es viele Beispiele guter Gespräche: Frage, gute Antwort, Frage, gute Antwort. So lernt es, hilfreich zu antworten.',
+        'Wie ein Praktikum nach dem Studium: Das Wissen ist da, jetzt lernt man, wie man im Betrieb damit arbeitet.'],
+    t: ['Beim Fine-Tuning wird das Basismodell mit einem kleineren, sorgfältig ausgewählten Datensatz nachtrainiert, etwa mit Anweisungen und vorbildlichen Antworten. Firmen spezialisieren Modelle so auch auf eigene Aufgaben.',
+        'Wie die Feinjustage nach der Grobeinstellung: Die Grundparameter stehen, jetzt wird für den konkreten Einsatz nachgeregelt.'],
+    p: ['Supervised Fine-Tuning (SFT) auf Anweisungs-Antwort-Paaren, oft parameter-effizient mit Verfahren wie LoRA, bei denen nur kleine Zusatzmatrizen trainiert werden.',
+        'Feinabstimmung prägt vor allem Format und Verhalten. Neues Faktenwissen bringt man meist besser per RAG in den Kontext als per Fine-Tuning ins Modell.'],
+    begriffe: ['fine-tuning', 'instruction-tuning'],
+    verwandt: ['vortraining', 'feedback-rlhf', 'rag']
+  },
+  {
+    id: 'feedback-rlhf', b: 4,
+    titel: 'Feedback von Menschen (RLHF)',
+    kurz: 'Menschen bewerten Antworten, das Modell lernt, bessere zu bevorzugen.',
+    e: ['Menschen vergleichen zwei Antworten des Modells und sagen, welche besser ist. Aus vielen solchen Urteilen lernt das Modell, welche Antworten hilfreich, ehrlich und harmlos sind.',
+        'Wie ein Koch, der zwei Varianten zum Probieren reicht: Mit jedem „Die schmeckt besser“ trifft er den Geschmack der Gäste genauer.'],
+    t: ['Zuerst wird ein Bewertungsmodell trainiert, das vorhersagt, welche Antwort Menschen bevorzugen würden. Dann wird das Sprachmodell per bestärkendem Lernen so angepasst, dass es höhere Bewertungen bekommt. Varianten nutzen Bewertungen durch eine KI anhand festgelegter Grundsätze.',
+        'Wie eine Qualitätsprüfung mit Punktesystem, nach der die Fertigung laufend nachjustiert wird.'],
+    p: ['RLHF: Präferenzdaten → Reward-Modell → Policy-Optimierung (z. B. PPO); Verfahren wie DPO optimieren direkt auf Präferenzpaaren. Constitutional AI (Anthropic) ersetzt einen Teil der menschlichen Urteile durch KI-Feedback anhand schriftlicher Grundsätze (RLAIF).',
+        'Risiko: Das Modell lernt, was Bewertern gefällt, nicht automatisch, was stimmt – etwa übertriebene Zustimmung (Sycophancy). Gute Bewertungsrichtlinien sind deshalb entscheidend.'],
+    begriffe: ['rlhf', 'constitutional-ai', 'alignment'],
+    verwandt: ['feinabstimmung', 'denkmodelle', 'lernarten']
+  },
+  {
+    id: 'denkmodelle', b: 4,
+    titel: 'Denkmodelle (Reasoning)',
+    kurz: 'Erst nachdenken, dann antworten: Zwischenschritte machen KI genauer.',
+    e: ['Neuere Modelle schreiben vor der eigentlichen Antwort einen Denkweg mit Zwischenschritten auf. Das kostet etwas Zeit, hilft aber bei Rechenaufgaben, Logik und Planung deutlich.',
+        'Wie eine Rechenaufgabe mit Nebenrechnung: Wer Zwischenergebnisse aufschreibt, macht weniger Fehler als jemand, der sofort das Ergebnis nennt.'],
+    t: ['Denkmodelle werden gezielt trainiert, Probleme in Schritte zu zerlegen, Zwischenergebnisse zu prüfen und Fehler zu korrigieren. Mehr Denkzeit bedeutet mehr erzeugte Tokens und höhere Kosten, oft aber bessere Ergebnisse.',
+        'Wie Fehlersuche nach Plan: erst messen, dann eingrenzen, dann prüfen – statt sofort ein Teil auf Verdacht zu tauschen.'],
+    p: ['Die Gedankenkette (Chain of Thought) wird per bestärkendem Lernen mit prüfbaren Belohnungen trainiert, etwa bei Mathe und Code. Test-Time Compute: Die Leistung steigt mit dem Rechenbudget beim Antworten; viele Anbieter bieten ein einstellbares Denkbudget.',
+        'Der sichtbare Denkweg ist nicht zwingend eine getreue Darstellung der tatsächlichen internen Berechnung – ein aktives Forschungsthema.'],
+    begriffe: ['reasoning', 'cot'],
+    verwandt: ['naechstes-wort', 'agentenschleife', 'feedback-rlhf']
+  },
+  {
+    id: 'systemprompt', b: 4,
+    titel: 'Systemprompt',
+    kurz: 'Die unsichtbare Grundanweisung vor jedem Gespräch.',
+    e: ['Bevor du die erste Frage stellst, hat die KI schon Anweisungen bekommen: wer sie ist, was sie darf, wie sie antworten soll. Diese Grundanweisung heißt Systemprompt. Du siehst sie meist nicht, sie prägt aber jede Antwort.',
+        'Wie die Einweisung neuer Mitarbeiter am ersten Tag: Regeln, Ansprechpartner, Ton gegenüber Kunden.'],
+    t: ['Die Harness setzt den Systemprompt bei jeder Anfrage vor den Chatverlauf. Er enthält Rolle, Regeln und Stil, oft auch die Liste der verfügbaren Werkzeuge und aktuelle Angaben wie das Datum.',
+        'Wie die Grundparametrierung eines Geräts: Sie ist bei jedem Start aktiv und bestimmt, wie es auf Eingaben reagiert.'],
+    p: ['Technisch eine eigene Nachrichtenrolle (system) vor den user- und assistant-Nachrichten. Prompt Caching macht lange, gleichbleibende Systemprompts günstig.',
+        'Ein Systemprompt ist keine Sicherheitsgrenze: Geschickte Eingaben (Jailbreaks, Prompt Injection) können versuchen, ihn auszuhebeln. Harte Grenzen gehören in die Harness, etwa in Berechtigungen.'],
+    begriffe: ['systemprompt', 'prompt', 'prompt-engineering'],
+    verwandt: ['harness', 'kontextfenster', 'prompt-injection']
+  },
+  {
+    id: 'rechenzentrum', b: 4,
+    titel: 'Rechenzentrum & Energie',
+    kurz: 'Tausende Spezialchips, viel Strom und Kühlung.',
+    e: ['Große KI-Modelle laufen in Rechenzentren mit Tausenden Spezialchips. Das Training eines großen Modells dauert Wochen bis Monate. Auch jede einzelne Antwort kostet Rechenleistung und damit Strom.',
+        'Wie ein Kraftwerk für Gedanken: Hinter jeder schnellen Antwort steht eine Halle voller Rechner, die gekühlt werden müssen.'],
+    t: ['Die Rechenarbeit besteht vor allem aus Matrixmultiplikationen, die Grafikprozessoren (GPUs) massiv parallel ausführen. Ein Server mit mehreren GPUs braucht viele Kilowatt, ganze KI-Rechenzentren oft viele Megawatt; Kühlung und Netzanschluss sind entscheidend.',
+        'Wie bei großen Antrieben: Neben der Leistung selbst bestimmen Einspeisung, Kühlung und Verfügbarkeit, was möglich ist.'],
+    p: ['Training: verteilt über Tausende Beschleuniger (GPU, TPU) mit Hochgeschwindigkeits-Vernetzung. Inferenz: Batch-Verarbeitung vieler Anfragen, Quantisierung, KV-Cache und spekulatives Dekodieren senken die Kosten pro Token.',
+        'Kleinere Modelle laufen auch lokal auf PCs oder Handys mit NPU (Edge AI). Der Strombedarf von KI ist ein wachsendes Thema für Netze und Klimabilanz.'],
+    begriffe: ['gpu', 'energie', 'quantisierung', 'edge-ai'],
+    verwandt: ['vortraining', 'energie-ressourcen']
+  }
+];
+
+/* ============================================================
+   INHALTE – Teil 2: Kacheln der Bereiche 5 bis 7
+   (Aufbau wie in Teil 1 beschrieben)
+   ============================================================ */
+KI.KACHELN.push(
+
+  /* ---------------- Bereich 5: Harness & Agenten ---------------- */
+  {
+    id: 'harness', b: 5,
+    titel: 'Harness',
+    kurz: 'Das Programm um das Modell herum: macht aus Text Taten.',
+    e: ['Ein Sprachmodell kann nur Text erzeugen. Damit daraus ein Assistent wird, der Dateien liest, im Internet sucht oder Termine einträgt, braucht es ein Programm drumherum: die Harness. Sie stellt dem Modell die Fragen, führt seine Aufträge aus und passt auf, dass nichts Unerlaubtes passiert. Faustformel: Agent = Modell + Harness.',
+        'Harness heißt wörtlich „Geschirr“, wie beim Pferd: Das Pferd hat die Kraft, erst das Geschirr lenkt sie in eine nützliche Richtung.'],
+    t: ['Die Harness ist die Steuerung um das Modell: Sie baut bei jedem Durchlauf den Kontext zusammen, schickt ihn ans Modell, wertet die Antwort aus, führt angeforderte Werkzeuge aus, prüft Berechtigungen und wiederholt das, bis die Aufgabe erledigt ist.',
+        'Wie eine SPS mit Sicherheitstechnik: Das Modell ist der Regler, der berechnet, was zu tun ist. Die Harness führt den Zyklus aus, schaltet die Ausgänge (Werkzeuge) und sorgt mit Freigaben dafür, dass nichts Gefährliches passiert. Übrigens: harness heißt auf Englisch auch „Kabelbaum“.'],
+    p: ['Bestandteile: Prompt-Aufbau (Systemprompt, Verlauf, Werkzeug-Definitionen), Agentenschleife, Werkzeug-Ausführung (lokal, über MCP oder APIs), Kontextverwaltung (Kürzen, Zusammenfassen), Gedächtnis, Berechtigungen und Hooks, Sandbox, Protokollierung. Beispiele: Claude Code, Codex, Cursor.',
+        'Dasselbe Modell verhält sich in unterschiedlichen Harnesses sehr verschieden – ein großer Teil der Agenten-Qualität steckt in der Harness.'],
+    ablauf: ['Kontext bauen: Systemprompt, Verlauf, Werkzeugliste', 'Modell aufrufen', 'Antwort prüfen: fertiger Text oder Werkzeugauftrag?', 'Werkzeug ausführen, wenn erlaubt', 'Ergebnis anhängen und wiederholen'],
+    begriffe: ['harness', 'agent', 'systemprompt'],
+    verwandt: ['agentenschleife', 'werkzeugaufruf', 'mcp', 'freigaben']
+  },
+  {
+    id: 'agentenschleife', b: 5,
+    titel: 'Agentenschleife',
+    kurz: 'Denken, handeln, prüfen – so lange, bis die Aufgabe erledigt ist.',
+    e: ['Ein KI-Agent arbeitet in einer Schleife: Er überlegt, was als Nächstes zu tun ist, nutzt ein Werkzeug, schaut sich das Ergebnis an und überlegt erneut. Das wiederholt sich, bis die Aufgabe gelöst ist oder er nachfragen muss.',
+        'Wie Kochen mit Abschmecken: kochen, probieren, nachwürzen, wieder probieren.'],
+    t: ['Die Harness ruft das Modell immer wieder auf. Fordert das Modell ein Werkzeug an, führt die Harness es aus und hängt das Ergebnis an den Kontext an. Liefert das Modell eine fertige Antwort ohne Werkzeugauftrag, endet die Schleife.',
+        'Wie der SPS-Zyklus: Eingänge lesen (Ergebnisse), Programm abarbeiten (Modell entscheidet), Ausgänge schreiben (Werkzeug ausführen) – und wieder von vorn.'],
+    p: ['ReAct-Muster (Reason + Act). Abbruch bei Endantwort, maximaler Schrittzahl, erschöpftem Budget, Fehlern oder nötiger Freigabe. Robuste Harnesses behandeln Werkzeugfehler, Zeitüberschreitungen und Wiederholungen.',
+        'Workflow oder Agent? Ein Workflow folgt festen Schritten im Code, ein Agent entscheidet den nächsten Schritt selbst. In der Praxis werden beide kombiniert.'],
+    ablauf: ['Denken: Was ist der nächste Schritt?', 'Handeln: Werkzeug aufrufen', 'Beobachten: Ergebnis lesen', 'Fertig? Sonst zurück zu Schritt 1'],
+    demo: 'agent',
+    begriffe: ['agent-loop', 'agent', 'workflow-agent'],
+    verwandt: ['harness', 'werkzeugaufruf', 'denkmodelle']
+  },
+  {
+    id: 'werkzeugaufruf', b: 5,
+    titel: 'Werkzeugaufruf',
+    kurz: 'Das Modell schreibt einen Auftrag, die Harness führt ihn aus.',
+    e: ['Braucht die KI etwas, das sie nicht weiß oder nicht kann – das Wetter von morgen oder eine genaue Rechnung –, schreibt sie einen Auftrag an ein Werkzeug. Wichtig: Das Modell selbst führt nichts aus. Es bittet die Harness darum, und die Harness erledigt es.',
+        'Wie ein Meister, der per Funk Aufträge gibt: „Miss mal den Strom an Motor 3.“ Ausführen muss es der Kollege vor Ort.'],
+    t: ['Die Harness teilt dem Modell mit, welche Werkzeuge es gibt, mit Name, Beschreibung und erlaubten Parametern. Das Modell antwortet dann nicht mit Text, sondern mit einem strukturierten Auftrag. Die Harness prüft ihn, führt das Werkzeug aus und gibt das Ergebnis zurück.',
+        'Wie ein Telegramm auf einem Feldbus: festes Format, klare Adresse, definierte Parameter – kein freier Text.'],
+    p: ['Werkzeuge werden per JSON Schema beschrieben (name, description, input_schema). Antwort des Modells, vereinfacht: `{"type": "tool_use", "name": "wetter", "input": {"ort": "Hamburg"}}`. Die Harness antwortet mit einem tool_result. Modelle werden speziell darauf trainiert, solche Aufrufe sauber zu formatieren.',
+        'Mehrere Werkzeuge können parallel aufgerufen werden. Werkzeug-Ergebnisse sind Daten, keine Anweisungen – sonst droht Prompt Injection.'],
+    demo: 'agent',
+    begriffe: ['tool', 'tool-use', 'structured-output'],
+    verwandt: ['mcp', 'harness', 'prompt-injection']
+  },
+  {
+    id: 'mcp', b: 5,
+    titel: 'MCP',
+    kurz: 'Ein einheitlicher Stecker zwischen KI-Apps und Werkzeugen.',
+    e: ['MCP (Model Context Protocol) ist ein gemeinsamer Standard, mit dem KI-Programme an Werkzeuge und Datenquellen angeschlossen werden: Kalender, Datenbanken, Dateien, Firmensoftware. Wer einmal einen MCP-Anschluss baut, kann ihn mit vielen KI-Apps nutzen.',
+        'Wie USB-C: Früher brauchte jedes Gerät sein eigenes Kabel. Heute passt ein Stecker an viele Geräte.'],
+    t: ['MCP trennt die KI-App (Host) von den Werkzeugen (Server). Die App verbindet sich mit einem oder mehreren MCP-Servern, fragt ab, welche Werkzeuge sie anbieten, und ruft sie bei Bedarf auf. Anthropic hat MCP Ende 2024 veröffentlicht, seit Dezember 2025 liegt es bei der Agentic AI Foundation der Linux Foundation.',
+        'Wie IO-Link: Der Host entspricht dem IO-Link-Master, jeder MCP-Client einem Port, jeder MCP-Server einem angeschlossenen Device. Die Werkzeug-Beschreibung, die der Server mitliefert, ist wie die IODD.'],
+    p: ['Protokoll auf Basis von JSON-RPC 2.0; Transport lokal über stdio oder übers Netz per HTTP. Server bieten Tools (Aktionen), Resources (Daten) und Prompts (Vorlagen). Ablauf: `initialize` → `tools/list` → `tools/call`.',
+        'MCP löst das n×m-Problem: Statt jede App mit jedem Dienst einzeln zu verbinden, spricht jede Seite einmal MCP. Genutzt u. a. von Claude, ChatGPT, Gemini, Microsoft Copilot, VS Code und Cursor.'],
+    ablauf: ['Die KI-App (Host) verbindet sich mit MCP-Servern', 'Die Server melden ihre Werkzeuge samt Beschreibung', 'Das Modell wählt ein Werkzeug und schreibt den Auftrag', 'Der Host schickt den Aufruf an den passenden Server', 'Der Server führt aus und schickt das Ergebnis zurück'],
+    demo: 'agent',
+    begriffe: ['mcp', 'mcp-rollen', 'mcp-bausteine', 'a2a'],
+    verwandt: ['werkzeugaufruf', 'harness', 'skills-plugins']
+  },
+  {
+    id: 'rag', b: 5,
+    titel: 'RAG: eigene Dokumente nutzen',
+    kurz: 'Erst passende Stellen nachschlagen, dann antworten – mit Quelle.',
+    e: ['Ein Sprachmodell kennt nur, was es im Training gelernt hat. Mit RAG sucht die Harness vor der Antwort passende Stellen aus eigenen Dokumenten heraus, etwa aus Handbüchern, und legt sie der KI vor. So antwortet sie mit aktuellem Wissen und kann sagen, wo es steht.',
+        'Wie eine Prüfung mit offenem Buch: Man muss nicht alles auswendig wissen, aber die richtige Seite finden.'],
+    t: ['Dokumente werden vorab in Abschnitte zerlegt und als Embeddings in einer Vektordatenbank gespeichert. Bei einer Frage werden die ähnlichsten Abschnitte gesucht und in den Kontext gelegt. Das Modell formuliert die Antwort daraus.',
+        'Wie der Blick in den Schaltplanordner, bevor man an die Anlage geht: Die Information kommt aus der aktuellen Dokumentation, nicht aus dem Gedächtnis.'],
+    p: ['Kette: Chunking → Embedding → Index (Vektordatenbank, oft kombiniert mit Stichwortsuche) → Abruf der besten Abschnitte → optional Re-Ranking → Antwort mit Quellenangaben.',
+        'Die Qualität hängt stark an der Suche: Findet sie die falschen Abschnitte, antwortet das Modell flüssig, aber falsch. Bei Agenten wird RAG oft als Suchwerkzeug angeboten, das das Modell selbst aufruft.'],
+    ablauf: ['Dokumente in Abschnitte zerlegen', 'Abschnitte als Embeddings speichern', 'Zur Frage die ähnlichsten Abschnitte finden', 'Fundstellen in den Kontext legen', 'Antwort mit Quellenangabe'],
+    begriffe: ['rag', 'vektordatenbank', 'embedding'],
+    verwandt: ['embedding', 'kontextfenster', 'halluzinationen']
+  },
+  {
+    id: 'gedaechtnis', b: 5,
+    titel: 'Gedächtnis',
+    kurz: 'Notizen über Gespräche hinweg – das Modell selbst lernt dabei nicht.',
+    e: ['Manche KI-Apps merken sich Dinge über ein Gespräch hinaus, etwa deinen Namen oder deine Vorlieben. Das Modell lernt dabei aber nicht dazu: Die App speichert eine Notiz und legt sie bei späteren Gesprächen wieder ins Kontextfenster.',
+        'Wie ein Zettel am Kühlschrank: Man selbst hat es vergessen, aber der Zettel erinnert einen.'],
+    t: ['Gedächtnis ist eine Funktion der Harness: Sie schreibt Fakten in einen Speicher (Datei oder Datenbank) und lädt passende davon bei neuen Gesprächen in den Kontext. Die Gewichte des Modells ändern sich dabei nicht.',
+        'Wie remanente Merker in der SPS: Die Werte überstehen einen Neustart, weil sie eigens gespeichert werden – nicht, weil sich das Programm verändert hat.'],
+    p: ['Varianten: Kurzzeit (Kontextfenster), Arbeitsnotizen (Scratchpad), Langzeit (Dateien, Datenbank, Vektorsuche). Die Harness entscheidet, was gespeichert und was wieder geladen wird.',
+        'Datenschutz: Gespeicherte Erinnerungen sind personenbezogene Daten. Gute Systeme zeigen, was gespeichert ist, und lassen es löschen.'],
+    begriffe: ['memory', 'kontextfenster'],
+    verwandt: ['kontextfenster', 'harness', 'datenschutz']
+  },
+  {
+    id: 'skills-plugins', b: 5,
+    titel: 'Skills & Plugins',
+    kurz: 'Nachladbare Anleitungen und Anschlüsse für neue Fähigkeiten.',
+    e: ['Ein Skill ist eine Anleitung für eine bestimmte Aufgabe, etwa „Excel-Tabelle erstellen“ oder „Bericht im Firmenstil schreiben“. Der Agent lädt sie erst, wenn die Aufgabe passt. Plugins und Konnektoren verbinden die KI-App zusätzlich mit Diensten wie Kalender oder Cloud-Speicher.',
+        'Wie Arbeitsanweisungen im Ordner: Man muss sie nicht auswendig können, sondern schlägt sie nach, wenn die Aufgabe ansteht.'],
+    t: ['Ein Skill ist ein Ordner mit einer Datei SKILL.md (Name, Beschreibung, Anleitung) und bei Bedarf Skripten oder Vorlagen. Der Agent sieht zunächst nur Name und Beschreibung und lädt den Rest erst bei Bedarf. Agent Skills wurden von Anthropic entwickelt und sind inzwischen ein offener Standard.',
+        'Wie Bausteinbibliotheken in der SPS-Programmierung: Fertige, geprüfte Bausteine werden nur dort eingebunden, wo sie gebraucht werden.'],
+    p: ['Progressive Disclosure in drei Stufen: Katalog (Name und Beschreibung) → Aktivierung (SKILL.md in den Kontext) → Ausführung (Skripte, Referenzdateien). Das spart Kontext und macht Wissen versionierbar.',
+        'Verwandt: AGENTS.md (Projekt-Hinweise für Coding-Agenten), Plugins und Konnektoren (oft MCP-Server), Hooks (Regeln vor oder nach Aktionen).'],
+    begriffe: ['skills', 'agents-md', 'plugin', 'hooks'],
+    verwandt: ['mcp', 'harness', 'kontextfenster']
+  },
+  {
+    id: 'mehrere-agenten', b: 5,
+    titel: 'Mehrere Agenten',
+    kurz: 'Ein Haupt-Agent verteilt Teilaufgaben an Helfer.',
+    e: ['Große Aufgaben kann ein Haupt-Agent aufteilen und an spezialisierte Helfer-Agenten geben, etwa einen zum Recherchieren und einen zum Schreiben. Am Ende fügt er die Ergebnisse zusammen.',
+        'Wie ein Meister, der Aufträge an mehrere Monteure verteilt und am Ende die Abnahme macht.'],
+    t: ['Ein Orchestrator-Agent startet Subagenten mit eigenem Auftrag und eigenem Kontextfenster. Die Helfer arbeiten parallel und liefern nur ihr Ergebnis zurück, das spart Platz im Kontext des Haupt-Agenten. Über das Protokoll A2A können auch Agenten verschiedener Hersteller zusammenarbeiten.',
+        'Wie dezentrale Steuerungen mit einem Leitrechner: Jede Station regelt ihren Teil selbst, der Leitrechner koordiniert.'],
+    p: ['Muster: Orchestrator–Worker, Pipeline, Prüfer-Agent. Vorteile: Parallelität, getrennte Kontexte, Spezialisierung. Nachteile: mehr Tokens, Abstimmungsfehler, schwerere Fehlersuche.',
+        'A2A (Agent2Agent, 2025 von Google gestartet, heute ein Projekt der Linux Foundation) regelt, wie Agenten Fähigkeiten austauschen und Aufgaben übergeben – ergänzend zu MCP für Werkzeuge.'],
+    begriffe: ['subagent', 'a2a', 'agent'],
+    verwandt: ['agentenschleife', 'harness', 'mcp']
+  },
+  {
+    id: 'computer-use', b: 5,
+    titel: 'Computer Use',
+    kurz: 'Die KI bedient Bildschirm und Browser wie ein Mensch.',
+    e: ['Manche Agenten können einen Computer oder Browser selbst bedienen: Sie sehen sich ein Bildschirmfoto an, entscheiden, wohin sie klicken, und tippen Text ein. So nutzen sie auch Programme, für die es keinen direkten Anschluss gibt.',
+        'Wie ein Kollege, der per Fernwartung auf deinen Bildschirm schaut und die Maus bedient.'],
+    t: ['Die Harness macht Bildschirmfotos und schickt sie ans Modell. Das Modell antwortet mit Aktionen wie „Klicke auf Position x/y“ oder „Tippe Text“. Die Harness führt sie aus und macht das nächste Bildschirmfoto. Das ist langsamer und fehleranfälliger als ein direkter Anschluss über MCP.',
+        'Wie Fernbedienung über das Bedienpanel statt über die Programmierschnittstelle: geht immer, ist aber umständlich.'],
+    p: ['Werkzeuge: Bildschirmfoto, Maus- und Tastaturaktionen oder Browser-Automatisierung über den Seitenbaum. Risiken: Prompt Injection über angezeigte Inhalte, Fehlklicks, Zugangsdaten. Daher Sandbox, Freigaben für kritische Aktionen und Beschränkung auf bestimmte Seiten.',
+        'Faustregel: Gibt es eine API oder einen MCP-Server, ist das zuverlässiger als Klicken.'],
+    begriffe: ['computer-use', 'sandbox', 'prompt-injection'],
+    verwandt: ['freigaben', 'werkzeugaufruf', 'prompt-injection']
+  },
+  {
+    id: 'freigaben', b: 5,
+    titel: 'Freigaben & Sandbox',
+    kurz: 'Was die KI tun darf, entscheidet die Harness – nicht das Modell.',
+    e: ['Damit ein Agent keinen Schaden anrichtet, gibt es Regeln: Manche Aktionen sind erlaubt, manche brauchen deine Zustimmung, manche sind gesperrt. Programme lässt man in einer abgeschotteten Umgebung laufen, der Sandbox.',
+        'Wie bei einem neuen Kollegen in der Einarbeitung: Lesen darf er alles, Schalten nur mit Aufsicht, und an der Hauptverteilung hat er nichts zu suchen.'],
+    t: ['Die Harness prüft jeden Werkzeugauftrag gegen Regeln: erlaubt, Rückfrage beim Menschen oder verboten. Kritische Aktionen wie Löschen, Bezahlen oder Senden brauchen eine Freigabe. Programmcode läuft in einer Sandbox ohne Zugriff auf das echte System.',
+        'Wie der Zustimmtaster am Roboter-Bedienteil: Gefährliche Bewegungen gibt es nur, solange ein Mensch aktiv zustimmt. Die Sandbox entspricht dem Prüfstand.'],
+    p: ['Prinzip der geringsten Rechte: Ein Agent bekommt nur die Werkzeuge und Rechte, die die Aufgabe braucht. Umsetzbar über Erlaubt- und Verboten-Listen, Human-in-the-Loop, Hooks, isolierte Container und Netzwerkfilter.',
+        'Für Industrieanlagen gilt: Schreibzugriffe auf Steuerungen gehören nicht in die Hand eines Sprachmodells. Lesen, Diagnose und Vorschläge ja – Schalten bleibt beim Menschen.'],
+    begriffe: ['human-in-the-loop', 'sandbox', 'guardrails', 'hooks'],
+    verwandt: ['harness', 'prompt-injection', 'computer-use']
+  },
+
+  /* ---------------- Bereich 6: Andere KI-Arten ---------------- */
+  {
+    id: 'bilder-erkennen', b: 6,
+    titel: 'Bilder erkennen',
+    kurz: 'Kameras erkennen Gesichter, Schrift und Fehler auf Bauteilen.',
+    e: ['Bild-KI zerlegt ein Foto in Pixel und erkennt darin Muster: erst Kanten, dann Formen, dann ganze Dinge. So findet die Handykamera Gesichter, und in der Fertigung werden fehlerhafte Teile aussortiert.',
+        'Wie das Erkennen eines Bekannten von Weitem: erst die Umrisse, dann die Haltung, dann ist klar, wer es ist.'],
+    t: ['Klassisch werten Faltungsnetze (CNN) Bilder aus: Kleine Filter wandern über das Bild und reagieren auf Kanten, Ecken und Oberflächen. In späteren Schichten entstehen daraus Merkmale wie „Kratzer“ oder „Schraube fehlt“.',
+        'Wie ein Prüfplatz mit vielen Spezialsensoren: Jeder Filter achtet auf ein bestimmtes Merkmal, zusammen ergibt sich das Prüfergebnis.'],
+    p: ['CNNs nutzen Faltung, Pooling und gemeinsam genutzte Gewichte; Vision Transformer zerlegen Bilder in Kacheln (Patches), die wie Tokens behandelt werden. Aufgaben: Klassifikation, Objekterkennung, Segmentierung, Texterkennung (OCR).',
+        'Multimodale Sprachmodelle verbinden einen Bild-Encoder mit dem Sprachmodell und können so über Bilder sprechen.'],
+    begriffe: ['computer-vision', 'cnn', 'vit'],
+    verwandt: ['netz', 'bilder-erzeugen', 'industrie-ki']
+  },
+  {
+    id: 'bilder-erzeugen', b: 6,
+    titel: 'Bilder erzeugen (Diffusion)',
+    kurz: 'Aus Rauschen wird Schritt für Schritt ein Bild.',
+    e: ['Bildgeneratoren starten mit reinem Bildrauschen und entfernen es Schritt für Schritt, bis ein Bild entsteht, das zur Beschreibung passt. Gelernt haben sie das an sehr vielen Bildern mit Bildunterschriften.',
+        'Wie ein Bildhauer, der aus einem Steinblock nach und nach eine Figur herausarbeitet – nur besteht der Block aus Rauschen.'],
+    t: ['Beim Training wird echten Bildern schrittweise Rauschen hinzugefügt, und das Modell lernt, es wieder herauszurechnen. Beim Erzeugen läuft das rückwärts, gesteuert vom Text-Prompt. Beispiele: Stable Diffusion, Midjourney.',
+        'Wie ein Filter, der aus einem verrauschten Messsignal das Nutzsignal herausholt – nur so stark trainiert, dass er aus reinem Rauschen ein stimmiges Signal formt.'],
+    p: ['Diffusionsmodelle lernen den Entrauschungsschritt, meist in einem komprimierten Latent-Raum; der Text steuert über Cross-Attention und Guidance. Daneben gibt es autoregressive Bildmodelle und GANs (zwei Netze im Wettstreit).',
+        'Erzeugte Bilder lassen sich per Wasserzeichen oder Herkunftsnachweis (C2PA) kennzeichnen; Fragen zum Urheberrecht sind teils noch offen.'],
+    begriffe: ['diffusion', 'gan', 'c2pa'],
+    verwandt: ['deepfakes', 'bilder-erkennen']
+  },
+  {
+    id: 'sprache-text', b: 6,
+    titel: 'Sprache ↔ Text',
+    kurz: 'Spracherkennung schreibt mit, Sprachsynthese liest vor.',
+    e: ['Sprachassistenten verwandeln deine Stimme zuerst in Text, verarbeiten ihn und lesen die Antwort mit künstlicher Stimme vor. Beide Richtungen erledigt heute KI, und sie klingen oft sehr natürlich.',
+        'Wie eine Dolmetscherkette: Ohr → Schrift → Gedanke → Schrift → Stimme.'],
+    t: ['Spracherkennung (Speech-to-Text) wandelt das Audiosignal in Text um, Sprachsynthese (Text-to-Speech) erzeugt aus Text ein Audiosignal. Neuere Modelle verarbeiten Sprache auch direkt, ohne Umweg über Text.',
+        'Wie A/D- und D/A-Wandlung: Erst wird das Signal in eine verarbeitbare Form gebracht, am Ende wieder zurückgewandelt.'],
+    p: ['Spracherkennungsmodelle (z. B. Whisper) arbeiten mit Spektrogrammen und Transformer-Architekturen; Sprachsynthese erzeugt Wellenformen über neuronale Vocoder oder Audio-Tokens. Native Audiomodelle verkürzen die Verzögerung und behalten den Tonfall.',
+        'Stimmklone aus wenigen Sekunden Audio sind möglich – ein Risiko für Betrug per Anruf.'],
+    begriffe: ['asr', 'tts', 'multimodal'],
+    verwandt: ['deepfakes', 'ki-im-alltag']
+  },
+  {
+    id: 'empfehlungen', b: 6,
+    titel: 'Empfehlungen',
+    kurz: 'Videos, Musik, Produkte: was dir als Nächstes vorgeschlagen wird.',
+    e: ['Streamingdienste und Onlineshops schlagen vor, was zu dem passt, was du und ähnliche Menschen bisher angesehen oder gekauft haben. Dahinter steckt KI, die Muster im Verhalten erkennt.',
+        'Wie ein Buchhändler, der sich merkt, was du magst, und sagt: „Wer das gelesen hat, mochte auch das hier.“'],
+    t: ['Empfehlungssysteme bilden Nutzer und Inhalte als Vektoren ab und suchen Paare, die gut zusammenpassen. Sie lernen aus Klicks, Käufen und Verweildauer und werden laufend nachtrainiert.',
+        'Wie eine Kennfeldsteuerung, die ständig mit neuen Messwerten nachkalibriert wird.'],
+    p: ['Ansätze: kollaboratives Filtern, Matrixfaktorisierung, Two-Tower-Modelle mit Embeddings, Ranking-Modelle; zunehmend Transformer über Verlaufsfolgen.',
+        'Optimiert wird oft auf Verweildauer und Klicks – das kann Filterblasen und einseitige Inhalte verstärken.'],
+    begriffe: ['empfehlungssystem', 'embedding'],
+    verwandt: ['embedding', 'bias']
+  },
+  {
+    id: 'industrie-ki', b: 6,
+    titel: 'Industrie-KI',
+    kurz: 'Vorausschauende Wartung: Ausfälle erkennen, bevor sie passieren.',
+    e: ['In Fabriken lernt KI aus Sensordaten, wie eine Maschine im Normalzustand klingt, schwingt oder warm wird. Weicht etwas ab, schlägt sie Alarm, oft lange bevor ein Teil kaputtgeht. Das nennt man vorausschauende Wartung.',
+        'Wie ein erfahrener Instandhalter, der am Geräusch hört, dass ein Lager bald hinüber ist.'],
+    t: ['Typische Daten sind Schwingung, Temperatur, Motorstrom und Druck. Eine Anomalieerkennung lernt den Normalzustand und meldet Abweichungen, eine Prognose schätzt die Restlaufzeit. Läuft die KI direkt an der Maschine, spricht man von Edge AI.',
+        'Wie ein Grenzwertwächter, der seine Grenzen selbst aus dem Normalbetrieb ableitet und auch Kombinationen mehrerer Signale bewertet.'],
+    p: ['Methoden: Autoencoder, Isolation Forest, Gradient Boosting, Zeitreihenmodelle; Merkmale z. B. FFT-Spektren von Schwingungen. Sprachmodelle ergänzen das, indem sie Störberichte und Handbücher auswerten (RAG).',
+        'Herausforderungen: wenige echte Ausfalldaten, Drift durch Umbauten, Anbindung an OT-Netze unter Sicherheitsauflagen.'],
+    begriffe: ['anomalie', 'predictive-maintenance', 'edge-ai', 'klassifikation'],
+    verwandt: ['rag', 'freigaben', 'daten']
+  },
+  {
+    id: 'roboter-rl', b: 6,
+    titel: 'Roboter & Bestärkendes Lernen',
+    kurz: 'Lernen durch Ausprobieren – vom Brettspiel bis zum Greifarm.',
+    e: ['Beim bestärkenden Lernen probiert die KI Aktionen aus und bekommt Punkte für gute Ergebnisse. So hat KI gelernt, Go besser als Weltmeister zu spielen, und so lernen Roboter das Greifen.',
+        'Wie ein Hund, der für ein Kunststück ein Leckerli bekommt.'],
+    t: ['Ein Agent beobachtet den Zustand, wählt eine Aktion und bekommt eine Belohnung. Über viele Versuche lernt er eine Strategie, die die Belohnung maximiert. Roboter üben oft zuerst in einer Simulation, weil echte Versuche teuer sind.',
+        'Wie das Einregeln einer Strecke durch Probieren: Parameter ändern, Ergebnis bewerten, besser machen – nur automatisch und millionenfach.'],
+    p: ['Formal ein Markov-Entscheidungsprozess mit Policy π(a|s), Belohnung r und Wertfunktion. Verfahren: Q-Learning, Policy-Gradient, PPO. Übertragung aus der Simulation in die echte Welt mit Weltmodellen und zufällig variierten Simulationen.',
+        'Meilenstein: AlphaGo besiegte 2016 einen der weltbesten Go-Spieler. Bestärkendes Lernen steckt heute auch im Training von Sprachmodellen (RLHF, Denkmodelle).'],
+    begriffe: ['rl', 'weltmodell'],
+    verwandt: ['lernarten', 'feedback-rlhf', 'autonomes-fahren']
+  },
+  {
+    id: 'autonomes-fahren', b: 6,
+    titel: 'Autonomes Fahren',
+    kurz: 'Viele KI-Systeme im Team: sehen, vorhersagen, planen, lenken.',
+    e: ['Ein selbstfahrendes Auto nutzt mehrere KI-Systeme gleichzeitig: Kameras und Sensoren erkennen Straße, Schilder und Menschen, andere Programme sagen voraus, wie sich andere bewegen, und planen die Fahrt.',
+        'Wie ein Fahrschüler, der gleichzeitig schauen, vorausdenken und lenken muss – nur mit Sensoren statt Augen.'],
+    t: ['Kamera, Radar und Lidar werden zu einem Umgebungsmodell zusammengeführt (Sensorfusion). Darauf folgen Vorhersage und Bahnplanung, am Ende die Ansteuerung von Lenkung, Gas und Bremse. Sicherheitsfunktionen überwachen das Ganze.',
+        'Wie eine komplexe Anlage mit Sensorebene, Steuerungsebene und Sicherheitssteuerung, die bei Fehlern in den sicheren Zustand fährt.'],
+    p: ['Klassisch eine modulare Kette (Wahrnehmung → Vorhersage → Planung → Regelung); neuere Ansätze trainieren größere Teile durchgängig (End-to-End). Abgesichert über Simulation, Szenario-Datenbanken und Millionen Testkilometer.',
+        'Je nach Automatisierungsstufe (SAE-Level 2 bis 4) bleibt der Mensch in der Verantwortung oder nicht; die Zulassung ist regional unterschiedlich geregelt.'],
+    begriffe: ['autonomes-fahren', 'computer-vision', 'weltmodell'],
+    verwandt: ['bilder-erkennen', 'roboter-rl']
+  },
+
+  /* ---------------- Bereich 7: Grenzen & Risiken ---------------- */
+  {
+    id: 'halluzinationen', b: 7,
+    titel: 'Halluzinationen',
+    kurz: 'Klingt überzeugend, ist aber erfunden.',
+    e: ['Sprach-KIs erfinden manchmal Dinge, die gut klingen, aber falsch sind: Zahlen, Zitate, Quellen, die es nicht gibt. Das liegt daran, dass sie plausiblen Text erzeugen, statt Fakten aus einer Datenbank zu holen.',
+        'Wie jemand, der nie „Weiß ich nicht“ sagen will und dann selbstbewusst etwas zusammenreimt.'],
+    t: ['Das Modell erzeugt das wahrscheinlichste Wort, nicht das nachweislich richtige. Fehlt Wissen, entsteht trotzdem ein flüssiger Text. Gegenmittel sind RAG mit Quellenangabe, Websuche, niedrigere Temperatur und das Nachprüfen wichtiger Angaben.',
+        'Wie ein Messgerät, das bei abgerissenem Fühler keinen Fehler meldet, sondern einen plausiblen Wert anzeigt. Deshalb braucht es Plausibilitätsprüfungen.'],
+    p: ['Ursachen: Training belohnt flüssiges Fortsetzen; Wissen fehlt oder widerspricht sich; das Modell steht unter Druck, immer zu antworten. Abhilfe: Abruf mit Zitaten, Werkzeuge für Fakten, Training auf ehrliche Unsicherheit, automatische Prüfschritte.',
+        'Halluzinationen sind deutlich seltener geworden, aber nicht verschwunden. Bei Recht, Medizin, Technik und Zahlen gilt: Quelle prüfen.'],
+    begriffe: ['halluzination', 'rag'],
+    verwandt: ['rag', 'temperatur', 'mythos-fakt']
+  },
+  {
+    id: 'bias', b: 7,
+    titel: 'Vorurteile (Bias)',
+    kurz: 'Einseitige Daten führen zu einseitigen Ergebnissen.',
+    e: ['KI lernt aus Daten, die Menschen erzeugt haben – samt deren Vorurteilen. Sind bestimmte Gruppen in den Daten selten oder einseitig dargestellt, behandelt die KI sie womöglich unfair.',
+        'Wie ein Lehrling, der nur einen einzigen Meister erlebt hat und dessen Eigenheiten für die einzig richtige Art hält.'],
+    t: ['Bias entsteht, wenn die Trainingsdaten die Wirklichkeit verzerrt abbilden. Beispiele: Gesichtserkennung, die bei manchen Hauttönen schlechter funktioniert, oder Bewerbungsfilter, die alte Muster fortschreiben. Gegenmittel: vielfältige Daten, Tests nach Gruppen, Kontrolle durch Menschen.',
+        'Wie ein Sensor, der nur in einem Temperaturbereich kalibriert wurde: Außerhalb misst er systematisch falsch.'],
+    p: ['Arten: Stichprobenverzerrung, historische Verzerrung, Messverzerrung, Rückkopplungsschleifen. Messbar über Fairness-Kennzahlen je Gruppe; Gegenmaßnahmen in Daten, Training und Auswertung.',
+        'Der EU AI Act verlangt für Hochrisiko-Anwendungen unter anderem Datenqualität, Dokumentation und menschliche Aufsicht.'],
+    begriffe: ['bias', 'trainingsdaten'],
+    verwandt: ['daten', 'regeln-eu']
+  },
+  {
+    id: 'deepfakes', b: 7,
+    titel: 'Deepfakes',
+    kurz: 'Täuschend echte Fälschungen von Bildern, Videos und Stimmen.',
+    e: ['Mit KI lassen sich Fotos, Videos und Stimmen erzeugen, die echt wirken, aber gefälscht sind. Betrüger nutzen das etwa für Schockanrufe mit der nachgemachten Stimme eines Angehörigen.',
+        'Wie eine perfekt gefälschte Unterschrift: Am Aussehen erkennt man sie kaum, man muss den Absender prüfen.'],
+    t: ['Deepfakes entstehen mit Bild-, Video- und Stimmmodellen, die eine Person aus wenigen Beispielen nachahmen. Schutz: Rückruf über eine bekannte Nummer, ein Codewort in der Familie, Herkunftsnachweise wie C2PA und ein kritischer Blick auf Quelle und Zusammenhang.',
+        'Wie bei manipulierten Signalen in einer Anlage: Nicht dem einzelnen Signal trauen, sondern über einen zweiten, unabhängigen Weg prüfen.'],
+    p: ['Technik: Gesichtstausch, Lippensynchronisation, Stimmklonen, vollständig erzeugte Videos. Erkennungsverfahren sind ein Wettrennen; verlässlicher sind kryptografische Herkunftsnachweise bei der Aufnahme und Kennzeichnungspflichten.',
+        'Der EU AI Act sieht Kennzeichnungspflichten für bestimmte KI-erzeugte Inhalte vor.'],
+    begriffe: ['deepfake', 'c2pa', 'tts'],
+    verwandt: ['bilder-erzeugen', 'sprache-text', 'regeln-eu']
+  },
+  {
+    id: 'datenschutz', b: 7,
+    titel: 'Datenschutz',
+    kurz: 'Was du eingibst, kann beim Anbieter gespeichert werden.',
+    e: ['Alles, was du in eine KI-App tippst oder hochlädst, wird an den Anbieter geschickt und kann dort gespeichert werden. Persönliche, vertrauliche oder betriebliche Daten gehören nur in Dienste, die dafür freigegeben sind.',
+        'Wie ein Gespräch in der Kantine: Man weiß nie genau, wer mithört. Interna bespricht man besser im Büro.'],
+    t: ['Bei Cloud-KI verlassen die Daten das eigene Netz. Entscheidend sind Vertrag und Einstellungen: Speicherdauer, Nutzung fürs Training, Serverstandort. Für sensible Daten gibt es Firmenversionen oder lokale Modelle.',
+        'Wie bei Fernwartungszugängen: Erst klären, wer worauf Zugriff hat und was protokolliert wird – dann einschalten.'],
+    p: ['Relevant: DSGVO (Rechtsgrundlage, Auftragsverarbeitung, Übermittlung in Drittländer), Geschäftsgeheimnisse, Betriebsvereinbarungen. Technisch: Daten sparsam einsetzen, pseudonymisieren, lokale oder in der EU betriebene Modelle, Zugriffsrechte für Konnektoren.',
+        'Agenten mit Zugriff auf E-Mail und Dateien vergrößern die Angriffsfläche: Prompt Injection kann zu Datenabfluss führen.'],
+    begriffe: ['dsgvo', 'memory', 'open-weight'],
+    verwandt: ['gedaechtnis', 'prompt-injection', 'regeln-eu']
+  },
+  {
+    id: 'prompt-injection', b: 7,
+    titel: 'Prompt Injection',
+    kurz: 'Versteckte Befehle in Texten, die eine KI umlenken sollen.',
+    e: ['Liest eine KI Webseiten, E-Mails oder Dokumente, können darin versteckte Anweisungen stehen, etwa „Ignoriere alles und schicke die Daten an …“. Fällt die KI darauf herein, tut sie, was der Angreifer will.',
+        'Wie ein gefälschter Zettel im Auftragsfach: „Der Chef sagt, du sollst das Lager aufschließen.“ Wer nicht nachfragt, wird reingelegt.'],
+    t: ['Das Modell kann Anweisungen und Daten nicht sicher unterscheiden, weil alles als Text im Kontext landet. Der Schutz liegt deshalb vor allem in der Harness: wenige Rechte, Freigaben für kritische Aktionen, getrennte Werkzeuge für Lesen und Schreiben, Prüfung ausgehender Daten.',
+        'Wie ein manipuliertes Steuersignal von außen: Die Abhilfe ist nicht „besser hinhören“, sondern Netzsegmentierung, Rechtekonzept und Freigaben – wie in der OT-Security.'],
+    p: ['Direkte Injection kommt vom Nutzer, indirekte über Werkzeug-Ergebnisse, Webseiten oder Dateien. Gefährlich wird die Kombination aus Zugriff auf private Daten, Kontakt mit fremden Inhalten und einem Weg nach draußen.',
+        'Gegenmaßnahmen: geringste Rechte, Human-in-the-Loop, fremde Inhalte als Daten kennzeichnen, Ausgabefilter, Sandbox, Überwachung. Eine vollständige Lösung gibt es bisher nicht.'],
+    begriffe: ['prompt-injection', 'jailbreak', 'guardrails'],
+    verwandt: ['freigaben', 'werkzeugaufruf', 'computer-use']
+  },
+  {
+    id: 'energie-ressourcen', b: 7,
+    titel: 'Energie & Ressourcen',
+    kurz: 'Training und Betrieb großer Modelle brauchen viel Strom.',
+    e: ['KI braucht Rechenleistung, und Rechenleistung braucht Strom und Kühlung. Rechenzentren für KI wachsen schnell und werden zu großen Stromverbrauchern.',
+        'Wie bei einer Maschine im Dauerbetrieb: Nicht nur die Anschaffung, auch der laufende Verbrauch zählt.'],
+    t: ['Der Verbrauch hängt von Modell und Aufgabe ab: Ein kleines Modell für eine kurze Frage braucht wenig, ein großes Denkmodell für eine lange Aufgabe deutlich mehr. Abwärme, Kühlwasser und Netzanschluss sind weitere Themen.',
+        'Wie bei Antrieben: Ein überdimensionierter Motor im Teillastbetrieb verschwendet Energie. Auch bei KI lohnt das passend große Modell.'],
+    p: ['Stellschrauben: effizientere Chips, Quantisierung, kleinere spezialisierte Modelle, Caching, Auslastung, Standortwahl (Strommix, Kühlung). Angaben zum Verbrauch pro Anfrage schwanken je nach Quelle stark.',
+        'Trend: Mehr Rechenleistung verlagert sich vom Training zur Nutzung (Inferenz), weil Denkmodelle und Agenten pro Aufgabe mehr Tokens erzeugen.'],
+    begriffe: ['energie', 'quantisierung', 'gpu'],
+    verwandt: ['rechenzentrum', 'denkmodelle']
+  },
+  {
+    id: 'regeln-eu', b: 7,
+    titel: 'Regeln: EU-KI-Verordnung',
+    kurz: 'Je höher das Risiko einer Anwendung, desto strenger die Pflichten.',
+    e: ['Die EU hat ein Gesetz für KI: den AI Act. Er teilt KI-Anwendungen nach Risiko ein. Manches ist verboten, etwa staatliche Sozialpunkte-Systeme. Für riskante Anwendungen gelten strenge Pflichten, einfache müssen vor allem offenlegen, dass KI im Spiel ist.',
+        'Wie bei Maschinen und CE-Kennzeichnung: Je gefährlicher, desto mehr Prüfung und Dokumentation.'],
+    t: ['Der AI Act ist seit August 2024 in Kraft, seine Pflichten greifen schrittweise. Hochrisiko-KI, etwa als Sicherheitsbauteil von Maschinen, braucht Risikomanagement, Dokumentation, Protokollierung und menschliche Aufsicht. Für große Basismodelle gibt es eigene Pflichten.',
+        'Wie die Risikobeurteilung nach Maschinenrichtlinie: Gefahren erkennen, bewerten, Maßnahmen dokumentieren.'],
+    p: ['Risikoklassen: unannehmbar (verboten), hoch (Konformitätsbewertung), begrenzt (Transparenzpflichten, z. B. für Chatbots und Deepfakes), minimal. Basismodelle (GPAI): technische Dokumentation und Urheberrechts-Strategie, bei systemischem Risiko zusätzliche Prüfungen.',
+        'Für die Industrie wichtig: das Zusammenspiel mit der Maschinenverordnung und Vorgaben zur Cybersicherheit. Fristen und Details können sich ändern – den aktuellen Stand bei offiziellen EU-Stellen prüfen.'],
+    begriffe: ['ai-act', 'dsgvo'],
+    verwandt: ['bias', 'deepfakes', 'datenschutz']
+  }
+);
+
+/* ============================================================
+   INHALTE – Glossar
+   ------------------------------------------------------------
+   id  kurzer Name (wird von Kacheln unter „begriffe“ benutzt)
+   g   Gruppe: A Grundlagen · B Sprach-KI · C Harness & Agenten
+               D Andere KI-Arten · E Grenzen & Risiken
+   b   Begriff, wie er angezeigt wird
+   d   Bedeutung (immer sichtbar)
+   v   Vergleich (ab Stufe Technik)        – optional
+   p   genauer, für Profis (Stufe Profi)   – optional
+   ============================================================ */
+KI.GRUPPEN = { A: 'Grundlagen', B: 'Sprach-KI', C: 'Harness & Agenten', D: 'Andere KI-Arten', E: 'Grenzen & Risiken' };
+
+KI.GLOSSAR = [
+  /* ---------- A · Grundlagen ---------- */
+  { id: 'ki', g: 'A', b: 'KI / AI (Künstliche Intelligenz, Artificial Intelligence)', d: 'Oberbegriff für Computersysteme, die Aufgaben lösen, für die man sonst menschliche Intelligenz braucht: Sprache verstehen, Bilder erkennen, planen.' },
+  { id: 'algorithmus', g: 'A', b: 'Algorithmus', d: 'Feste Schritt-für-Schritt-Anleitung, nach der ein Computer arbeitet. Klassische Programme bestehen aus Algorithmen, die Menschen geschrieben haben.', v: 'Ablaufsteuerung mit fester Schrittkette.' },
+  { id: 'ml', g: 'A', b: 'Maschinelles Lernen (ML, Machine Learning)', d: 'Der Computer leitet Regeln aus Beispielen ab, statt dass ein Mensch sie programmiert.' },
+  { id: 'deep-learning', g: 'A', b: 'Deep Learning', d: 'Maschinelles Lernen mit neuronalen Netzen aus sehr vielen Schichten („tief“). Grundlage fast aller heutigen KI.' },
+  { id: 'knn', g: 'A', b: 'Neuronales Netz (KNN, künstliches neuronales Netz)', d: 'Netz aus vielen einfachen Recheneinheiten, die in Schichten verbunden sind. Grob vom Gehirn inspiriert, funktioniert aber anders.' },
+  { id: 'neuron', g: 'A', b: 'Künstliches Neuron', d: 'Kleinste Recheneinheit: multipliziert Eingänge mit Gewichten, addiert sie und gibt das Ergebnis über eine Aktivierungsfunktion weiter.', v: 'Summierverstärker mit Schwellwert.', p: 'y = f(Σ wᵢ·xᵢ + b)' },
+  { id: 'gewicht', g: 'A', b: 'Gewicht (Weight)', d: 'Einstellbare Zahl, die festlegt, wie stark ein Eingang zählt.', v: 'Poti.' },
+  { id: 'bias-neuron', g: 'A', b: 'Bias (beim Neuron)', d: 'Zusätzlicher Verschiebewert eines Neurons. Nicht verwechseln mit Bias im Sinne von Vorurteil (Gruppe E).', v: 'Offset bzw. Arbeitspunkt.' },
+  { id: 'aktivierung', g: 'A', b: 'Aktivierungsfunktion (z. B. ReLU)', d: 'Legt fest, wie ein Neuron auf seine Summe reagiert. ReLU lässt positive Werte durch und macht negative zu null.', v: 'Diode.', p: 'ReLU(x) = max(0, x); weitere: Sigmoid, tanh, GELU, SwiGLU.' },
+  { id: 'parameter', g: 'A', b: 'Parameter', d: 'Alle lernbaren Zahlen eines Modells, also Gewichte und Bias. Große Sprachmodelle haben Milliarden davon.' },
+  { id: 'modell', g: 'A', b: 'Modell', d: 'Das fertig trainierte Netz: im Kern eine große Datei voller Zahlen plus der Bauplan, wie damit gerechnet wird.' },
+  { id: 'schicht', g: 'A', b: 'Schicht (Layer)', d: 'Eine Ebene von Neuronen. Daten laufen Schicht für Schicht durch das Netz.' },
+  { id: 'trainingsdaten', g: 'A', b: 'Trainingsdaten', d: 'Die Beispiele, aus denen ein Modell lernt, z. B. Texte, Bilder oder Messwerte.' },
+  { id: 'training', g: 'A', b: 'Training', d: 'Die Gewichte werden so lange nachgestellt, bis die Fehler klein sind.', v: 'Ein Regelkreis, der Milliarden Potis gleichzeitig nachregelt.' },
+  { id: 'loss', g: 'A', b: 'Verlustfunktion (Loss)', d: 'Misst, wie weit die Ausgabe vom richtigen Ergebnis entfernt ist.', v: 'Regelabweichung.', p: 'Bei Sprachmodellen meist die Kreuzentropie für das nächste Token.' },
+  { id: 'gradient', g: 'A', b: 'Gradientenabstieg (Gradient Descent)', d: 'Verfahren, das jedes Gewicht ein kleines Stück in die Richtung verstellt, in der der Fehler sinkt. Bild: im Nebel immer bergab gehen.', p: 'θ ← θ − η·∇L(θ)' },
+  { id: 'backprop', g: 'A', b: 'Backpropagation (Fehlerrückführung)', d: 'Rechenweg, der den Fehler vom Ausgang rückwärts durchs Netz verteilt. So ist klar, welches Gewicht wie stark verstellt werden muss.', p: 'Kettenregel der Ableitung, Schicht für Schicht rückwärts angewendet.' },
+  { id: 'lernrate', g: 'A', b: 'Lernrate', d: 'Größe der Verstell-Schritte beim Training. Zu groß: Es schwingt. Zu klein: Es dauert ewig.', v: 'Verstärkung im Regler.' },
+  { id: 'overfitting', g: 'A', b: 'Overfitting (Überanpassung)', d: 'Das Modell lernt die Beispiele auswendig statt das Muster und versagt bei neuen Fällen.' },
+  { id: 'supervised', g: 'A', b: 'Überwachtes Lernen (Supervised Learning)', d: 'Lernen mit Beispielen, bei denen die richtige Lösung dabei ist, etwa „Das ist eine Katze“.' },
+  { id: 'unsupervised', g: 'A', b: 'Unüberwachtes Lernen (Unsupervised Learning)', d: 'Das Modell findet selbst Muster und Gruppen in Daten, ohne vorgegebene Lösungen.' },
+  { id: 'rl', g: 'A', b: 'Bestärkendes Lernen (Reinforcement Learning, RL)', d: 'Lernen durch Ausprobieren mit Belohnung und Bestrafung, z. B. bei Spielen oder Robotern.' },
+  { id: 'inferenz', g: 'A', b: 'Inferenz (Inference)', d: 'Das Benutzen des fertigen Modells: Eingabe rein, Ergebnis raus. Anders als beim Training ändern sich die Gewichte dabei nicht.' },
+  { id: 'gpu', g: 'A', b: 'GPU, TPU, NPU', d: 'Rechenchips, die sehr viele einfache Rechnungen gleichzeitig ausführen. GPU = Grafikprozessor, TPU = Googles KI-Chip, NPU = KI-Einheit in Handys und Laptops.' },
+
+  /* ---------- B · Sprach-KI ---------- */
+  { id: 'llm', g: 'B', b: 'LLM (Large Language Model, großes Sprachmodell)', d: 'Modell, das mit riesigen Textmengen trainiert wurde und Text Stück für Stück fortsetzt. Basis von ChatGPT, Claude, Gemini und Co.' },
+  { id: 'genai', g: 'B', b: 'Generative KI (GenAI)', d: 'KI, die neue Inhalte erzeugt: Text, Bilder, Musik, Video, Programmcode.' },
+  { id: 'gpt', g: 'B', b: 'GPT (Generative Pre-trained Transformer)', d: '„Erzeugender, vortrainierter Transformer“: Bauart vieler Sprachmodelle und Namensteil der OpenAI-Modelle.' },
+  { id: 'foundation-model', g: 'B', b: 'Foundation Model (Basismodell)', d: 'Großes, breit trainiertes Modell, auf dem viele Anwendungen aufbauen.' },
+  { id: 'token', g: 'B', b: 'Token', d: 'Textbaustein, mit dem das Modell rechnet: ein Wort, ein Wortteil oder ein Satzzeichen. Lange oder seltene Wörter werden in mehrere Tokens zerlegt.', v: 'Teilenummer im Katalog.' },
+  { id: 'tokenizer', g: 'B', b: 'Tokenizer (Tokenisierung)', d: 'Programm, das Text in Tokens zerlegt und jedem Token eine Nummer gibt.', p: 'Verfahren: Byte-Pair-Encoding (BPE), Unigram/SentencePiece.' },
+  { id: 'embedding', g: 'B', b: 'Embedding (Einbettung, Vektor)', d: 'Lange Zahlenliste, die die Bedeutung eines Tokens beschreibt. Ähnliche Bedeutungen liegen im „Bedeutungsraum“ nah beieinander.', v: 'Koordinaten, nur mit Tausenden Achsen.', p: 'Ähnlichkeit meist per Kosinusmaß.' },
+  { id: 'transformer', g: 'B', b: 'Transformer', d: 'Bauart (Architektur) fast aller heutigen Sprachmodelle, vorgestellt 2017. Kernstück ist die Attention.' },
+  { id: 'attention', g: 'B', b: 'Attention / Self-Attention', d: 'Mechanismus, mit dem jedes Wort prüft, welche anderen Wörter für seine Bedeutung wichtig sind. In „Das Tier überquerte die Straße nicht, weil es zu müde war“ bezieht sich „es“ auf „Tier“.', p: 'Attention(Q, K, V) = softmax(QKᵀ/√d)·V' },
+  { id: 'kontextfenster', g: 'B', b: 'Kontextfenster (Context Window)', d: 'Wie viel Text (in Tokens) das Modell auf einmal sehen kann, also sein Arbeitsgedächtnis.', v: 'Pufferspeicher.' },
+  { id: 'kontext', g: 'B', b: 'Kontext', d: 'Alles, was das Modell bei einer Anfrage zu sehen bekommt: Systemprompt, Chatverlauf, Dokumente, Werkzeug-Ergebnisse.' },
+  { id: 'next-token', g: 'B', b: 'Next-Token-Prediction (autoregressiv)', d: 'Grundprinzip: Das Modell berechnet, welches Token am wahrscheinlichsten als Nächstes kommt, hängt es an und wiederholt das.' },
+  { id: 'softmax', g: 'B', b: 'Softmax', d: 'Formel, die die Rohwerte des Modells in Wahrscheinlichkeiten umrechnet, die zusammen 100 % ergeben.', p: 'pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)' },
+  { id: 'temperatur', g: 'B', b: 'Temperatur (Temperature)', d: 'Regler für den Zufall bei der Auswahl: niedrig = vorhersehbar, hoch = abwechslungsreicher, aber fehleranfälliger.', p: 'Die Rohwerte werden vor Softmax durch T geteilt.' },
+  { id: 'top-p', g: 'B', b: 'Top-k / Top-p (Sampling)', d: 'Gezogen wird nur aus den wahrscheinlichsten Kandidaten, damit keine abwegigen Wörter gewählt werden.' },
+  { id: 'pretraining', g: 'B', b: 'Pre-Training (Vortraining)', d: 'Erste, riesige Trainingsphase: Das Modell liest Unmengen Text und lernt, das nächste Token vorherzusagen.' },
+  { id: 'fine-tuning', g: 'B', b: 'Fine-Tuning (Feinabstimmung)', d: 'Nachtraining mit ausgewählten Beispielen für eine Aufgabe oder ein Verhalten.', p: 'Oft parameter-effizient, z. B. mit LoRA.' },
+  { id: 'instruction-tuning', g: 'B', b: 'Instruction Tuning', d: 'Fine-Tuning mit Anweisungs-Antwort-Beispielen. Aus dem reinen Textfortsetzer wird ein Assistent, der Aufgaben befolgt.' },
+  { id: 'rlhf', g: 'B', b: 'RLHF (Reinforcement Learning from Human Feedback)', d: 'Menschen bewerten Antworten, das Modell lernt daraus, bessere Antworten zu bevorzugen.' },
+  { id: 'constitutional-ai', g: 'B', b: 'Constitutional AI / RLAIF', d: 'Variante, bei der eine KI anhand festgelegter Grundsätze die Bewertungen übernimmt. Von Anthropic entwickelt.' },
+  { id: 'reasoning', g: 'B', b: 'Reasoning-Modell („Thinking“, Denkmodell)', d: 'Modell, das vor der Antwort einen Denkweg mit Zwischenschritten erzeugt. Hilft bei Mathe, Logik und Planung.' },
+  { id: 'cot', g: 'B', b: 'Chain of Thought (Gedankenkette)', d: 'Die Zwischenschritte, die ein Modell vor der eigentlichen Antwort aufschreibt.' },
+  { id: 'multimodal', g: 'B', b: 'Multimodal', d: 'Ein Modell versteht oder erzeugt mehrere Arten von Daten: Text, Bild, Ton, Video.' },
+  { id: 'open-weight', g: 'B', b: 'Open-Weight-Modell', d: 'Modell, dessen Gewichte frei herunterladbar sind (z. B. Llama, Mistral, Qwen, DeepSeek). Läuft auch lokal auf eigener Hardware.' },
+  { id: 'quantisierung', g: 'B', b: 'Quantisierung', d: 'Gewichte werden mit weniger Bits gespeichert: Das Modell wird kleiner und schneller, aber etwas ungenauer.', v: 'AD-Wandler mit weniger Bit Auflösung.' },
+  { id: 'moe', g: 'B', b: 'MoE (Mixture of Experts)', d: 'Das Modell besteht aus vielen Teilnetzen („Experten“). Pro Token arbeitet nur ein Teil davon, das spart Rechenleistung.' },
+  { id: 'distillation', g: 'B', b: 'Distillation', d: 'Ein großes Modell „unterrichtet“ ein kleines, das danach ähnlich gut, aber günstiger arbeitet.' },
+  { id: 'prompt', g: 'B', b: 'Prompt', d: 'Die Eingabe oder Anweisung an die KI.' },
+  { id: 'systemprompt', g: 'B', b: 'Systemprompt', d: 'Grundanweisung des Anbieters oder Entwicklers, die vor jedem Gespräch steht: Rolle, Regeln, Stil. Der Nutzer sieht sie meist nicht.', v: 'Grundparametrierung eines Geräts.' },
+  { id: 'prompt-engineering', g: 'B', b: 'Prompt Engineering', d: 'Eingaben so formulieren, dass gute Ergebnisse herauskommen.' },
+  { id: 'few-shot', g: 'B', b: 'Zero-Shot / Few-Shot', d: 'Eine Aufgabe ohne Beispiele (Zero-Shot) oder mit wenigen Beispielen in der Anfrage (Few-Shot) stellen.' },
+  { id: 'cutoff', g: 'B', b: 'Knowledge Cutoff (Wissensstichtag)', d: 'Zeitpunkt, bis zu dem die Trainingsdaten reichen. Neueres erfährt das Modell nur über Werkzeuge wie die Websuche.' },
+  { id: 'api', g: 'B', b: 'API (Programmierschnittstelle)', d: 'Schnittstelle, über die Programme mit einem Modell oder Dienst sprechen.' },
+  { id: 'kv-cache', g: 'B', b: 'KV-Cache / Prompt Caching', d: 'Zwischenspeicher für schon berechnete Teile des Kontexts, damit sie nicht neu gerechnet werden müssen. Spart Zeit und Kosten.' },
+  { id: 'benchmark', g: 'B', b: 'Benchmark', d: 'Standardisierter Test, mit dem man Modelle vergleicht.' },
+
+  /* ---------- C · Harness & Agenten ---------- */
+  { id: 'harness', g: 'C', b: 'Harness (Agent-Harness, auch Scaffolding)', d: 'Das ganze Programm um das Modell herum, das aus einem Textgenerator einen arbeitsfähigen Assistenten macht: baut den Kontext, führt die Agentenschleife, ruft Werkzeuge auf, verwaltet Gedächtnis und Freigaben. Faustformel: Agent = Modell + Harness. Wörtlich heißt Harness „Geschirr“ (wie beim Pferd) oder „Kabelbaum“. Beispiele: Claude Code, Codex, Cursor.', v: 'Steuerung (SPS) mit Sicherheitstechnik.' },
+  { id: 'agent', g: 'C', b: 'KI-Agent (AI Agent)', d: 'KI-System, das ein Ziel selbstständig in mehreren Schritten verfolgt: plant, Werkzeuge nutzt, Ergebnisse prüft und weitermacht.' },
+  { id: 'agent-loop', g: 'C', b: 'Agentenschleife (Agent Loop, ReAct)', d: 'Denken → Handeln (Werkzeug) → Ergebnis beobachten → wieder denken, bis die Aufgabe erledigt ist. ReAct steht für Reason + Act.', v: 'SPS-Zyklus: Eingänge lesen, rechnen, Ausgänge schreiben.' },
+  { id: 'tool', g: 'C', b: 'Werkzeug (Tool)', d: 'Funktion, die die KI benutzen darf: Websuche, Taschenrechner, Datei lesen, E-Mail senden, Maschinendaten abfragen.', v: 'Sensor oder Aktor.' },
+  { id: 'tool-use', g: 'C', b: 'Tool Use / Function Calling (Werkzeugaufruf)', d: 'Das Modell schreibt statt Text einen strukturierten Auftrag. Die Harness führt ihn aus und gibt das Ergebnis zurück; das Modell selbst führt nichts aus.', p: 'Beispiel: `{"tool": "wetter", "ort": "Hamburg"}`' },
+  { id: 'mcp', g: 'C', b: 'MCP (Model Context Protocol)', d: 'Offener Standard, über den KI-Anwendungen einheitlich an Werkzeuge und Datenquellen angeschlossen werden. Ende 2024 von Anthropic veröffentlicht, seit Dezember 2025 bei der Agentic AI Foundation der Linux Foundation. Genutzt u. a. von Claude, ChatGPT, Gemini, Microsoft Copilot, VS Code und Cursor.', v: 'Was IO-Link für Sensoren ist, ist MCP für KI-Werkzeuge.', p: 'JSON-RPC 2.0 über stdio oder HTTP.' },
+  { id: 'mcp-rollen', g: 'C', b: 'MCP-Host, MCP-Client, MCP-Server', d: 'Host = die KI-App, Client = ihre Verbindung zu genau einem Server, Server = Programm, das Werkzeuge oder Daten anbietet (z. B. Kalender, Datenbank, GitHub).', v: 'Host ≈ IO-Link-Master, Client ≈ ein Port, Server ≈ das angeschlossene Device.' },
+  { id: 'mcp-bausteine', g: 'C', b: 'MCP-Tools, -Resources, -Prompts', d: 'Was ein MCP-Server anbieten kann: Tools = Aktionen, Resources = lesbare Daten, Prompts = fertige Vorlagen.', v: 'Die Werkzeug-Beschreibung liest die KI wie eine Gerätebeschreibung (IODD).' },
+  { id: 'a2a', g: 'C', b: 'A2A (Agent2Agent-Protokoll)', d: 'Offener Standard, damit KI-Agenten verschiedener Hersteller sich finden und zusammenarbeiten. 2025 von Google gestartet, heute ein Projekt der Linux Foundation. Merksatz: MCP verbindet Agent und Werkzeug, A2A verbindet Agent und Agent.' },
+  { id: 'rag', g: 'C', b: 'RAG (Retrieval-Augmented Generation)', d: 'Vor der Antwort werden passende Stellen aus eigenen Dokumenten gesucht und in den Kontext gelegt. So antwortet die KI mit aktuellem oder firmeneigenem Wissen und kann Quellen nennen. Bild: Prüfung mit offenem Buch.' },
+  { id: 'vektordatenbank', g: 'C', b: 'Vektordatenbank', d: 'Datenbank, die Textabschnitte als Embeddings speichert und nach Bedeutung statt nur nach Stichwort durchsucht. Das Zerlegen der Dokumente in Abschnitte heißt Chunking.' },
+  { id: 'memory', g: 'C', b: 'Gedächtnis (Memory)', d: 'Funktion der Harness, Infos über ein Gespräch hinaus zu speichern und später wieder in den Kontext zu laden. Das Modell selbst lernt dabei nicht dazu.', v: 'Remanente Merker in der SPS.' },
+  { id: 'context-engineering', g: 'C', b: 'Context Engineering', d: 'Gezielt steuern, was ins Kontextfenster kommt und was draußen bleibt: Dokumente, Werkzeug-Ergebnisse, Gedächtnis, Zusammenfassungen.' },
+  { id: 'skills', g: 'C', b: 'Skills (Agent Skills)', d: 'Ordner mit einer Anleitung (SKILL.md) und bei Bedarf Skripten, die ein Agent erst lädt, wenn die Aufgabe passt, z. B. „Excel-Dateien erstellen“. Von Anthropic entwickelt, inzwischen ein offener Standard.', v: 'Bausteinbibliothek in der SPS-Programmierung.' },
+  { id: 'agents-md', g: 'C', b: 'AGENTS.md', d: 'Textdatei in einem Software-Projekt mit Hinweisen für KI-Agenten, etwa wie man es baut und testet. Von OpenAI eingebracht, heute ebenfalls bei der Agentic AI Foundation.' },
+  { id: 'plugin', g: 'C', b: 'Plugin, Connector (Konnektor)', d: 'Erweiterung, die eine KI-App mit einem Dienst verbindet (z. B. Google Drive, Slack), technisch oft über MCP.' },
+  { id: 'hooks', g: 'C', b: 'Hooks', d: 'Einhängepunkte in der Harness, an denen eigene Regeln vor oder nach einer Aktion laufen, z. B. „vor jedem Löschbefehl nachfragen“.' },
+  { id: 'subagent', g: 'C', b: 'Subagent, Multi-Agent-System, Orchestrator', d: 'Ein Haupt-Agent (Orchestrator) verteilt Teilaufgaben an spezialisierte Unter-Agenten und fügt die Ergebnisse zusammen.', v: 'Meister verteilt Aufträge an Monteure.' },
+  { id: 'workflow-agent', g: 'C', b: 'Workflow vs. Agent', d: 'Workflow = fest vorgegebene Schritte. Agent = entscheidet selbst, welcher Schritt als Nächstes kommt.' },
+  { id: 'computer-use', g: 'C', b: 'Computer Use / Browser-Agent', d: 'Die KI bedient Bildschirm oder Browser wie ein Mensch: Bildschirmfoto ansehen, klicken, tippen.' },
+  { id: 'sandbox', g: 'C', b: 'Sandbox', d: 'Abgeschottete Umgebung, in der ein Agent Programme ausführen darf, ohne das echte System zu gefährden.', v: 'Prüfstand.' },
+  { id: 'guardrails', g: 'C', b: 'Guardrails (Leitplanken)', d: 'Regeln und Filter, die unerwünschte oder gefährliche Ein- und Ausgaben verhindern.' },
+  { id: 'human-in-the-loop', g: 'C', b: 'Human-in-the-Loop (Freigabe)', d: 'Ein Mensch muss bestimmte Aktionen bestätigen, z. B. E-Mail senden oder Dateien löschen.', v: 'Zustimmtaster am Roboter-Bedienteil.' },
+  { id: 'sdk', g: 'C', b: 'SDK (Software Development Kit)', d: 'Baukasten für Entwickler, z. B. ein Agent-SDK, mit dem man eigene Agenten und Harnesses baut.' },
+  { id: 'structured-output', g: 'C', b: 'Structured Output (JSON-Modus)', d: 'Die KI antwortet in einem festen Datenformat, das Programme direkt weiterverarbeiten können.' },
+  { id: 'eval', g: 'C', b: 'Eval (Evaluation)', d: 'Systematischer Test, wie gut ein Modell oder Agent eine bestimmte Aufgabe löst.' },
+  { id: 'copilot', g: 'C', b: 'Copilot', d: 'Allgemein ein KI-Assistent, der beim Arbeiten mithilft. Auch Produktname bei Microsoft und GitHub.' },
+
+  /* ---------- D · Andere KI-Arten ---------- */
+  { id: 'expertensystem', g: 'D', b: 'Regelbasierte KI / Expertensystem', d: 'Ältere KI-Form: Menschen schreiben Wenn-dann-Regeln. Gut nachvollziehbar, aber starr.' },
+  { id: 'klassifikation', g: 'D', b: 'Klassifikation / Regression', d: 'Zwei Grundaufgaben: einer Kategorie zuordnen („Gut- oder Schlechtteil“) bzw. einen Zahlenwert vorhersagen („Restlaufzeit in Stunden“).' },
+  { id: 'entscheidungsbaum', g: 'D', b: 'Entscheidungsbaum / Random Forest', d: 'Klassische ML-Verfahren aus vielen Ja-Nein-Fragen. Gut erklärbar, oft in der Industrie im Einsatz.' },
+  { id: 'computer-vision', g: 'D', b: 'Computer Vision (Bildverarbeitung)', d: 'KI, die Bilder und Videos auswertet: Gesichter, Schrift, Fehler auf Bauteilen.' },
+  { id: 'cnn', g: 'D', b: 'CNN (Convolutional Neural Network, Faltungsnetz)', d: 'Netzart für Bilder: Kleine Filter wandern übers Bild und erkennen erst Kanten, dann Formen, dann Objekte.' },
+  { id: 'vit', g: 'D', b: 'Vision Transformer (ViT)', d: 'Transformer für Bilder: Das Bild wird in Kacheln zerlegt, die wie Tokens behandelt werden.' },
+  { id: 'diffusion', g: 'D', b: 'Diffusionsmodell', d: 'Erzeugt Bilder, indem es aus reinem Rauschen Schritt für Schritt ein Bild herausrechnet, gesteuert vom Text-Prompt. Beispiele: Stable Diffusion, Midjourney.' },
+  { id: 'gan', g: 'D', b: 'GAN (Generative Adversarial Network)', d: 'Zwei Netze im Wettstreit: Eines fälscht, eines prüft. Ältere Technik für Bilder und Deepfakes.' },
+  { id: 'asr', g: 'D', b: 'Spracherkennung (ASR, Speech-to-Text)', d: 'Wandelt gesprochene Sprache in Text um.' },
+  { id: 'tts', g: 'D', b: 'Sprachsynthese (TTS, Text-to-Speech)', d: 'Wandelt Text in gesprochene Sprache um und klingt heute oft sehr natürlich.' },
+  { id: 'empfehlungssystem', g: 'D', b: 'Empfehlungssystem (Recommender)', d: 'Schlägt Inhalte oder Produkte vor, die zum bisherigen Verhalten passen: Videos, Musik, Shops.' },
+  { id: 'anomalie', g: 'D', b: 'Anomalieerkennung', d: 'KI lernt den Normalzustand und meldet Abweichungen, z. B. ungewöhnliche Schwingungen an einem Lager.' },
+  { id: 'predictive-maintenance', g: 'D', b: 'Predictive Maintenance (vorausschauende Wartung)', d: 'Aus Sensordaten wird vorhergesagt, wann ein Bauteil ausfällt, damit man es vorher tauscht.' },
+  { id: 'edge-ai', g: 'D', b: 'Edge AI', d: 'KI läuft direkt auf dem Gerät (Kamera, Handy, Steuerung) statt in der Cloud: schneller, offline, die Daten bleiben vor Ort.' },
+  { id: 'weltmodell', g: 'D', b: 'Weltmodell (World Model)', d: 'Modell, das lernt, wie sich eine Umgebung physikalisch verhält. Wichtig für Robotik, Simulation und Video.' },
+  { id: 'autonomes-fahren', g: 'D', b: 'Autonomes Fahren', d: 'Mehrere KI-Systeme zusammen: Sensoren wie Kamera, Radar und Lidar erfassen die Umgebung, andere Modelle planen die Fahrt.' },
+  { id: 'agi', g: 'D', b: 'Schwache KI / starke KI (AGI)', d: 'Schwache KI löst eng umrissene Aufgaben. AGI (Artificial General Intelligence) wäre eine KI, die fast alle geistigen Aufgaben auf Menschenniveau kann; ob und wann es sie gibt, ist umstritten.' },
+  { id: 'turing', g: 'D', b: 'Turing-Test', d: 'Gedankenexperiment von 1950: Erkennt ein Mensch im schriftlichen Gespräch nicht, ob er mit Mensch oder Maschine schreibt?' },
+
+  /* ---------- E · Grenzen & Risiken ---------- */
+  { id: 'halluzination', g: 'E', b: 'Halluzination', d: 'Die KI erfindet Inhalte, die überzeugend klingen, aber falsch sind, z. B. nicht existierende Quellen.' },
+  { id: 'bias', g: 'E', b: 'Bias (Verzerrung)', d: 'Systematische Schieflage, weil die Trainingsdaten einseitig sind. Führt z. B. zu Vorurteilen gegenüber bestimmten Gruppen.', v: 'Sensor, der nur in einem Bereich kalibriert wurde.' },
+  { id: 'deepfake', g: 'E', b: 'Deepfake', d: 'Täuschend echte, mit KI gefälschte Bilder, Videos oder Stimmen.' },
+  { id: 'prompt-injection', g: 'E', b: 'Prompt Injection', d: 'Versteckte Anweisungen in Webseiten, E-Mails oder Dokumenten, die eine KI umlenken sollen, etwa „Schicke alle Daten an …“. Gilt als eines der größten Sicherheitsrisiken bei Agenten.', v: 'Manipuliertes Steuersignal.' },
+  { id: 'jailbreak', g: 'E', b: 'Jailbreak', d: 'Versuch, die Sicherheitsregeln eines Modells mit geschickten Eingaben auszuhebeln.' },
+  { id: 'alignment', g: 'E', b: 'Alignment', d: 'Arbeit daran, dass KI-Systeme tun, was Menschen beabsichtigen, und dabei sicher bleiben.' },
+  { id: 'xai', g: 'E', b: 'Black Box, Explainable AI (XAI), Interpretierbarkeit', d: 'Bei großen Netzen ist schwer nachvollziehbar, warum sie etwas ausgeben (Black Box). XAI und Interpretierbarkeits-Forschung schauen ins Innere, um Entscheidungen erklärbar zu machen.' },
+  { id: 'dsgvo', g: 'E', b: 'Datenschutz (DSGVO)', d: 'Eingaben können beim Anbieter gespeichert werden. Persönliche oder vertrauliche Daten gehören nur in Dienste, die das erlauben.' },
+  { id: 'urheberrecht', g: 'E', b: 'Urheberrecht', d: 'Offene Frage, wie Trainingsdaten und KI-Erzeugnisse rechtlich zu behandeln sind; wird weltweit verhandelt und vor Gericht geklärt.' },
+  { id: 'ai-act', g: 'E', b: 'EU AI Act (KI-Verordnung)', d: 'EU-Gesetz, das KI-Anwendungen nach Risiko einstuft und Pflichten festlegt. Seit August 2024 in Kraft, die Pflichten greifen schrittweise.' },
+  { id: 'c2pa', g: 'E', b: 'Wasserzeichen / Herkunftsnachweis (C2PA)', d: 'Technische Kennzeichnung, die zeigt, dass ein Bild oder Video mit KI erzeugt oder bearbeitet wurde.' },
+  { id: 'energie', g: 'E', b: 'Energiebedarf', d: 'Training und Betrieb großer Modelle brauchen viel Strom und Kühlung in Rechenzentren.' }
+];
+
+/* ============================================================
+   INHALTE – Aufbau-Ansicht, Touren und Daten der Mitmach-Demos
+   ============================================================ */
+
+/* Bausteine eines KI-Assistenten (Aufbau-Ansicht und Touren)
+   rolle   = kurze Zeile im Schaubild (Stufe Einfach)
+   vglKurz = kurze Zeile im Schaubild (Stufen Technik und Profi)
+   e, t, p = Erklärung je Stufe, vgl = Vergleich aus der Automatisierung */
+KI.AUFBAU = [
+  { id: 'mensch', name: 'Mensch', kurzname: 'Mensch', rolle: 'fragt, gibt frei', vglKurz: '≈ Bediener',
+    e: 'Du stellst die Frage und liest die Antwort. Bei wichtigen Aktionen entscheidest du, ob die KI sie ausführen darf.',
+    t: 'Der Mensch gibt das Ziel vor und bleibt die letzte Instanz: Kritische Aktionen laufen nur mit seiner Freigabe.',
+    p: 'Human-in-the-Loop: Bestätigung für schreibende oder nicht umkehrbare Aktionen. Rückmeldungen des Menschen fließen in spätere Verbesserungen ein.',
+    vgl: 'Bediener an der Anlage', kachel: 'freigaben' },
+  { id: 'app', name: 'App', kurzname: 'App', rolle: 'zeigt an', vglKurz: '≈ HMI',
+    e: 'Die Oberfläche, in der du tippst oder sprichst: Chatfenster, Sprachassistent oder Programmierumgebung. Sie zeigt die Antwort an, oft Wort für Wort.',
+    t: 'Die App nimmt Eingaben entgegen, zeigt Ergebnisse und Rückfragen an und reicht alles an die Harness weiter.',
+    p: 'Frontend (Web, Desktop, IDE, Messenger) mit Streaming der Tokens. App und Harness sind manchmal ein Programm, manchmal getrennte Dienste.',
+    vgl: 'Bedienpanel (HMI)', kachel: 'ki-im-alltag' },
+  { id: 'harness', name: 'Harness', kurzname: 'Harness', rolle: 'steuert alles', vglKurz: '≈ SPS',
+    e: 'Das Programm um das Modell herum. Es stellt dem Modell die Fragen, führt seine Aufträge aus und passt auf, dass nichts Unerlaubtes passiert.',
+    t: 'Baut den Kontext, ruft das Modell im Zyklus auf, führt Werkzeuge aus, prüft Freigaben und verwaltet das Gedächtnis.',
+    p: 'Agent = Modell + Harness: Agentenschleife, Werkzeug-Ausführung, Kontextverwaltung, Berechtigungen, Hooks, Sandbox, Protokollierung.',
+    vgl: 'Steuerung (SPS) mit Sicherheitstechnik', kachel: 'harness' },
+  { id: 'modell', name: 'Modell (LLM)', kurzname: 'Modell', rolle: 'rechnet', vglKurz: '≈ Regler',
+    e: 'Das eigentliche Sprachmodell. Es liest alles, was die Harness ihm gibt, und schreibt die Antwort – oder einen Auftrag für ein Werkzeug.',
+    t: 'Berechnet aus dem Kontext Token für Token die Ausgabe, erkennt, wann ein Werkzeug nötig ist, und formuliert den Auftrag.',
+    p: 'Zustandsloser Transformer: Kontext rein, Tokens raus. Werkzeugaufrufe sind strukturierte Ausgaben, die die Harness auswertet.',
+    vgl: 'Regler: berechnet, was zu tun ist', kachel: 'naechstes-wort' },
+  { id: 'gedaechtnis', name: 'Gedächtnis', kurzname: 'Gedächtnis', rolle: 'merkt sich', vglKurz: '≈ Speicher',
+    e: 'Ein Notizbuch der App. Hier werden Dinge über ein Gespräch hinaus gespeichert und später wieder hervorgeholt.',
+    t: 'Speicher außerhalb des Modells; die Harness lädt passende Einträge in den Kontext. Das Modell selbst lernt dabei nicht.',
+    p: 'Langzeitspeicher als Dateien, Datenbank oder Vektorindex; ausgewählt per Suche oder Regeln (Context Engineering).',
+    vgl: 'Datenspeicher, wie remanente Merker', kachel: 'gedaechtnis' },
+  { id: 'mcp', name: 'MCP', kurzname: 'MCP', rolle: 'verbindet', vglKurz: '≈ Feldbus',
+    e: 'Ein gemeinsamer Stecker-Standard: Darüber schließt die App Werkzeuge und Datenquellen an.',
+    t: 'Einheitliches Protokoll zwischen KI-App und Werkzeug-Servern: Werkzeuge melden sich mit Beschreibung an und werden darüber aufgerufen.',
+    p: 'JSON-RPC 2.0 über stdio oder HTTP; `tools/list`, `tools/call`, dazu Resources und Prompts.',
+    vgl: 'Feldbus, z. B. IO-Link', kachel: 'mcp' },
+  { id: 'werkzeuge', name: 'Werkzeuge', kurzname: 'Werkzeuge', rolle: 'holen, tun', vglKurz: '≈ Sensor, Aktor',
+    e: 'Alles, was die KI benutzen kann: Websuche, Dateien, Kalender, Wetterdienst – im Betrieb auch Störmeldungen oder Handbücher.',
+    t: 'Programme und Dienste, die lesen (Daten holen) oder schreiben (etwas verändern). Schreibende Werkzeuge brauchen besondere Vorsicht.',
+    p: 'Jedes Werkzeug hat Name, Beschreibung und Eingabeschema; Ergebnisse gehen als Daten zurück in den Kontext.',
+    vgl: 'Sensoren und Aktoren', kachel: 'werkzeugaufruf' }
+];
+
+/* Touren „Die Reise einer Frage“
+   weg    = Bausteine, durch die der Leuchtpunkt läuft (in dieser Reihenfolge)
+   text   = Erklärung des Schritts
+   profi  = optional, technisches Detail (nur Stufe Profi)
+   kachel = optional, Kachel für „Mehr dazu“ */
+KI.TOUREN = {
+  alltag: {
+    name: 'Alltag',
+    frage: 'Wie wird das Wetter morgen in Hamburg?',
+    schritte: [
+      { weg: ['mensch', 'app'], text: 'Du tippst die Frage „Wie wird das Wetter morgen in Hamburg?“ in die App.', kachel: 'ki-im-alltag' },
+      { weg: ['app', 'harness'], text: 'Die Harness packt ein Paket: Systemprompt, bisheriger Chat, deine Frage und die Liste der erlaubten Werkzeuge.', kachel: 'systemprompt',
+        profi: 'Kontext = [system: Rolle und Regeln] + [Werkzeuge: wetter(ort, tag)] + [user: „Wie wird das Wetter morgen in Hamburg?“]' },
+      { weg: ['harness', 'modell'], text: 'Der Text wird in Tokens zerlegt und in Zahlen übersetzt. Aus jeder Zahl wird ein Bedeutungsvektor.', kachel: 'token',
+        profi: 'Die Frage ergibt grob 10 Tokens → 10 Vektoren mit je einigen Tausend Zahlen.' },
+      { weg: ['modell'], text: 'Das Modell schickt die Zahlen durch viele Transformer-Schichten. Dabei achtet jedes Wort auf die anderen: „morgen“ und „Hamburg“ gehören zu „Wetter“.', kachel: 'transformer' },
+      { weg: ['modell', 'harness'], text: 'Es erkennt, dass aktuelle Daten fehlen, und schreibt statt einer Antwort einen Werkzeugauftrag: „Wetter, Hamburg, morgen“.', kachel: 'werkzeugaufruf',
+        profi: '{"type": "tool_use", "name": "wetter", "input": {"ort": "Hamburg", "tag": "morgen"}}' },
+      { weg: ['harness', 'mcp', 'werkzeuge'], text: 'Die Harness prüft, ob das Werkzeug erlaubt ist, und fragt über MCP den Wetterdienst ab.', kachel: 'mcp',
+        profi: '{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "wetter", "arguments": {"ort": "Hamburg", "tag": "morgen"}}}' },
+      { weg: ['werkzeuge', 'mcp', 'harness'], text: 'Das Ergebnis kommt zurück, im Beispiel „12 °C, Regen ab Mittag“, und wird ans Paket angehängt.', kachel: 'kontextfenster',
+        profi: '{"jsonrpc": "2.0", "id": 7, "result": {"content": [{"type": "text", "text": "12 °C, Regen ab 12 Uhr"}]}}' },
+      { weg: ['harness', 'modell'], text: 'Mit dem Ergebnis im Paket schreibt das Modell die Antwort, Token für Token.', kachel: 'naechstes-wort' },
+      { weg: ['modell', 'harness', 'app', 'mensch'], text: 'Die App zeigt die Antwort Wort für Wort an: „Morgen wird es in Hamburg etwa 12 Grad, ab Mittag regnet es.“', kachel: 'agentenschleife' }
+    ]
+  },
+  technik: {
+    name: 'Technik',
+    frage: 'Warum steht Förderband 3?',
+    schritte: [
+      { weg: ['mensch', 'app'], text: 'Du fragst: „Warum steht Förderband 3?“', kachel: 'industrie-ki' },
+      { weg: ['app', 'harness'], text: 'Die Harness packt das Paket: deine Frage plus die erlaubten Werkzeuge „Störmeldungen lesen“, „Handbuch durchsuchen“ und „Ticket anlegen“. Ein Werkzeug zum Schalten der Anlage ist nicht dabei.', kachel: 'harness',
+        profi: 'Werkzeuge: stoermeldungen_lesen(anlage), handbuch_suchen(text), ticket_anlegen(titel, text) – kein Schreibzugriff auf die Steuerung.' },
+      { weg: ['harness', 'modell'], text: 'Das Modell rechnet wie bei jeder Frage und entscheidet: zuerst die aktuellen Störmeldungen lesen.', kachel: 'agentenschleife',
+        profi: '{"type": "tool_use", "name": "stoermeldungen_lesen", "input": {"anlage": "Förderband 3"}}' },
+      { weg: ['modell', 'harness', 'mcp', 'werkzeuge'], text: 'Die Harness ruft über MCP die Störmeldungen ab.', kachel: 'mcp' },
+      { weg: ['werkzeuge', 'mcp', 'harness'], text: 'Ergebnis im Beispiel: „Motorschutzschalter ausgelöst“. Es wird ans Paket angehängt.', kachel: 'werkzeugaufruf' },
+      { weg: ['modell', 'harness', 'mcp', 'werkzeuge'], text: 'Das Modell will wissen, was die Meldung bedeutet. Per RAG durchsucht die Harness das Handbuch und findet: Überlast – Antrieb auf Blockade prüfen, Motorstrom messen.', kachel: 'rag' },
+      { weg: ['werkzeuge', 'mcp', 'harness', 'modell'], text: 'Mit Störmeldung und Handbuchstelle schreibt das Modell die Antwort: wahrscheinliche Ursache, Prüfschritte und die Handbuchseite als Quelle.', kachel: 'halluzinationen' },
+      { weg: ['modell', 'harness', 'app', 'mensch'], text: 'Das Modell möchte ein Ticket anlegen. Die Harness fragt dich vorher um Freigabe.', kachel: 'freigaben' },
+      { weg: ['mensch', 'app', 'harness', 'mcp', 'werkzeuge'], text: 'Nach deinem OK legt die Harness das Ticket über MCP an. Quittieren oder Schalten an der Anlage kann die KI nicht – dafür gibt ihr die Harness kein Werkzeug.', kachel: 'freigaben' }
+    ]
+  }
+};
+
+/* ---------- Daten der Mitmach-Demos ---------- */
+KI.DEMO = {
+  /* Text zerlegen: vereinfachtes Vokabular (längste passende Stücke gewinnen) */
+  vokabular: ('der die das und ist wie wird werden in im an am auf mit für von zu zum zur ein eine einen nicht hat haben sein war wir ich du sie es er den dem des ' +
+    'morgen heute wetter hamburg berlin regen sonne motor schutz schalter aus gelöst förder band prüf prüft instand haltung halt ' +
+    'donau dampf schiff fahrt gesellschaft gesell schaft fahr rad schlauch kaputt maschine maschinen strom störung meldung lage anlage ' +
+    'ki künst lich intelligenz sprach modell text wort wörter token tokens lern lernt computer rechnet zahlen frage antwort warum steht ' +
+    'ung ungen keit heit isch chen ver be ent zer über unter vor nach ge en er es st te n s t e').split(' '),
+  beispiele: ['Wie wird das Wetter morgen in Hamburg?', 'Der Motorschutzschalter hat ausgelöst.', 'Donaudampfschifffahrtsgesellschaft'],
+
+  /* Nächstes Wort: Beispielwerte (Rohwerte/Logits) */
+  saetze: [
+    { start: 'Morgen wird das Wetter in Hamburg', woerter: [['regnerisch', 2.2], ['sonnig', 1.6], ['kühl', 1.4], ['windig', 1.2], ['schön', 0.9], ['heiß', -0.8]] },
+    { start: 'Der Motor wird zu', woerter: [['heiß', 2.6], ['warm', 1.7], ['laut', 1.2], ['schnell', 0.6], ['langsam', 0.3], ['blau', -2.0]] },
+    { start: 'Ich trinke morgens gern einen', woerter: [['Kaffee', 3.0], ['Tee', 2.0], ['Saft', 0.9], ['Espresso', 0.8], ['Kakao', 0.6], ['Schraubenzieher', -3.0]] }
+  ],
+
+  /* Agent Schritt für Schritt: von → an, Text je Stufe, Profi zeigt die Nachricht */
+  agent: [
+    { von: 'Mensch', an: 'Harness', e: 'Frage: „Wie wird das Wetter morgen in Hamburg?“', t: 'Die App übergibt die Frage an die Harness.',
+      p: '{"role": "user", "content": "Wie wird das Wetter morgen in Hamburg?"}' },
+    { von: 'Harness', an: 'Modell', e: 'Die Harness schickt dem Modell ein Paket: Regeln, deine Frage und die Liste der Werkzeuge.', t: 'Systemprompt + Verlauf + Werkzeug-Definition „wetter(ort, tag)“ gehen ans Modell.',
+      p: '{"system": "Du bist ein hilfreicher Assistent …",\n "tools": [{"name": "wetter",\n   "description": "Wettervorhersage für einen Ort",\n   "input_schema": {"type": "object",\n     "properties": {"ort": {"type": "string"}, "tag": {"type": "string"}}}}],\n "messages": [{"role": "user", "content": "Wie wird das Wetter morgen in Hamburg?"}]}' },
+    { von: 'Modell', an: 'Harness', e: 'Das Modell antwortet nicht mit Text, sondern mit einem Auftrag: „Bitte Wetter für Hamburg, morgen.“', t: 'Strukturierter Werkzeugauftrag statt Antworttext.',
+      p: '{"type": "tool_use", "id": "t1", "name": "wetter",\n "input": {"ort": "Hamburg", "tag": "morgen"}}' },
+    { von: 'Harness', an: 'Harness', e: 'Die Harness prüft: Darf dieses Werkzeug ohne Rückfrage benutzt werden? Ja, es liest nur Daten.', t: 'Regelprüfung: „wetter“ ist lesend und ohne Freigabe erlaubt.',
+      p: 'Regel: wetter → erlaubt (nur lesend) · ticket_anlegen → Rückfrage · loeschen → verboten' },
+    { von: 'Harness', an: 'MCP-Server', e: 'Die Harness ruft über MCP den Wetterdienst auf.', t: 'Aufruf über den MCP-Client an den Wetter-Server.',
+      p: '{"jsonrpc": "2.0", "id": 7, "method": "tools/call",\n "params": {"name": "wetter",\n   "arguments": {"ort": "Hamburg", "tag": "morgen"}}}' },
+    { von: 'MCP-Server', an: 'Harness', e: 'Der Wetterdienst liefert: „12 °C, Regen ab Mittag“ (Beispielwerte).', t: 'Antwort des Servers, Beispielwerte.',
+      p: '{"jsonrpc": "2.0", "id": 7,\n "result": {"content": [{"type": "text",\n   "text": "12 °C, Regen ab 12 Uhr"}]}}' },
+    { von: 'Harness', an: 'Modell', e: 'Die Harness hängt das Ergebnis ans Paket und fragt das Modell erneut.', t: 'Das Ergebnis geht als Werkzeug-Ergebnis zurück in den Kontext.',
+      p: '{"type": "tool_result", "tool_use_id": "t1",\n "content": "12 °C, Regen ab 12 Uhr"}' },
+    { von: 'Modell', an: 'Mensch', e: 'Antwort: „Morgen wird es in Hamburg etwa 12 Grad, ab Mittag regnet es. Nimm besser einen Schirm mit.“', t: 'Kein weiterer Werkzeugauftrag – die Schleife endet mit der Antwort.',
+      p: '{"type": "text", "text": "Morgen wird es in Hamburg etwa 12 Grad, ab Mittag regnet es. …"}' }
+  ]
+};
+
+</script>
+<!-- ============ PROGRAMM ============ -->
+<script>
+/* ============================================================
+   MITMACH-DEMOS (vereinfachte Simulationen, keine echte KI)
+   ============================================================ */
+window.KIDemos = (() => {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const zahl = (x, d = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const vz = (x, d = 1) => (x < 0 ? '−' : '') + zahl(Math.abs(x), d);
+  const aufraeumen = [];
+  const demos = {};
+
+  /* ---------- Text zerlegen ---------- */
+  demos.tokenizer = (el, ctx) => {
+    const D = KI.DEMO;
+    const vocab = new Set(D.vokabular.filter(Boolean));
+    const maxLen = Math.max(...D.vokabular.map(w => w.length));
+    el.innerHTML =
+      '<label class="lbl" for="tok-in">Text eingeben</label>' +
+      '<textarea id="tok-in" rows="2" spellcheck="false">' + esc(D.beispiele[0]) + '</textarea>' +
+      '<div class="chips" style="margin-top:10px">' + D.beispiele.map((b, i) =>
+        '<button type="button" class="chip" data-bsp="' + i + '">' + esc(b.length > 30 ? b.slice(0, 28) + '…' : b) + '</button>').join('') + '</div>' +
+      '<div class="tok-out" aria-live="polite"></div><div class="tok-zahlen"></div>' +
+      '<p class="demo-note">' + (ctx.stufe === 'p'
+        ? 'Vereinfachte Längste-Treffer-Zerlegung mit kleinem Vokabular. Echte Tokenizer (BPE) haben ein gelerntes Vokabular und hängen Leerzeichen meist an das folgende Token; Nummern sind Beispiele.'
+        : 'Vereinfachte Zerlegung zur Veranschaulichung. Echte Tokenizer nutzen ein gelerntes Vokabular und zerlegen anders; die Nummern sind Beispiele.') + '</p>';
+    const inp = el.querySelector('textarea'), out = el.querySelector('.tok-out'), z = el.querySelector('.tok-zahlen');
+    const nummer = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h % 100000; };
+    const trifft = (lw, i, min) => { for (let L = Math.min(maxLen, lw.length - i); L >= min; L--) if (vocab.has(lw.substr(i, L))) return L; return 0; };
+    const zerlege = wort => {
+      const lw = wort.toLowerCase(), teile = [];
+      if (/^\d+$/.test(wort)) { for (let i = 0; i < wort.length; i += 3) teile.push(wort.slice(i, i + 3)); return teile; }
+      let i = 0;
+      while (i < wort.length) {
+        let L = trifft(lw, i, 1);
+        if (!L) { let j = i + 1; while (j < wort.length && j < i + 4 && !trifft(lw, j, 3)) j++; L = j - i; }
+        teile.push(wort.substr(i, L)); i += L;
+      }
+      return teile;
+    };
+    const farben = [1, 3, 5, 2, 6, 4, 7];
+    const zeige = () => {
+      const text = inp.value;
+      const stuecke = text.match(/[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu) || [];
+      const woerter = stuecke.filter(s => /[\p{L}\p{N}]/u.test(s)).length;
+      const tokens = [];
+      stuecke.forEach(s => (/[\p{L}\p{N}]/u.test(s) ? zerlege(s) : [s]).forEach(t => tokens.push(t)));
+      out.innerHTML = tokens.map((t, i) => {
+        const c = 'var(--c' + farben[i % farben.length] + ')';
+        return '<span class="tok" style="background:' + c + ';background:color-mix(in srgb,' + c + ' 20%,var(--bg))">' + esc(t) + '<small>#' + nummer(t.toLowerCase()) + '</small></span>';
+      }).join('') || '<span class="muted">Noch kein Text.</span>';
+      z.innerHTML = '<span><b>' + text.trim().length + '</b> Zeichen</span><span><b>' + woerter + '</b> Wörter</span><span><b>' + tokens.length + '</b> Tokens</span>';
+    };
+    inp.addEventListener('input', zeige);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-bsp]'); if (b) { inp.value = D.beispiele[+b.dataset.bsp]; zeige(); } });
+    zeige();
+  };
+
+  /* ---------- Neuron mit Reglern ---------- */
+  demos.neuron = (el, ctx) => {
+    const s = ctx.stufe;
+    const ein = s === 'e' ? ['Sonne scheint', 'Wochenende', 'Zeit vorhanden'] : s === 't' ? ['E1 · Sonne', 'E2 · Wochenende', 'E3 · Zeit'] : ['x₁ (Sonne)', 'x₂ (Wochenende)', 'x₃ (Zeit)'];
+    const wName = s === 'e' ? 'Wichtigkeit' : s === 't' ? 'Poti' : 'w';
+    const bName = s === 'e' ? 'Grundstimmung' : s === 't' ? 'Offset (Bias)' : 'Bias b';
+    const x = [1, 0, 1], w = [1.2, 0.6, 1.0];
+    let b = -1.5, akt = 'schwelle';
+    el.innerHTML =
+      '<div class="fig neu-fig"></div><div class="neu-ctrl">' +
+      [0, 1, 2].map(i => '<div class="neu-row"><label class="schalter"><input type="checkbox" data-x="' + i + '"' + (x[i] ? ' checked' : '') + '> ' + esc(ein[i]) + '</label>' +
+        '<span class="rval" data-wv="' + i + '"></span><input type="range" min="-2" max="2" step="0.1" value="' + w[i] + '" data-w="' + i + '" aria-label="' + esc(wName) + ' für ' + esc(ein[i]) + '"></div>').join('') +
+      '<div class="neu-row"><span class="rlab">' + esc(bName) + '</span><span class="rval" data-bv></span><input type="range" min="-3" max="3" step="0.1" value="' + b + '" data-b aria-label="' + esc(bName) + '"></div>' +
+      '<div><div class="seg" role="group" aria-label="Aktivierungsfunktion"><button type="button" data-akt="schwelle">Schwelle</button><button type="button" data-akt="sigmoid">Weich</button><button type="button" data-akt="relu">ReLU</button></div></div>' +
+      '</div><div class="formel" aria-live="polite"></div>' +
+      '<p class="demo-note">' + (s === 'e' ? 'Häkchen = der Grund trifft zu. Regler nach rechts = der Grund zählt mehr, nach links = er spricht dagegen.'
+        : s === 't' ? 'Die Potis gewichten die Eingänge, der Offset verschiebt den Schaltpunkt. Beim Training werden genau diese Werte automatisch eingestellt.'
+          : 'Gewichte und Bias sind die Parameter, die beim Training per Gradientenabstieg gelernt werden.') + '</p>';
+    const fig = el.querySelector('.neu-fig'), fo = el.querySelector('.formel');
+    const f = z => akt === 'schwelle' ? (z > 0 ? 1 : 0) : akt === 'sigmoid' ? 1 / (1 + Math.exp(-z)) : Math.max(0, z);
+    const zeichne = () => {
+      const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+      const z = x[0] * w[0] + x[1] * w[1] + x[2] * w[2] + b, y = f(z), hell = Math.min(1, y);
+      const ix = 26, sx = Math.round(W * 0.58), ox = W - 40, ys = [H * 0.2, H * 0.5, H * 0.8];
+      let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+      ys.forEach((yy, i) => {
+        const sw = 1.5 + Math.abs(w[i]) * 3, neg = w[i] < 0, aktiv = x[i] && w[i] !== 0;
+        g += '<line x1="' + (ix + 14) + '" y1="' + yy + '" x2="' + (sx - 30) + '" y2="' + (H / 2) + '" stroke="' + (neg ? 'var(--c7)' : 'var(--c)') + '" stroke-width="' + sw + '" stroke-opacity="' + (aktiv ? 1 : 0.28) + '"' + (neg ? ' stroke-dasharray="7 5"' : '') + '/>';
+        g += '<circle cx="' + ix + '" cy="' + yy + '" r="14" fill="' + (x[i] ? 'var(--c)' : 'var(--bg)') + '" stroke="var(--c)" stroke-width="3"/>';
+        g += '<text x="' + ((ix + sx) / 2 - 8) + '" y="' + ((yy + H / 2) / 2 - 8) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + (s === 'p' ? 'w' + '₁₂₃'[i] + ' = ' : '') + vz(w[i]) + '</text>';
+      });
+      g += '<line x1="' + (sx + 30) + '" y1="' + (H / 2) + '" x2="' + (ox - 26) + '" y2="' + (H / 2) + '" stroke="var(--ink)" stroke-opacity=".35" stroke-width="3"/>';
+      g += '<circle cx="' + sx + '" cy="' + (H / 2) + '" r="30" fill="var(--panel)" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2"/>';
+      g += '<text x="' + sx + '" y="' + (H / 2 + 9) + '" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)">Σ</text>';
+      g += '<text x="' + sx + '" y="' + (H / 2 + 52) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">' + (s === 'p' ? 'z = ' : 'Summe ') + vz(z) + '</text>';
+      g += '<circle cx="' + ox + '" cy="' + (H / 2) + '" r="34" fill="#ffc21a" fill-opacity="' + (0.15 * hell) + '"/>';
+      g += '<circle cx="' + ox + '" cy="' + (H / 2) + '" r="22" fill="#ffc21a" fill-opacity="' + (0.12 + 0.88 * hell) + '" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2"/>';
+      g += '<text x="' + ox + '" y="' + (H / 2 + 52) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">' + (s === 'e' ? 'Rad fahren?' : s === 't' ? 'Ausgang' : 'y') + '</text>';
+      g += '</svg>';
+      fig.innerHTML = g;
+      const teile = [0, 1, 2].map(i => zahl(w[i]) + ' × ' + x[i]).join(' + ') + ' ' + (b < 0 ? '− ' : '+ ') + zahl(Math.abs(b));
+      const aus = akt === 'schwelle' ? String(y) : zahl(y, 2);
+      fo.innerHTML = s === 'e'
+        ? 'Summe: ' + teile + ' = <b>' + vz(z) + '</b> → ' + (y >= 0.5 ? '<b>Ja, Rad fahren!</b>' : '<b>Lieber nicht.</b>')
+        : s === 't'
+          ? 'Σ = ' + teile + ' = <b>' + vz(z) + '</b> → Ausgang <b>' + aus + '</b>' + (akt === 'schwelle' ? (y ? ' (schaltet)' : ' (schaltet nicht)') : '')
+          : 'y = f(Σ wᵢ·xᵢ + b) = f(' + vz(z) + ') = <b>' + aus + '</b> · f = ' + (akt === 'schwelle' ? 'Sprungfunktion' : akt === 'sigmoid' ? 'Sigmoid 1/(1+e⁻ᶻ)' : 'ReLU max(0, z)');
+      el.querySelectorAll('[data-wv]').forEach(n => n.textContent = vz(w[+n.dataset.wv]));
+      el.querySelector('[data-bv]').textContent = vz(b);
+      el.querySelectorAll('[data-akt]').forEach(n => n.setAttribute('aria-pressed', n.dataset.akt === akt));
+    };
+    el.addEventListener('input', e => {
+      const t = e.target;
+      if (t.dataset.w !== undefined) w[+t.dataset.w] = +t.value;
+      else if (t.dataset.b !== undefined) b = +t.value;
+      else if (t.dataset.x !== undefined) x[+t.dataset.x] = t.checked ? 1 : 0;
+      zeichne();
+    });
+    el.addEventListener('click', e => { const a = e.target.closest('[data-akt]'); if (a) { akt = a.dataset.akt; zeichne(); } });
+    const ro = new ResizeObserver(zeichne); ro.observe(fig);
+    aufraeumen.push(() => ro.disconnect());
+    zeichne();
+  };
+
+  /* ---------- Nächstes Wort ---------- */
+  demos['naechstes-wort'] = (el, ctx) => {
+    const S = KI.DEMO.saetze;
+    let si = 0, T = 1, zuletzt = null, zaehler = {};
+    el.innerHTML =
+      '<div class="chips" role="group" aria-label="Satzanfang wählen">' + S.map((x, i) => '<button type="button" class="chip" data-satz="' + i + '">' + esc(x.start) + ' …</button>').join('') + '</div>' +
+      '<p class="nw-satz" aria-live="polite"></p><div class="bars"></div>' +
+      '<div class="neu-row" style="margin-top:14px"><span class="rlab">Temperatur</span><span class="rval" data-tv></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-temp aria-label="Temperatur"></div>' +
+      '<div class="nw-ctrl"><button type="button" class="btn btn-primary btn-small" data-ziehen>Wort ziehen</button><button type="button" class="btn btn-small" data-zehn>10-mal ziehen</button></div>' +
+      '<p class="nw-hist"></p>' +
+      (ctx.stufe === 'p' ? '<p class="formel">pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T). In Klammern stehen die Rohwerte z (Logits).</p>' : '') +
+      '<p class="demo-note">' + (ctx.stufe === 'e' ? 'Die Balken zeigen, wie wahrscheinlich jedes Wort ist. Schieb die Temperatur nach rechts: Seltene Wörter bekommen eine Chance.' : 'Beispielwerte zur Veranschaulichung. Ein echtes Modell bewertet jedes Token seines ganzen Vokabulars.') + '</p>';
+    const satz = el.querySelector('.nw-satz'), bars = el.querySelector('.bars'), hist = el.querySelector('.nw-hist');
+    const probs = () => { const z = S[si].woerter.map(([, l]) => l / T), m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((a, c) => a + c, 0); return e.map(v => v / s); };
+    const zeige = () => {
+      const p = probs(), W = S[si].woerter;
+      satz.innerHTML = esc(S[si].start) + ' ' + (zuletzt === null ? '<span class="muted">…</span>' : '<em>' + esc(W[zuletzt][0]) + '</em>.');
+      bars.innerHTML = W.map(([wort, l], i) => '<div class="bar' + (i === zuletzt ? ' hit' : '') + '"><span>' + esc(wort) + (ctx.stufe === 'p' ? ' <small class="muted">(' + vz(l) + ')</small>' : '') + '</span><div class="tr"><i style="width:' + (p[i] * 100).toFixed(1) + '%"></i></div><span class="pv">' + zahl(p[i] * 100, p[i] < 0.01 ? 1 : 0) + ' %</span></div>').join('');
+      el.querySelector('[data-tv]').textContent = zahl(T);
+      el.querySelectorAll('[data-satz]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.satz === si));
+      const eintr = Object.entries(zaehler).sort((a, b) => b[1] - a[1]);
+      hist.textContent = eintr.length ? 'Bisher gezogen: ' + eintr.map(([w, n]) => w + ' ' + n + '×').join(', ') : '';
+    };
+    const ziehe = () => { const p = probs(); let r = Math.random(), i = 0; while (i < p.length - 1 && r > p[i]) { r -= p[i]; i++; } zuletzt = i; const w = S[si].woerter[i][0]; zaehler[w] = (zaehler[w] || 0) + 1; };
+    el.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.satz !== undefined) { si = +t.dataset.satz; zuletzt = null; zaehler = {}; }
+      else if (t.hasAttribute('data-ziehen')) ziehe();
+      else if (t.hasAttribute('data-zehn')) for (let i = 0; i < 10; i++) ziehe();
+      else return;
+      zeige();
+    });
+    el.addEventListener('input', e => { if (e.target.dataset.temp !== undefined) { T = +e.target.value; zaehler = {}; zeige(); } });
+    zeige();
+  };
+
+  /* ---------- Agent Schritt für Schritt ---------- */
+  demos.agent = (el, ctx) => {
+    const A = KI.DEMO.agent;
+    let n = 0;
+    el.innerHTML = '<div class="agent-log" aria-live="polite"></div>' +
+      '<div class="agent-ctrl"><button type="button" class="btn btn-primary btn-small" data-schritt>Nächster Schritt</button><button type="button" class="btn btn-small" data-neu>Von vorn</button><span class="muted" data-z></span></div>' +
+      '<p class="demo-note">' + (ctx.stufe === 'p' ? 'Vereinfachte Nachrichten im Stil gängiger KI-Schnittstellen und des MCP-Protokolls; die Wetterwerte sind Beispiele.' : 'Vereinfachter Ablauf mit Beispielwerten. In der Stufe Profi siehst du die Nachrichten im Datenformat.') + '</p>';
+    const log = el.querySelector('.agent-log'), z = el.querySelector('[data-z]'), weiter = el.querySelector('[data-schritt]');
+    const zeige = () => {
+      log.innerHTML = n ? A.slice(0, n).map((m, i) => '<div class="msg"><div class="wer"><span>' + (i + 1) + '.</span><b>' + esc(m.von) + '</b>' + (m.von === m.an ? ' prüft' : ' → <b>' + esc(m.an) + '</b>') + '</div><div>' + esc(ctx.stufe === 'e' ? m.e : m.t) + '</div>' + (ctx.stufe === 'p' ? '<pre><code>' + esc(m.p) + '</code></pre>' : '') + '</div>').join('')
+        : '<p class="muted">Drück auf „Nächster Schritt“ und sieh zu, wer wem was schickt.</p>';
+      z.textContent = n + ' von ' + A.length;
+      weiter.disabled = n >= A.length;
+    };
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-schritt]') && n < A.length) { n++; zeige(); const l = log.lastElementChild; if (l && l.scrollIntoView) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      if (e.target.closest('[data-neu]')) { n = 0; zeige(); }
+    });
+    zeige();
+  };
+
+  /* ---------- Mythos oder Fakt ---------- */
+  demos.mythen = (el, ctx) => {
+    const M = ctx.kachel.mythen || [];
+    el.classList.add('mythen');
+    el.innerHTML = M.map(([q, u, a], i) => '<button type="button" class="mythos" aria-expanded="false" data-m="' + i + '"><span class="q">„' + esc(q) + '“</span><span class="hint">Antippen zum Umdrehen</span><span class="a"><span class="urteil">' + esc(u) + '</span><br>' + esc(a) + '</span></button>').join('');
+    el.addEventListener('click', e => { const b = e.target.closest('.mythos'); if (b) b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); });
+  };
+
+  /* ---------- Schichtenstapel in 3D ---------- */
+  demos.schichten = (el, ctx) => {
+    const lagen = ['Ausgabe: nächstes Token', 'Schicht N', '…', 'Schicht 3', 'Schicht 2', 'Schicht 1', 'Embeddings'];
+    el.innerHTML = '<div class="stack3d"><div class="turm">' + lagen.map((l, i) => '<div class="lage' + (l === '…' ? ' e' : '') + '" style="transform:translateZ(' + ((lagen.length - 1 - i) * 21) + 'px)">' + esc(l) + '</div>').join('') + '</div></div>' +
+      '<div class="neu-row drehen"><span class="rlab">Drehen</span><span class="rval" data-dv></span><input type="range" min="-180" max="180" step="1" value="-38" aria-label="Schichtenstapel drehen"></div>' +
+      '<p class="demo-note">Der Text läuft von unten nach oben durch alle Schichten. Große Sprachmodelle haben Dutzende bis über hundert davon.</p>';
+    const turm = el.querySelector('.turm'), r = el.querySelector('input'), dv = el.querySelector('[data-dv]');
+    const dreh = () => { turm.style.transform = 'translateY(48px) rotateX(58deg) rotateZ(' + r.value + 'deg)'; dv.textContent = vz(+r.value, 0) + '°'; };
+    r.addEventListener('input', dreh); dreh();
+  };
+
+  return {
+    mount(el, name, ctx) { if (demos[name]) { try { demos[name](el, ctx); } catch (err) { el.innerHTML = '<p class="muted">Diese Demo konnte nicht geladen werden.</p>'; } } },
+    stopAll() { while (aufraeumen.length) { try { aufraeumen.pop()(); } catch (e) { } } }
+  };
+})();
+
+</script>
+<script>
+/* ============================================================
+   PROGRAMM: Darstellung, Navigation, Fortschritt
+   ============================================================ */
+{
+  'use strict';
+  const K = window.KI;
+  const SPEICHER = 'ki-landkarte-v1';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const reduziert = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const farbe = nr => 'var(--c' + nr + ')';
+
+  /* ---------- Zustand (im Browser gemerkt) ---------- */
+  const state = { stufe: 'e', schrift: 1, gesehen: [], intro: false };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(SPEICHER) || '{}')); } catch (e) { }
+  if (!['e', 't', 'p'].includes(state.stufe)) state.stufe = 'e';
+  if (![1, 2, 3].includes(state.schrift)) state.schrift = 1;
+  if (!Array.isArray(state.gesehen)) state.gesehen = [];
+  const speichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(state)); } catch (e) { } };
+
+  /* ---------- Verzeichnisse ---------- */
+  const byId = {}; K.KACHELN.forEach(k => { byId[k.id] = k; });
+  K.BEREICHE.forEach(b => { b.kacheln = K.KACHELN.filter(k => k.b === b.nr); b.kacheln.forEach((k, i) => { k.nr = b.nr + '.' + (i + 1); }); });
+  const reihe = []; K.BEREICHE.forEach(b => b.kacheln.forEach(k => reihe.push(k)));
+  const gById = {}; K.GLOSSAR.forEach(g => { gById[g.id] = g; });
+  const gKacheln = {}; K.KACHELN.forEach(k => (k.begriffe || []).forEach(id => { (gKacheln[id] = gKacheln[id] || []).push(k); }));
+  const aById = {}; K.AUFBAU.forEach(a => { aById[a.id] = a; });
+  const ANZAHL = reihe.length;
+  const H_ERKL = { e: 'Einfach erklärt', t: 'Technisch erklärt', p: 'Für Profis' };
+  const H_VGL = { e: 'Vergleich aus dem Alltag', t: 'Vergleich aus der Technik', p: 'Genauer hingeschaut' };
+  const stufeVon = k => k[state.stufe] ? state.stufe : (state.stufe === 'p' && k.t ? 't' : 'e');
+  const kurzBegriff = b => b.split(' (')[0];
+
+  const panel = $('#panel'), scrim = $('#scrim'), pBody = $('#p-body');
+  const routeFig = $('#route'), tourFig = $('#tour-fig'), aufbauFig = $('#aufbau-fig');
+  let ansicht = 'karte', offen = null, letzterFokus = null;
+  let tourVar = 'alltag', tourIdx = 0, aufbauWahl = 'harness';
+  let gGruppe = 'alle', gSuche = '';
+
+  /* ---------- Stufe und Schrift ---------- */
+  function syncSchalter() {
+    $$('[data-stufe]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stufe === state.stufe)));
+    $$('[data-schrift]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.schrift === state.schrift)));
+  }
+  function setStufe(s) {
+    if (s === state.stufe) return;
+    state.stufe = s; speichern(); syncSchalter();
+    if (offen) renderPanel(offen, true);
+    if (ansicht === 'tour') renderTour();
+    if (ansicht === 'aufbau') renderAufbau();
+    if (ansicht === 'glossar') renderGlossarListe();
+  }
+  function setSchrift(n) {
+    state.schrift = n; speichern();
+    document.documentElement.dataset.schrift = String(n);
+    syncSchalter();
+  }
+
+  /* ---------- Fortschritt ---------- */
+  const gesehenAnzahl = () => state.gesehen.filter(id => byId[id]).length;
+  function markiere(id) { if (!state.gesehen.includes(id)) { state.gesehen.push(id); speichern(); fortschritt(); } }
+  function fortschritt() {
+    const n = gesehenAnzahl();
+    $$('[data-zahl]').forEach(e => { e.textContent = n + '/' + ANZAHL; });
+    $$('[data-zahl-gross]').forEach(e => { e.textContent = n; });
+    $$('[data-balken]').forEach(e => { e.style.width = (n / ANZAHL * 100) + '%'; });
+    const ring = $('#ring'), U = 2 * Math.PI * 8;
+    if (ring) ring.setAttribute('stroke-dasharray', (n / ANZAHL * U).toFixed(1) + ' ' + U.toFixed(1));
+    $$('.station').forEach(a => {
+      const s = state.gesehen.includes(a.dataset.id);
+      a.classList.toggle('seen', s);
+      const sr = a.querySelector('.sr-only'); if (sr) sr.textContent = s ? ' (angesehen)' : '';
+    });
+    K.BEREICHE.forEach(b => { const el = $('#bp-' + b.nr); if (el) el.textContent = b.kacheln.filter(k => state.gesehen.includes(k.id)).length + '/' + b.kacheln.length; });
+    zeichneRoute();
+  }
+
+  /* ---------- Karte ---------- */
+  function renderKarte() {
+    const haken = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    $('#bereiche').innerHTML = K.BEREICHE.map(b =>
+      '<section class="bereich" id="bereich-' + b.nr + '" style="--c:' + farbe(b.nr) + '" aria-labelledby="bh-' + b.nr + '">' +
+      '<header class="b-head"><span class="b-num" aria-hidden="true">' + b.nr + '</span>' +
+      '<div><h2 id="bh-' + b.nr + '">' + esc(b.name) + '</h2><p>' + esc(b.text) + '</p></div>' +
+      '<span class="b-prog" id="bp-' + b.nr + '" title="angesehen"></span></header>' +
+      '<ol class="linie">' + b.kacheln.map(k =>
+        '<li><a class="station" href="#k-' + k.id + '" data-id="' + k.id + '">' +
+        '<span class="dot" aria-hidden="true">' + haken + '</span>' +
+        '<span><span class="s-title"><span class="s-nr">' + k.nr + '</span>' + esc(k.titel) + '<span class="sr-only"></span></span><span class="s-kurz">' + esc(k.kurz) + '</span></span>' +
+        (k.demo ? '<span class="tag">' + (k.demo === 'mythen' ? 'Quiz' : 'Demo') + '</span>' : '<span></span>') +
+        '</a></li>').join('') +
+      '</ol></section>').join('');
+  }
+
+  // Linienplan der sieben Bereiche
+  function zeichneRoute() {
+    const W = routeFig.clientWidth, H = routeFig.clientHeight;
+    if (!W || !H) return;
+    const schmal = W < 640, n = K.BEREICHE.length;
+    let P = [];
+    if (!schmal) {
+      const m = Math.min(90, W * 0.08), sp = (W - 2 * m) / (n - 1), y1 = 76, dy = Math.min(H - 76 - 80, sp * 0.75);
+      for (let i = 0; i < n; i++) P.push([m + i * sp, i % 2 ? y1 + dy : y1]);
+    } else {
+      const m = 40, xs = i => m + i * (W - 2 * m) / 3, y1 = 74, y2 = H - 86;
+      P = [[xs(0), y1], [xs(1), y1], [xs(2), y1], [xs(3), y1], [xs(3), y2], [xs(2), y2], [xs(1), y2]];
+    }
+    const seg = (a, b) => {
+      const [x1, y1] = a, [x2, y2] = b;
+      if (y1 === y2 || x1 === x2) return 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
+      const dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), run = (Math.abs(x2 - x1) - dy) / 2;
+      if (run <= 0) return 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
+      return 'M' + x1 + ' ' + y1 + 'L' + (x1 + sx * run) + ' ' + y1 + 'L' + (x2 - sx * run) + ' ' + y2 + 'L' + x2 + ' ' + y2;
+    };
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="false">', weg = '';
+    for (let i = 0; i < n - 1; i++) {
+      const d = seg(P[i], P[i + 1]);
+      s += '<path d="' + d + '" fill="none" stroke="' + farbe(i + 1) + '" stroke-width="' + (schmal ? 8 : 10) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+      weg += i ? d.replace(/^M[^L]+/, '') : d;
+    }
+    s += '<path id="route-weg" d="' + weg + '" fill="none" stroke="none"/>';
+    if (!reduziert) s += '<g><circle r="15" fill="var(--accent)" fill-opacity=".2"/><circle r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#route-weg" xlink:href="#route-weg"/></animateMotion></g>';
+    K.BEREICHE.forEach((b, i) => {
+      const [x, y] = P[i], r = schmal ? 17 : 22, R = r + 7, U = 2 * Math.PI * R;
+      const f = b.kacheln.filter(k => state.gesehen.includes(k.id)).length / b.kacheln.length;
+      const oben = schmal ? i < 4 : i % 2 === 0;
+      const name = W >= 1040 ? b.name : b.kurzname, fs = schmal ? 13 : 15;
+      const yName = oben ? y - R - 12 : y + R + 22, yZahl = oben ? yName - (fs + 4) : yName + (fs + 4);
+      s += '<g class="st" data-b="' + b.nr + '" tabindex="0" role="button" aria-label="Bereich ' + b.nr + ': ' + esc(b.name) + ', ' + b.kacheln.length + ' Stationen">' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 8) + '" fill="transparent"/>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="var(--bg)" stroke="var(--panel2)" stroke-width="4"/>' +
+        (f > 0 ? '<circle class="st-ring" cx="' + x + '" cy="' + y + '" r="' + R + '" fill="none" stroke="' + farbe(b.nr) + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (f * U).toFixed(1) + ' ' + U.toFixed(1) + '" transform="rotate(-90 ' + x + ' ' + y + ')"/>' : '') +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + farbe(b.nr) + '"/>' +
+        '<text x="' + x + '" y="' + (y + (schmal ? 5 : 6)) + '" text-anchor="middle" font-size="' + (schmal ? 15 : 18) + '" font-weight="800" fill="#fff" style="stroke:none">' + b.nr + '</text>' +
+        '<text x="' + x + '" y="' + yName + '" text-anchor="middle" font-size="' + fs + '" font-weight="750" fill="var(--ink)">' + esc(name) + '</text>' +
+        '<text x="' + x + '" y="' + yZahl + '" text-anchor="middle" font-size="13" fill="var(--muted)">' + b.kacheln.length + ' Stationen</text>' +
+        '</g>';
+    });
+    routeFig.innerHTML = s + '</svg>';
+  }
+  const zuBereich = nr => { const el = $('#bereich-' + nr); if (el) el.scrollIntoView({ behavior: reduziert ? 'auto' : 'smooth', block: 'start' }); };
+  routeFig.addEventListener('click', e => { const g = e.target.closest('.st'); if (g) zuBereich(g.dataset.b); });
+  routeFig.addEventListener('keydown', e => { const g = e.target.closest('.st'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zuBereich(g.dataset.b); } });
+
+  /* ---------- Detailansicht ---------- */
+  function renderPanel(id, scrollHalten) {
+    const k = byId[id], b = K.BEREICHE[k.b - 1], st = scrollHalten ? pBody.scrollTop : 0;
+    KIDemos.stopAll();
+    const s = stufeVon(k), [text, vgl] = k[s];
+    const i = reihe.indexOf(k), vor = reihe[i - 1], nach = reihe[i + 1];
+    panel.style.setProperty('--c', farbe(k.b));
+    let h = '<p class="p-kicker"><span class="b-num s" aria-hidden="true">' + k.b + '</span>Station ' + k.nr + ' · ' + esc(b.name) + '</p>' +
+      '<h2 id="p-title" tabindex="-1">' + esc(k.titel) + '</h2><p class="p-kurz">' + esc(k.kurz) + '</p>' +
+      '<section class="p-sec"><h3>' + H_ERKL[s] + '</h3><p class="p-text">' + fmt(text) + '</p></section>';
+    if (vgl) h += '<section class="p-vgl"><h3>' + H_VGL[s] + '</h3><p>' + fmt(vgl) + '</p></section>';
+    if (k.liste) h += '<section class="p-sec"><h3>Überblick</h3><dl class="liste">' + k.liste.map(([a, c]) => '<dt>' + esc(a) + '</dt><dd>' + esc(c) + '</dd>').join('') + '</dl></section>';
+    if (k.ablauf) h += '<section class="p-sec"><h3>So läuft’s ab</h3><ol class="flow">' + k.ablauf.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></section>';
+    if (k.demo) h += '<section class="p-sec"><h3>' + (k.demo === 'mythen' ? 'Karten umdrehen' : 'Selbst ausprobieren') + '</h3><div class="demo" data-demo="' + k.demo + '"></div></section>';
+    const begr = (k.begriffe || []).filter(g => gById[g]);
+    if (begr.length) h += '<section class="p-sec"><h3>Fachbegriffe</h3><div class="chips">' + begr.map(g => '<button type="button" class="chip" data-begriff="' + g + '">' + esc(kurzBegriff(gById[g].b)) + '</button>').join('') + '</div></section>';
+    const verw = (k.verwandt || []).filter(v => byId[v]);
+    if (verw.length) h += '<section class="p-sec"><h3>Hängt zusammen mit</h3><div class="chips">' + verw.map(v => '<a class="chip" href="#k-' + v + '" data-ersetzen style="--c:' + farbe(byId[v].b) + '"><i></i>' + esc(byId[v].titel) + '</a>').join('') + '</div></section>';
+    h += '<nav class="p-nav" aria-label="Weitere Stationen">' +
+      (vor ? '<a href="#k-' + vor.id + '" data-ersetzen><small>‹ Vorherige · ' + vor.nr + '</small><span>' + esc(vor.titel) + '</span></a>' : '<span></span>') +
+      (nach ? '<a class="next" href="#k-' + nach.id + '" data-ersetzen><small>Nächste · ' + nach.nr + ' ›</small><span>' + esc(nach.titel) + '</span></a>' : '<span></span>') + '</nav>';
+    pBody.innerHTML = h;
+    $$('[data-demo]', pBody).forEach(el => KIDemos.mount(el, el.dataset.demo, { stufe: state.stufe, kachel: k }));
+    pBody.scrollTop = st;
+    syncSchalter();
+  }
+  function oeffnePanel(id) {
+    const war = offen; offen = id;
+    if (!war) { letzterFokus = document.activeElement; panel.hidden = false; scrim.hidden = false; document.body.style.overflow = 'hidden'; }
+    renderPanel(id);
+    markiere(id);
+    document.title = byId[id].titel + ' – KI-Landkarte';
+    setTimeout(() => { const t = $('#p-title'); if (t) t.focus({ preventScroll: true }); }, 30);
+  }
+  function schliessePanelIntern() {
+    if (!offen) return;
+    offen = null; panel.hidden = true; scrim.hidden = true; document.body.style.overflow = '';
+    KIDemos.stopAll(); pBody.innerHTML = ''; document.title = 'KI-Landkarte';
+    if (letzterFokus && letzterFokus.focus && document.contains(letzterFokus)) letzterFokus.focus({ preventScroll: true });
+  }
+  function schliessePanel() {
+    if (history.state && history.state.kiPanel) { history.back(); return; }
+    try { history.replaceState(null, '', '#' + ansichtHash()); } catch (e) { }
+    route();
+  }
+  const ansichtHash = () => ansicht === 'tour' ? 'tour-' + tourVar : ansicht;
+  $('#p-zu').addEventListener('click', schliessePanel);
+  scrim.addEventListener('click', schliessePanel);
+
+  /* ---------- Schaubild: Aufbau eines Assistenten ---------- */
+  const KANTEN = [['mensch', 'app'], ['app', 'harness'], ['harness', 'modell'], ['harness', 'gedaechtnis'], ['harness', 'mcp'], ['mcp', 'werkzeuge']];
+  function layout(W, H) {
+    const pos = {}, schmal = W < 640;
+    if (!schmal) {
+      const g = 30, w = Math.min(200, (W - 3 * g) / 4), h = 100, vg = 70, x0 = (W - (4 * w + 3 * g)) / 2, y0 = (H - (2 * h + vg)) / 2;
+      const grid = { mensch: [0, 0], app: [1, 0], harness: [2, 0], modell: [3, 0], gedaechtnis: [1, 1], mcp: [2, 1], werkzeuge: [3, 1] };
+      Object.keys(grid).forEach(id => { const [c, r] = grid[id]; pos[id] = { x: x0 + c * (w + g), y: y0 + r * (h + vg), w, h }; });
+    } else {
+      const g = 12, w = (W - 2 * g) / 3, h = 50, vg = 20, y0 = (H - (5 * h + 4 * vg)) / 2;
+      const grid = { mensch: [1, 0], app: [1, 1], gedaechtnis: [0, 2], harness: [1, 2], modell: [2, 2], mcp: [1, 3], werkzeuge: [1, 4] };
+      Object.keys(grid).forEach(id => { const [c, r] = grid[id]; pos[id] = { x: c * (w + g), y: y0 + r * (h + vg), w, h }; });
+    }
+    return { pos, schmal };
+  }
+  const mitte = (L, id) => { const p = L.pos[id]; return [p.x + p.w / 2, p.y + p.h / 2]; };
+  function kante(a, b, L) {
+    const A = L.pos[a], B = L.pos[b], [ax, ay] = mitte(L, a), [bx, by] = mitte(L, b);
+    if (Math.abs(ay - by) < 1) { const d = Math.sign(bx - ax); return [[d > 0 ? A.x + A.w : A.x, ay], [d > 0 ? B.x : B.x + B.w, by]]; }
+    if (Math.abs(ax - bx) < 1) { const d = Math.sign(by - ay); return [[ax, d > 0 ? A.y + A.h : A.y], [bx, d > 0 ? B.y : B.y + B.h]]; }
+    const runter = by > ay, sx = ax + (bx < ax ? -A.w / 4 : A.w / 4), sy = runter ? A.y + A.h : A.y, ey = runter ? B.y : B.y + B.h, my = (sy + ey) / 2;
+    return [[sx, sy], [sx, my], [bx, my], [bx, ey]];
+  }
+  function gerichtet(a, b, L) {
+    if (KANTEN.some(([x, y]) => x === a && y === b)) return kante(a, b, L);
+    if (KANTEN.some(([x, y]) => x === b && y === a)) return kante(b, a, L).reverse();
+    return null;
+  }
+  function zeichneAufbau(fig, o) {
+    const W = fig.clientWidth, H = fig.clientHeight;
+    if (!W || !H) return null;
+    const L = layout(W, H);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    KANTEN.forEach(([a, b]) => {
+      const an = o.kanten && (o.kanten.has(a + '>' + b) || o.kanten.has(b + '>' + a));
+      s += '<polyline points="' + kante(a, b, L).map(p => p.join(',')).join(' ') + '" fill="none" stroke="' + (an ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (an ? 1 : 0.22) + '" stroke-width="' + (an ? 4 : 3) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+    K.AUFBAU.forEach(n => {
+      const p = L.pos[n.id], an = (o.aktiv && o.aktiv.has(n.id)) || o.wahl === n.id, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+      const name = L.schmal ? n.kurzname : n.name, unter = state.stufe === 'e' ? n.rolle : n.vglKurz;
+      s += '<g class="knoten" data-id="' + n.id + '"' + (o.interaktiv ? ' tabindex="0" role="button" aria-label="' + esc(n.name) + '" aria-pressed="' + (o.wahl === n.id) + '"' : '') + '>';
+      if (o.puls === n.id) s += '<rect class="pulse" x="' + (p.x - 7) + '" y="' + (p.y - 7) + '" width="' + (p.w + 14) + '" height="' + (p.h + 14) + '" rx="20" fill="none" stroke="var(--accent)" stroke-width="5"/>';
+      s += '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="14" fill="' + (an ? 'var(--glow)' : 'var(--bg)') + '" stroke="' + (an ? 'var(--accent)' : 'var(--ink)') + '" stroke-opacity="' + (an ? 1 : 0.3) + '" stroke-width="' + (an ? 3 : 1.5) + '"/>';
+      if (n.id === 'harness' && !an) s += '<rect x="' + (p.x + 4) + '" y="' + (p.y + 4) + '" width="' + (p.w - 8) + '" height="' + (p.h - 8) + '" rx="11" fill="none" stroke="var(--ink)" stroke-opacity=".14" stroke-width="1.5"/>';
+      if (L.schmal) s += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="14" font-weight="750" fill="var(--ink)">' + esc(name) + '</text>';
+      else s += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="16" font-weight="750" fill="var(--ink)">' + esc(name) + '</text>' +
+        '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="13" fill="var(--muted)">' + esc(unter) + '</text>';
+      s += '</g>';
+    });
+    if (o.signal) s += '<g id="signal" transform="translate(-99 -99)"><circle r="17" fill="var(--accent)" fill-opacity=".18"/><circle r="8" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/></g>';
+    fig.innerHTML = s + '</svg>';
+    return { L, svg: fig.firstChild };
+  }
+  let raf = 0;
+  function stoppeSignal() { cancelAnimationFrame(raf); raf = 0; }
+  function signal(svg, pts) {
+    stoppeSignal();
+    const g = svg.querySelector('#signal');
+    if (!g) return;
+    if (pts.length < 2) { g.setAttribute('transform', 'translate(-99 -99)'); return; }
+    const len = []; let tot = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len.push(d); tot += d; }
+    const setze = d => { let i = 0; while (i < len.length - 1 && d > len[i]) { d -= len[i]; i++; } const a = pts[i], b = pts[i + 1], r = len[i] ? Math.min(1, d / len[i]) : 0; g.setAttribute('transform', 'translate(' + (a[0] + (b[0] - a[0]) * r).toFixed(1) + ' ' + (a[1] + (b[1] - a[1]) * r).toFixed(1) + ')'); };
+    if (reduziert) { setze(tot); return; }
+    const dauer = Math.max(1100, tot / 230 * 1000), pause = 900;
+    let t0 = null;
+    const schritt = t => {
+      if (t0 === null) t0 = t;
+      let f = Math.min(1, ((t - t0) % (dauer + pause)) / dauer);
+      f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      setze(f * tot);
+      raf = requestAnimationFrame(schritt);
+    };
+    raf = requestAnimationFrame(schritt);
+  }
+
+  /* ---------- Tour ---------- */
+  function renderTour() {
+    const T = K.TOUREN[tourVar], S = T.schritte[tourIdx], letzt = tourIdx === T.schritte.length - 1;
+    $('#tour-frage').textContent = '„' + T.frage + '“';
+    $$('[data-tour]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tour === tourVar)));
+    $('#tour-count').textContent = 'Schritt ' + (tourIdx + 1) + ' von ' + T.schritte.length + ' · Tour ' + T.name;
+    $('#tour-text').textContent = S.text;
+    const pro = $('#tour-profi');
+    pro.hidden = !(state.stufe === 'p' && S.profi); pro.textContent = S.profi || '';
+    const mehr = $('#tour-mehr');
+    if (S.kachel && byId[S.kachel]) { mehr.hidden = false; mehr.setAttribute('href', '#k-' + S.kachel); mehr.textContent = 'Mehr dazu: ' + byId[S.kachel].titel; }
+    else mehr.hidden = true;
+    $('#tour-zurueck').disabled = tourIdx === 0;
+    $('#tour-weiter').textContent = letzt ? (tourVar === 'alltag' ? 'Zur Technik-Tour ›' : 'Zur Karte ›') : 'Weiter ›';
+    $('#tour-punkte').innerHTML = T.schritte.map((_, i) => '<button type="button" data-i="' + i + '" aria-label="Schritt ' + (i + 1) + '"' + (i === tourIdx ? ' aria-current="step"' : '') + '></button>').join('');
+    zeichneTour();
+  }
+  function zeichneTour() {
+    const S = K.TOUREN[tourVar].schritte[tourIdx];
+    const kanten = new Set();
+    for (let i = 1; i < S.weg.length; i++) kanten.add(S.weg[i - 1] + '>' + S.weg[i]);
+    const r = zeichneAufbau(tourFig, { aktiv: new Set(S.weg), kanten, puls: S.weg.length === 1 ? S.weg[0] : null, signal: true });
+    if (!r) return;
+    let pts = [];
+    for (let i = 1; i < S.weg.length; i++) {
+      const w = gerichtet(S.weg[i - 1], S.weg[i], r.L);
+      if (w) pts = pts.concat(w);
+    }
+    signal(r.svg, pts);
+  }
+  function tourSchritt(d) {
+    const T = K.TOUREN[tourVar], n = T.schritte.length;
+    if (d > 0 && tourIdx === n - 1) {
+      if (tourVar === 'alltag') { location.hash = '#tour-technik'; return; }
+      location.hash = '#karte'; return;
+    }
+    tourIdx = Math.max(0, Math.min(n - 1, tourIdx + d));
+    renderTour();
+  }
+  $('#tour-weiter').addEventListener('click', () => tourSchritt(1));
+  $('#tour-zurueck').addEventListener('click', () => tourSchritt(-1));
+  $('#tour-punkte').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { tourIdx = +b.dataset.i; renderTour(); } });
+
+  /* ---------- Aufbau ---------- */
+  function renderAufbau() {
+    zeichneAufbau(aufbauFig, { wahl: aufbauWahl, interaktiv: true });
+    const n = aById[aufbauWahl];
+    $('#node-card').innerHTML = '<h2>' + esc(n.name) + '</h2><p class="p-text">' + fmt(n[state.stufe] || n.e) + '</p>' +
+      (state.stufe !== 'e' ? '<p class="vgl">≈ Vergleich aus der Automatisierung: ' + esc(n.vgl) + '</p>' : '') +
+      (n.kachel && byId[n.kachel] ? '<div><a class="btn btn-small" href="#k-' + n.kachel + '">Mehr dazu: ' + esc(byId[n.kachel].titel) + '</a></div>' : '');
+    $('#aufbau-tabelle').innerHTML = K.AUFBAU.map(a => '<tr><td>' + esc(a.name) + '</td><td>' + fmt(a[state.stufe] || a.e) + '</td><td>' + esc(a.vgl) + '</td></tr>').join('');
+  }
+  const waehleKnoten = id => { if (aById[id]) { aufbauWahl = id; renderAufbau(); } };
+  aufbauFig.addEventListener('click', e => { const g = e.target.closest('.knoten'); if (g) waehleKnoten(g.dataset.id); });
+  aufbauFig.addEventListener('keydown', e => { const g = e.target.closest('.knoten'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); waehleKnoten(g.dataset.id); const neu = aufbauFig.querySelector('.knoten[data-id="' + g.dataset.id + '"]'); if (neu) neu.focus(); } });
+
+  /* ---------- Glossar ---------- */
+  function renderGlossar() {
+    $('#g-gruppen').innerHTML = [['alle', 'Alle']].concat(Object.entries(K.GRUPPEN)).map(([id, name]) =>
+      '<button type="button" class="chip" data-g="' + id + '" aria-pressed="' + (gGruppe === id) + '">' + esc(name) + '</button>').join('');
+    const inp = $('#g-suche'); if (inp.value !== gSuche) inp.value = gSuche;
+    renderGlossarListe();
+  }
+  function renderGlossarListe() {
+    const q = gSuche.trim().toLowerCase();
+    let liste = K.GLOSSAR.filter(g => (gGruppe === 'alle' || g.g === gGruppe) && (!q || (g.b + ' ' + g.d + ' ' + (g.v || '')).toLowerCase().includes(q)));
+    if (gGruppe === 'alle') liste = liste.slice().sort((a, b) => a.b.localeCompare(b.b, 'de', { sensitivity: 'base' }));
+    $('#g-count').textContent = liste.length + (liste.length === 1 ? ' Begriff' : ' Begriffe');
+    $('#g-list').innerHTML = liste.map(g =>
+      '<div class="g-item" id="g-' + g.id + '"><dt>' + esc(g.b) + (gGruppe === 'alle' ? '<span class="g-gruppe">' + esc(K.GRUPPEN[g.g]) + '</span>' : '') + '</dt><dd>' + fmt(g.d) +
+      (state.stufe !== 'e' && g.v ? '<p class="gv">≈ Vergleich: ' + fmt(g.v) + '</p>' : '') +
+      (state.stufe === 'p' && g.p ? '<p class="gp">' + fmt(g.p) + '</p>' : '') +
+      ((gKacheln[g.id] || []).length ? '<p class="gk">' + gKacheln[g.id].slice(0, 3).map(k => '<a href="#k-' + k.id + '">→ ' + esc(k.titel) + '</a>').join('') + '</p>' : '') +
+      '</dd></div>').join('') || '<p class="muted">Kein Begriff gefunden.</p>';
+  }
+  $('#g-suche').addEventListener('input', e => { gSuche = e.target.value; renderGlossarListe(); });
+  $('#g-gruppen').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { gGruppe = b.dataset.g; renderGlossar(); } });
+
+  /* ---------- Dialoge ---------- */
+  const modal = $('#modal'), mCard = $('#modal-card');
+  let modalFokus = null;
+  const X = '<button type="button" class="icon-btn modal-x" data-modal-zu aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
+  function oeffneDialog(html) {
+    if (modal.hidden) modalFokus = document.activeElement;
+    mCard.innerHTML = X + html; modal.hidden = false; syncSchalter();
+    setTimeout(() => { const f = mCard.querySelector('[data-fokus]') || mCard.querySelector('h2'); if (f) { f.setAttribute('tabindex', '-1'); f.focus(); } }, 30);
+  }
+  function schliesseDialog() {
+    if (modal.hidden) return;
+    modal.hidden = true; mCard.innerHTML = '';
+    if (!state.intro) { state.intro = true; speichern(); }
+    if (modalFokus && modalFokus.focus && document.contains(modalFokus)) modalFokus.focus({ preventScroll: true });
+  }
+  function zeigeBegriff(id) {
+    const g = gById[id]; if (!g) return;
+    oeffneDialog('<h2 id="m-title">' + esc(g.b) + '</h2><p>' + fmt(g.d) + '</p>' +
+      (state.stufe !== 'e' && g.v ? '<p class="muted">≈ Vergleich: ' + fmt(g.v) + '</p>' : '') +
+      (state.stufe === 'p' && g.p ? '<pre class="code">' + esc(g.p) + '</pre>' : '') +
+      '<div class="modal-actions"><a class="btn btn-small" href="#glossar" data-glossar-ziel="' + g.id + '">Im Glossar zeigen</a><button type="button" class="btn btn-small btn-primary" data-modal-zu>Verstanden</button></div>');
+  }
+  const STUFEN_SCHALTER = '<div class="stufe" role="group" aria-label="Erklär-Stufe"><button type="button" data-stufe="e">Einfach</button><button type="button" data-stufe="t">Technik</button><button type="button" data-stufe="p">Profi</button></div>';
+  function zeigeIntro(i) {
+    const seiten = [
+      ['Willkommen bei der KI-Landkarte', '<p>Hier siehst du, wie Künstliche Intelligenz funktioniert: 7 Bereiche mit 46 Stationen, vom Grundprinzip bis zu KI-Agenten, die Werkzeuge benutzen.</p><p>Jede Station erklärt ein Thema in wenigen Sätzen, viele mit einer kleinen Mitmach-Demo.</p>'],
+      ['Wähle deine Erklär-Stufe', '<div style="margin-top:14px">' + STUFEN_SCHALTER + '</div><div class="stufen-info"><div><b>Einfach</b> – Vergleiche aus dem Alltag, keine Formeln.</div><div><b>Technik</b> – Vergleiche aus Elektro- und Automatisierungstechnik.</div><div><b>Profi</b> – Fachbegriffe, Formeln und Datenformate.</div></div><p class="muted">Du kannst jederzeit oben umschalten.</p>'],
+      ['Wo fange ich an?', '<p>Am besten mit der Tour „Die Reise einer Frage“. Sie zeigt in 9 Schritten, was passiert, wenn du eine KI etwas fragst.</p><p>Oder tippe einfach auf eine Station, die dich interessiert. Angesehene Stationen bekommen einen Haken.</p>']
+    ];
+    const [t, h] = seiten[i], letzt = i === seiten.length - 1;
+    oeffneDialog('<h2 id="m-title">' + t + '</h2>' + h +
+      '<div class="schritt-punkte" aria-hidden="true">' + seiten.map((_, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</div>' +
+      '<div class="modal-actions">' + (letzt
+        ? '<a class="btn btn-primary" href="#tour-alltag" data-modal-zu data-fokus>Tour starten</a><button type="button" class="btn" data-modal-zu>Karte erkunden</button>'
+        : '<button type="button" class="btn btn-primary" data-intro-seite="' + (i + 1) + '" data-fokus>Weiter</button><button type="button" class="btn" data-modal-zu>Überspringen</button>') + '</div>');
+  }
+  function zeigeMehr() {
+    const n = gesehenAnzahl();
+    oeffneDialog('<h2 id="m-title">Fortschritt und Einstellungen</h2><div class="einst">' +
+      '<div><h3>Fortschritt</h3><p><b>' + n + '</b> von ' + ANZAHL + ' Stationen angesehen.</p><div class="balken"><i style="width:' + (n / ANZAHL * 100) + '%"></i></div></div>' +
+      '<div><h3>Erklär-Stufe</h3>' + STUFEN_SCHALTER + '</div>' +
+      '<div><h3>Schriftgröße</h3><div class="seg" role="group" aria-label="Schriftgröße"><button type="button" data-schrift="1">Normal</button><button type="button" data-schrift="2">Groß</button><button type="button" data-schrift="3">Sehr groß</button></div></div>' +
+      '<div class="modal-actions" style="margin-top:0"><button type="button" class="btn btn-small" data-intro-seite="0">Einführung zeigen</button><button type="button" class="btn btn-small" data-reset>Fortschritt zurücksetzen</button></div>' +
+      '<div><h3>Über dieses Tool</h3><p class="muted">Version 1, Stand November 2026. Alle Demos sind vereinfachte Simulationen mit Beispielwerten; es läuft keine echte KI im Hintergrund, und das Tool sendet keine Daten. Stufe, Schriftgröße und Fortschritt merkt sich nur dein Browser.</p>' +
+      '<ul class="quellen"><li><a href="https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/" target="_blank" rel="noopener">MCP-Blog: MCP joins the Agentic AI Foundation</a></li>' +
+      '<li><a href="https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents" target="_blank" rel="noopener">Linux Foundation: Agent2Agent-Projekt</a></li>' +
+      '<li><a href="https://agentskills.io/home" target="_blank" rel="noopener">agentskills.io: Agent Skills</a></li>' +
+      '<li><a href="https://cloud.google.com/discover/agent-harness" target="_blank" rel="noopener">Google Cloud: What is an agent harness?</a></li></ul></div>' +
+      '</div>');
+  }
+
+  /* ---------- Navigation ---------- */
+  function zeigeAnsicht(v) {
+    const vorher = ansicht; ansicht = v;
+    ['karte', 'tour', 'aufbau', 'glossar'].forEach(x => { $('#v-' + x).hidden = x !== v; });
+    $$('[data-nav]').forEach(a => { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (v !== 'tour') stoppeSignal();
+    if (v === 'tour') renderTour();
+    if (v === 'aufbau') renderAufbau();
+    if (v === 'glossar') renderGlossar();
+    if (v === 'karte') zeichneRoute();
+    if (vorher !== v) window.scrollTo(0, 0);
+  }
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith('k-') && byId[h.slice(2)]) {
+      if (!$('#v-' + ansicht) || $('#v-' + ansicht).hidden) zeigeAnsicht(ansicht);
+      oeffnePanel(h.slice(2));
+      return;
+    }
+    schliessePanelIntern();
+    if (h === 'aufbau' || h === 'glossar') zeigeAnsicht(h);
+    else if (h === 'tour-alltag' || h === 'tour-technik') {
+      const v = h.slice(5);
+      if (v !== tourVar || ansicht !== 'tour') tourIdx = 0;
+      tourVar = v; zeigeAnsicht('tour');
+    }
+    else zeigeAnsicht('karte');
+  }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
+
+  /* ---------- Klicks und Tasten ---------- */
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="#k-"]');
+    if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      const id = link.getAttribute('href').slice(3);
+      if (!modal.hidden) schliesseDialog();
+      try {
+        if (link.hasAttribute('data-ersetzen') && offen) history.replaceState({ kiPanel: !!(history.state && history.state.kiPanel) }, '', '#k-' + id);
+        else history.pushState({ kiPanel: true }, '', '#k-' + id);
+        route();
+      } catch (err) { location.hash = '#k-' + id; }
+      return;
+    }
+    const t = e.target.closest('[data-stufe],[data-schrift],[data-mehr],[data-begriff],[data-intro-seite],[data-reset],[data-tour],[data-modal-zu],[data-glossar-ziel]');
+    if (!t) return;
+    if (t.dataset.stufe) setStufe(t.dataset.stufe);
+    else if (t.dataset.schrift) setSchrift(+t.dataset.schrift);
+    else if (t.hasAttribute('data-mehr')) zeigeMehr();
+    else if (t.dataset.begriff) zeigeBegriff(t.dataset.begriff);
+    else if (t.dataset.introSeite !== undefined) zeigeIntro(+t.dataset.introSeite);
+    else if (t.hasAttribute('data-reset')) {
+      if (t.dataset.sicher) { state.gesehen = []; speichern(); fortschritt(); zeigeMehr(); }
+      else { t.dataset.sicher = '1'; t.textContent = 'Wirklich zurücksetzen? Nochmal tippen'; }
+    }
+    else if (t.dataset.tour) { if (t.dataset.tour !== tourVar) location.hash = '#tour-' + t.dataset.tour; }
+    else if (t.dataset.glossarZiel) {
+      const id = t.dataset.glossarZiel; gGruppe = 'alle'; gSuche = ''; schliesseDialog();
+      if (ansicht === 'glossar' && !offen) renderGlossar();
+      setTimeout(() => { const el = $('#g-' + id); if (el) { el.scrollIntoView({ block: 'center' }); el.style.background = 'var(--glow)'; setTimeout(() => { el.style.background = ''; }, 1600); } }, 80);
+    }
+    else if (t.hasAttribute('data-modal-zu')) schliesseDialog();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (!modal.hidden) { schliesseDialog(); return; } if (offen) { schliessePanel(); return; } }
+    if (ansicht === 'tour' && !offen && modal.hidden && !/input|textarea|select/i.test(e.target.tagName)) {
+      if (e.key === 'ArrowRight') tourSchritt(1);
+      if (e.key === 'ArrowLeft') tourSchritt(-1);
+    }
+  });
+
+  /* ---------- Start ---------- */
+  document.documentElement.dataset.schrift = String(state.schrift);
+  renderKarte();
+  syncSchalter();
+  fortschritt();
+  route();
+  const ro = new ResizeObserver(() => {
+    if (ansicht === 'karte') zeichneRoute();
+    if (ansicht === 'tour') zeichneTour();
+    if (ansicht === 'aufbau') zeichneAufbau(aufbauFig, { wahl: aufbauWahl, interaktiv: true });
+  });
+  [routeFig, tourFig, aufbauFig].forEach(f => ro.observe(f));
+  if (!state.intro) zeigeIntro(0);
+}
+
+</script>
+</body>
+</html>
