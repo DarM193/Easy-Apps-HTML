@@ -144,6 +144,14 @@ body{background:var(--bg)}header.app-bar{background:var(--card);-webkit-backdrop
 <div style="margin-top:6px">Status: <b id="stState">nicht verbunden</b></div>
 <div class="btns"><button class="p" id="bConn">Verbinden</button><button id="bDisc" disabled>Trennen</button><button id="bStat" disabled>Status abfragen</button></div>
 <div id="stOut"></div></div>
+<div class="card" id="btHelp" hidden><h2>Kein Drucker in der Liste?</h2>
+<ol style="margin:8px 0 0;padding-left:22px;line-height:1.5">
+<li>Bluetooth am Gerät und den Drucker einschalten.</li>
+<li id="btLi">Auf „Bluetooth freigeben“ tippen und die Frage nach <b>Geräten in der Nähe</b> zulassen. Danach die Suche mit „Abbrechen“ schließen.</li>
+<li>Prüfen, ob der Drucker in den Bluetooth-Einstellungen gekoppelt ist.</li>
+<li>Noch einmal auf „Verbinden“ tippen.</li></ol>
+<div class="btns"><button class="p" id="bPerm">Bluetooth freigeben</button></div>
+<div id="btMsg" role="status" style="margin-top:10px"></div></div>
 <div class="card"><h2>Umgebung</h2><ul id="envL"></ul></div>
 <div class="card"><h2>Protokoll</h2><div id="log"></div><div class="btns"><button id="bCopy">Kopieren</button></div></div>
 </section>
@@ -2473,7 +2481,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>String(n).replace('.',',');
 const snap=v=>Math.round(v*2)/2;
-const APP_VERSION='2.1.0';
+const APP_VERSION='2.2.0';
 let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
 function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').hidden=false}
 function closeSheet(){$('#sheet').hidden=true;$('#sheetBody').innerHTML=''}
@@ -2981,9 +2989,9 @@ async function connect(){
   if(!('serial' in navigator)){log('navigator.serial fehlt – Web Serial nicht verfügbar.','bad');return}
   try{
     port=await navigator.serial.requestPort();await port.open({baudRate:9600});
-    writer=port.writable.getWriter();readLoop();setConn(true);log('Verbunden.','ok');
+    writer=port.writable.getWriter();readLoop();setConn(true);$('#btHelp').hidden=true;log('Verbunden.','ok');
     setTimeout(()=>doStatus().catch(()=>{}),300);
-  }catch(e){log('Verbinden fehlgeschlagen: '+e.name+' – '+e.message,'bad');setConn(false)}
+  }catch(e){log('Verbinden fehlgeschlagen: '+e.name+' – '+e.message,'bad');setConn(false);$('#btHelp').hidden=false}
 }
 async function disconnect(){
   try{if(writer){writer.releaseLock();writer=null}if(port){await port.close();port=null}}catch(e){log('Trennen: '+e.message,'bad')}
@@ -3014,6 +3022,16 @@ async function doStatus(){
   $('#stOut').textContent='Bandbreite: '+(TAPE[s.width]?TAPE[s.width][2]:s.width)+' mm\nBandtyp: '+med+'\nFehler: '+(s.errs.join(', ')||'keine');
   return s;
 }
+/* Die Druckerliste fragt nicht nach der Android-Berechtigung „Geräte in der Nähe“. Eine normale Bluetooth-Suche bringt Chrome dazu. */
+const ANDROID=/Android/.test(navigator.userAgent);
+if(!ANDROID||!navigator.bluetooth){$('#bPerm').parentElement.style.display='none';$('#btLi').hidden=true}
+async function btFreigabe(){
+  const m=$('#btMsg');m.textContent='';
+  try{await navigator.bluetooth.requestDevice({acceptAllDevices:true});log('Bluetooth-Suche: Gerät gewählt.')}
+  catch(e){log('Bluetooth-Suche: '+e.name+' – '+e.message,e.name==='NotFoundError'?'':'bad')}
+  m.textContent='Suche beendet. Tippe jetzt oben auf „Verbinden“.';
+}
+$('#bPerm').onclick=btFreigabe;
 $('#bConn').onclick=connect;$('#bDisc').onclick=disconnect;
 $('#bStat').onclick=()=>doStatus().catch(e=>{log('Status: '+e.message,'bad');$('#stOut').textContent='Keine Antwort ('+e.message+')'});
 $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#log').innerText);log('Kopiert.')}catch(e){log('Kopieren nicht möglich: '+e.message,'bad')}};
@@ -3111,7 +3129,7 @@ setConn(false);S.view='vPrint';setCsv(S.csv.text,true);buildPrint();
 <script>
 /* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
 (() => {
-  const A = {"id": "etikettendruck", "v": "2.1.0", "at": "header h1", "farbe": "#5b4bd6"};
+  const A = {"id": "etikettendruck", "v": "2.2.0", "at": "header h1", "farbe": "#5b4bd6"};
   const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
   const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
   kopf.id = 'app-kopf'; host.id = 'app-version';
