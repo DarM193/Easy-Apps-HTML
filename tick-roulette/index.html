@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Vorschau beim Teilen -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Meine Apps">
+<meta property="og:title" content="Tick-Roulette">
+<meta property="og:description" content="Partyspiel: Jeder bekommt geheim einen Tick und macht ihn unauffällig. Wer durchschaut wen?">
+<meta property="og:url" content="https://darm193.github.io/Easy-Apps-HTML/tick-roulette/">
+<meta property="og:image" content="https://darm193.github.io/Easy-Apps-HTML/vorschau/teilen-tick-roulette.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /Vorschau -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Partyspiel: Jeder bekommt geheim einen Tick und macht ihn unauffällig. Wer durchschaut wen?">
+<meta name="theme-color" content="#c81e50">
+<title>Tick-Roulette</title>
+<style>
+:root{--app:#c81e50;--bg:#f4f5f7;--card:#fff;--ink:#1c1e21;--mut:#4f5762;--line:#d9dce1;--rand:#79828e;--c:var(--app);--ton:#fbe6ec;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1e2126;--ink:#eceef1;--mut:#b3bac4;--line:#363b44;--rand:#8b94a1;--c:#ff9db5;--ton:#3a1f29;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+h2{font-size:1.5rem;line-height:1.25;margin:0}
+h2:focus{outline:none}
+p{margin:0}.mut{color:var(--mut)}
+button,input{font:inherit;color:inherit}
+button{min-height:52px;padding:8px 16px;border:2px solid var(--rand);border-radius:10px;background:var(--card);font-weight:650;line-height:1.25;cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--bg)}button:active{transform:translateY(2px)}
+button:disabled{opacity:.55;cursor:default;transform:none}
+button.pri{background:var(--app);border-color:var(--app);color:#fff}
+.voll{width:100%;min-height:60px;font-size:1.1rem}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+.app-bar{display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+main{max-width:560px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.card{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;min-height:52px;padding:0 14px;border:2px solid var(--rand);border-radius:10px;background:var(--bg)}
+ol,ul{list-style:none;margin:0;padding:0}
+.liste li{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;border-top:1px solid var(--line)}
+.liste li:first-child{border:0}
+.liste b{flex:1;min-width:0}
+.liste button{min-height:46px;padding:4px 12px;font-size:1rem}
+.liste .platz{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--ton);font-weight:750}
+.tick{padding:26px 18px;border-radius:12px;background:var(--ton);font-size:1.7rem;font-weight:800;line-height:1.25;text-align:center;text-wrap:balance}
+.schritt{color:var(--c);font-weight:700}
+.wahl{display:grid;gap:10px}
+summary{min-height:48px;padding:10px 0;font-weight:650;cursor:pointer}
+details ol{list-style:decimal;padding-left:24px}details li{margin:6px 0}
+</style>
+</head>
+<body>
+<header class="app-bar"><h1>Tick-Roulette</h1></header>
+<main id="v"></main>
+<script>
+"use strict";
+const APP_VERSION="1.0.0";
+/* „Dir“ am Anfang wird bei der Auflösung zu „Sich“ */
+const TICKS=["Immer wieder zwinkern","Dir ständig ans Ohr fassen","Dich vor jedem Satz räuspern","Jeden Satz mit „oder so“ beenden","Regelmäßig die Nase rümpfen","Mit den Fingern trommeln","Ab und zu mit den Schultern zucken","Nach jedem Satz nicken","Dir durch die Haare fahren","Zwischendurch leise „pling“ sagen","Die Augenbrauen hochziehen","Mit dem Fuß wippen","Vor dem Antworten ans Kinn tippen","Ab und zu kurz pfeifen","Dein letztes Wort im Satz wiederholen","Dir die Hände reiben","Zwischendurch die Backen aufblasen","Eine unsichtbare Brille zurechtrücken","Beim Lachen klatschen","Plötzlich kurz in die Ferne starren",
+"Jede Antwort mit „Also“ beginnen","Den Kopf schief legen, wenn jemand redet","Dir am Ellbogen kratzen","Vor jedem Schluck zweimal auf den Tisch klopfen","Unsichtbare Krümel wegwischen","Beim Zuhören „mhm, mhm“ machen","Oft auf eine Uhr schauen, auch wenn keine da ist","Die Arme verschränken und wieder lösen","Jemanden mitten im Satz mit Namen ansprechen","Beim Reden mit der Hand Kreise malen","Kurz mit der Zunge schnalzen","Dir über die Augenbraue streichen","Fragen erst wiederholen, dann antworten","Nach jedem Schluck zufrieden seufzen","Ab und zu „interessant“ murmeln","Beim Reden mit dem Finger nach oben zeigen","Am Ärmel zupfen","Dich im Sitzen immer wieder gerade hinsetzen","Den Daumen hochhalten, wenn dir etwas gefällt","Ganz leise eine Melodie summen"];
+const er=t=>t.replace(/^Dir /,"Sich ").replace(/^Dich /,"Sich ").replace("Dein letztes","Das letzte").replace("wenn dir etwas gefällt","wenn etwas gefällt");
+const v=document.getElementById("v"),MAX=20;
+let S={p:[],phase:"start",dran:0,alt:[]};
+try{
+  const a=JSON.parse(localStorage.getItem("tick-roulette")||"null");
+  if(a&&Array.isArray(a.p))S={p:a.p.filter(x=>x&&typeof x.n==="string"&&x.n).slice(0,MAX).map(x=>({n:x.n.slice(0,20),pts:+x.pts||0,tick:TICKS.includes(x.tick)?x.tick:""})),phase:String(a.phase),dran:+a.dran||0,alt:Array.isArray(a.alt)?a.alt.filter(t=>TICKS.includes(t)):[]};
+  else S.p=(JSON.parse(localStorage.getItem("tickNames"))||[]).filter(n=>typeof n==="string"&&n).slice(0,MAX).map(n=>({n,pts:0,tick:""}));
+}catch(e){}
+const sichern=()=>{try{localStorage.setItem("tick-roulette",JSON.stringify(S))}catch(e){}};
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclick=fn;return b}
+function karte(...n){const c=el("section","","card");c.append(...n);return c}
+function titel(t){const h=el("h2",t);h.tabIndex=-1;return h}
+function zeige(phase,...n){geheim=false;S.phase=phase;sichern();v.replaceChildren(...n);scrollTo(0,0);const h=v.querySelector("h2");if(h&&gestartet)h.focus({preventScroll:true})}
+const punkte=n=>n===1?"1 Punkt":n+" Punkte";
+let geheim=false,gestartet=false;
+
+function start(fokus){
+  const f=el("form"),i=el("input"),m=el("p","","mut");i.placeholder="Name";i.maxLength=20;i.autocomplete="off";i.enterKeyHint="done";i.setAttribute("aria-label","Name");m.setAttribute("role","status");m.hidden=true;
+  const dazu=el("button","Dazu");f.append(i,dazu);
+  f.onsubmit=e=>{e.preventDefault();const n=i.value.trim();if(!n)return;
+    const x=S.p.some(p=>p.n.toLowerCase()===n.toLowerCase())?n+" gibt es schon. Nimm einen Spitznamen.":S.p.length>=MAX?"Mehr als "+MAX+" Personen gehen nicht.":"";
+    if(x){m.textContent=x;m.hidden=false;return}S.p.push({n,pts:0,tick:""});start(true)};
+  const l=el("ul","","liste");S.p.forEach((p,k)=>{const li=el("li"),x=btn("Entfernen",()=>{S.p.splice(k,1);start()});x.setAttribute("aria-label",p.n+" entfernen");li.append(el("b",p.n+(p.pts?" · "+punkte(p.pts):"")),x);l.append(li)});
+  const fehlt=2-S.p.length,go=btn(fehlt>0?(fehlt===2?"Trage mindestens 2 Namen ein":"Noch ein Name fehlt"):"Ticks geheim verteilen",verteilen,"pri voll");go.disabled=fehlt>0;
+  const d=el("details","","card");d.append(el("summary","So geht das Spiel"));const o=el("ol");["Das Handy geht reihum. Jeder sieht nur seinen eigenen Tick.","Unterhaltet euch ganz normal. Jeder macht seinen Tick immer wieder, aber möglichst unauffällig.","Nach etwa 10 bis 15 Minuten ratet ihr reihum, wer welchen Tick hatte.","Wer richtig rät, bekommt einen Punkt. Errät es niemand, geht der Punkt an die Person mit dem Tick."].forEach(t=>o.append(el("li",t)));d.append(o);d.style.display="block";d.style.paddingBlock="6px";
+  const k=karte(titel("Wer spielt mit?"),el("p","Jeder bekommt geheim einen Tick und macht ihn unauffällig. Wer durchschaut wen? Am lustigsten ab 4 Personen."),f,m);if(S.p.length)k.append(l);k.append(go);
+  if(S.p.some(p=>p.pts))k.append(btn("Punkte auf null setzen",()=>{S.p.forEach(p=>p.pts=0);start()}));
+  zeige("start",k,d);if(fokus)i.focus();
+}
+function verteilen(){
+  // erst alle Ticks durchspielen, bevor sich etwas wiederholt
+  let pool=TICKS.filter(t=>!S.alt.includes(t));if(pool.length<S.p.length){S.alt=S.p.map(p=>p.tick).filter(Boolean);pool=TICKS.filter(t=>!S.alt.includes(t));if(pool.length<S.p.length)pool=[...TICKS]}
+  S.p.forEach(p=>{p.tick=pool.splice(Math.random()*pool.length|0,1)[0];S.alt.push(p.tick)});S.dran=0;weitergeben();
+}
+function weitergeben(){
+  const p=S.p[S.dran];
+  zeige("weiter",karte(el("p","Person "+(S.dran+1)+" von "+S.p.length,"schritt"),titel("Gib das Handy an "+p.n),el("p","Alle anderen schauen jetzt weg!"),btn("Ich bin "+p.n+": Tick zeigen",()=>tickZeigen(p,"weiter",()=>{++S.dran<S.p.length?weitergeben():runde()}),"pri voll")));
+}
+function tickZeigen(p,phase,fertig){
+  zeige(phase,karte(titel(p.n+", das ist dein Tick:"),el("p",p.tick,"tick"),el("p","Mach ihn immer wieder, aber nicht zu auffällig.","mut"),btn("Gemerkt, verstecken",fertig,"pri voll")));geheim=true;
+}
+function runde(){
+  zeige("runde",karte(titel("Die Runde läuft"),el("p","Unterhaltet euch und beobachtet einander. Ein guter Zeitpunkt zum Raten ist nach 10 bis 15 Minuten."),btn("Jetzt raten",()=>{S.dran=0;raten()},"pri voll"),btn("Ich habe meinen Tick vergessen",vergessen)));
+}
+function vergessen(){
+  const w=el("div","","wahl");S.p.forEach(p=>w.append(btn(p.n,()=>tickZeigen(p,"runde",runde))));
+  zeige("runde",karte(titel("Wer bist du?"),el("p","Tippe nur auf deinen eigenen Namen. Die anderen schauen weg."),w,btn("Zurück",runde)));
+}
+function raten(){
+  const p=S.p[S.dran];
+  zeige("raten",karte(el("p","Person "+(S.dran+1)+" von "+S.p.length,"schritt"),titel("Welchen Tick hatte "+p.n+"?"),el("p","Ratet laut. Erst wenn alle geraten haben, wird aufgelöst."),btn("Auflösen",aufloesen,"pri voll")));
+}
+function aufloesen(){
+  const p=S.p[S.dran],punkt=o=>()=>{o.pts++;++S.dran<S.p.length?raten():stand()},w=el("div","","wahl");
+  S.p.filter(o=>o!==p).forEach(o=>w.append(btn(o.n,punkt(o))));w.append(btn("Niemand, Punkt für "+p.n,punkt(p)));
+  zeige("aufloesen",karte(titel("Das war der Tick von "+p.n+":"),el("p",er(p.tick),"tick"),el("p","Wer hat es zuerst erraten?","schritt"),w));
+}
+function stand(){
+  const l=el("ol","","liste"),r=[...S.p].sort((a,b)=>b.pts-a.pts),top=r.filter(p=>p.pts===r[0].pts);
+  r.forEach(p=>{const li=el("li");li.append(el("span",(1+r.filter(x=>x.pts>p.pts).length)+".","platz"),el("b",p.n),el("span",punkte(p.pts)));l.append(li)});
+  zeige("stand",karte(titel(top.length>1?"Gleichstand an der Spitze!":top[0].n+" liegt vorn!"),l,btn("Nächste Runde",verteilen,"pri voll"),btn("Spieler ändern",()=>start())));
+}
+/* Bildschirm aus oder App gewechselt: geheimen Tick sofort verdecken */
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&geheim)S.phase==="weiter"?weitergeben():runde()});
+
+const dabei=S.p.length>1&&S.p.every(p=>p.tick)&&S.dran<S.p.length;
+({weiter:dabei&&weitergeben,runde:dabei&&runde,raten:dabei&&raten,aufloesen:dabei&&aufloesen,stand:S.p.length>1&&stand}[S.phase]||start)();gestartet=true;
+</script>
+<script>
+/* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
+(() => {
+  const A = {"id": "tick-roulette", "v": "1.0.0", "at": "header h1", "farbe": "#c81e50"};
+  const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
+  const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
+  kopf.id = 'app-kopf'; host.id = 'app-version';
+  const st = document.createElement('style');
+  st.textContent = `#app-kopf{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin:0 auto 0 0}#app-kopf>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#app-kopf h1{font:700 19px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;margin:0;padding:0;white-space:nowrap;flex:none}
+#app-home{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:${A.farbe || '#0000'};color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+#app-home:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}#app-home svg{width:22px!important;height:22px!important;color:#fff!important;display:block!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app-version{display:block;line-height:1}@media print{#app-home,#app-version{display:none!important}}`;
+  document.head.append(st);
+  at.before(kopf); col.append(at, host);
+  /* Der Haus-Knopf erscheint nur dort, wo es die Übersicht auch gibt, nicht in einer einzeln gespeicherten Datei */
+  if (A.id !== 'uebersicht' && location.protocol !== 'file:' && new RegExp('/' + A.id + '/(index\\.html)?$').test(location.pathname)) {
+    const h = document.createElement('a'); h.id = 'app-home'; h.href = '../'; h.title = 'Alle Apps'; h.setAttribute('aria-label', 'Zurück zu allen Apps');
+    h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg>'; kopf.append(h);
+  }
+  kopf.append(col);
+  const r = host.attachShadow({ mode: 'open' });
+  r.innerHTML = `<style>button{all:unset;position:relative;box-sizing:border-box;cursor:pointer;font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;opacity:.75;white-space:nowrap}
+button::after{content:"";position:absolute;inset:-4px -10px -10px}button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px;border-radius:4px}
+button.neu{opacity:1;background:#1a7f45;color:#fff;font-weight:600;border-radius:7px;padding:4px 9px;margin-top:3px}</style><button type="button" aria-live="polite"></button>`;
+  const b = r.querySelector('button');
+  const newer = (a, c) => { const x = a.split('.').map(Number), y = c.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+  let neu = '', busy = false, geladen = false;
+  const zeig = (t, titel, gruen) => { b.textContent = t; b.title = titel; b.className = gruen ? 'neu' : ''; host.className = gruen ? 'app-neu' : '' };
+  async function pruefe() {
+    busy = true; zeig('v' + A.v + ' …', 'Neueste Version wird geprüft');
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    try {
+      const a = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      const v = a.ok && (await a.json())[A.id]; if (!/^\d+(\.\d+)*$/.test(v || '')) throw 0;
+      neu = newer(v, A.v) ? v : '';
+      if (neu) zeig('Update ' + neu, 'Neue Version laden', true); else zeig('v' + A.v + ' ✓ aktuell', 'Antippen, um erneut zu prüfen');
+    } catch { zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    clearTimeout(t); busy = false;
+  }
+  async function lade() {
+    busy = true; zeig('Update wird geladen …', '', true);
+    try {
+      const a = await fetch(web ? location.pathname : RAW + (A.id === 'uebersicht' ? '' : A.id + '/') + 'index.html?t=' + Date.now(), { cache: 'reload' }); if (!a.ok) throw 0;
+      const s = await a.text(), v = (s.match(new RegExp('"id": "' + A.id + '", "v": "([\\d.]+)"')) || [])[1];
+      if (!v || !newer(v, A.v)) { zeig('Update gleich bereit, nochmal tippen', 'GitHub veröffentlicht die neue Version gerade', true); busy = false; return }
+      if (web) { geladen = true; zeig('Update geladen: Seite neu laden', 'Seite neu laden', true) }
+      else {
+        const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([s], { type: 'text/html' })); l.download = A.id + '.html'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+        zeig('Neue Datei geladen: diese öffnen', 'Die neue Datei ersetzt die alte', true);
+      }
+    } catch { neu = ''; zeig('Repo nicht erreichbar', 'Antippen, um erneut zu prüfen') }
+    busy = false;
+  }
+  b.onclick = () => { if (busy) return; if (geladen) return location.search || location.hash ? location.replace(location.pathname) : location.reload(); neu ? lade() : pruefe() };
+  for (const e of ['keydown', 'keyup', 'pointerdown']) host.addEventListener(e, ev => ev.stopPropagation());
+  pruefe();
+})();
+</script>
+</body>
+</html>
