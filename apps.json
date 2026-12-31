@@ -9,8 +9,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "5380ec23bd55",
-   "bild": "f2ebdee8",
-   "kat": "musik"
+   "bild": "f2ebdee8"
   },
   {
    "id": "sng-editor",
@@ -21,8 +20,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "3a1741efac58",
-   "bild": "ce0ae2c4",
-   "kat": "musik"
+   "bild": "ce0ae2c4"
   },
   {
    "id": "lichtpult",
@@ -33,8 +31,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "295faab459b0",
-   "bild": "491ba268",
-   "kat": "musik"
+   "bild": "491ba268"
   },
   {
    "id": "foto-simulator",
@@ -45,8 +42,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "c67a6ce741ec",
-   "bild": "32a5e122",
-   "kat": "wissen"
+   "bild": "32a5e122"
   },
   {
    "id": "meine-bibliothek",
@@ -57,8 +53,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "ab3165929046",
-   "bild": "e1e5eb0c",
-   "kat": "wissen"
+   "bild": "e1e5eb0c"
   },
   {
    "id": "personen-karteikarten",
@@ -69,8 +64,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "a5a9a0829592",
-   "bild": "b8079668",
-   "kat": "wissen"
+   "bild": "b8079668"
   },
   {
    "id": "stammbaum-editor",
@@ -81,8 +75,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "7f3feb834f23",
-   "bild": "c088bb59",
-   "kat": "spiele"
+   "bild": "c088bb59"
   },
   {
    "id": "raumaufmass",
@@ -93,8 +86,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "cfe6279db2d6",
-   "bild": "9dea3900",
-   "kat": "technik"
+   "bild": "9dea3900"
   },
   {
    "id": "etikettendruck",
@@ -105,8 +97,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "39e0c32792f9",
-   "bild": "7f024402",
-   "kat": "technik"
+   "bild": "7f024402"
   },
   {
    "id": "mifare-editor",
@@ -117,8 +108,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "a0bb2729f972",
-   "bild": "396becc6",
-   "kat": "technik"
+   "bild": "396becc6"
   },
   {
    "id": "ki-landkarte",
@@ -129,8 +119,7 @@
    "auto": false,
    "seit": "2026-12-27",
    "hash": "415375d71b0e",
-   "bild": "2630e28d",
-   "kat": "wissen"
+   "bild": "2630e28d"
   },
   {
    "id": "tick-roulette",
@@ -141,8 +130,7 @@
    "auto": false,
    "seit": "2026-12-31",
    "hash": "10be31806e4e",
-   "bild": "971fed2d",
-   "kat": "spiele"
+   "bild": "971fed2d"
   },
   {
    "id": "melodie-faenger",
@@ -153,8 +141,7 @@
    "auto": false,
    "seit": "2026-12-31",
    "hash": "c4d88d724594",
-   "bild": "1e01a704",
-   "kat": "musik"
+   "bild": "1e01a704"
   }
  ]
 }
