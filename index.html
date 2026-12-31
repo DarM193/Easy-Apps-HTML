@@ -28,16 +28,30 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-#row{--w:min(76vw,360px,calc((100dvh - 300px)*.68));flex:1;min-height:0;position:relative;z-index:0;list-style:none;margin:0;padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+#row{--w:min(76vw,360px,calc((100dvh - 344px)*.68));flex:1;min-height:0;position:relative;z-index:0;list-style:none;margin:0;padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 #row.zieht{cursor:grabbing}
 #row li{position:absolute;left:50%;top:50%;width:var(--w);margin-left:calc(var(--w)/-2);will-change:transform}
 .card{display:block;border-radius:22px;-webkit-touch-callout:none}
 .in{position:relative;display:block;border-radius:22px;overflow:hidden;background:#fff;color:#14181f;box-shadow:0 30px 50px -18px #000b}
+.vorwahl #row,.vorwahl #info,.vorwahl #dock,.vorwahl .go,.vorwahl #wo{display:none!important}
+#zurKat{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px;border:2px solid #ffffff80;border-radius:12px;background:#0003;font-weight:700}
+#zurKat svg{width:20px;height:20px;fill:currentColor}
+#wo{margin:8px 16px 0;text-align:center;font-size:20px;line-height:1.3;outline:none}
+#kat{flex:1;min-height:0;overflow-y:auto;padding:22px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#kat h2{max-width:760px;margin:0 auto 16px;font-size:25px;line-height:1.2;outline:none}
+#kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:0 auto}
+.kachel{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:clamp(178px,27dvh,230px);padding:16px;border:2px solid #ffffff59;border-radius:20px;background:var(--k);color:#fff;text-align:left;box-shadow:0 14px 26px -12px #000a;transition:transform .1s}
+.kachel:hover{border-color:#fff}.kachel:active{transform:scale(.97)}
+.kachel>svg{width:46px;height:46px;margin-bottom:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kachel b{margin-top:10px;font-size:20px;line-height:1.2;hyphens:auto}.kachel span{font-size:16px}
+.kachel.alle{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:72px;background:#ffffff1f}.kachel.alle svg{width:32px;height:32px;margin:0}.kachel.alle b{margin:0;flex:1}
+@media(min-width:760px){.kachel b{font-size:23px}}
+@media(min-width:560px) and (max-height:560px){#kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}.kachel{min-height:150px;padding:12px}.kachel b{font-size:18px}#kat{padding-top:12px}}
 /* Alle Karten schweben immer, jede etwas versetzt. So gibt es beim Wechsel nichts, was springt. */
 .in{animation:schweben 4.5s ease-in-out infinite alternate}
 .sh{position:absolute;inset:0;background:#0b0f16;opacity:0;pointer-events:none}
 @keyframes schweben{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
-.name{display:flex;align-items:center;gap:11px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.15}
+.name{display:flex;align-items:center;gap:11px;padding:12px 14px;font-weight:700;font-size:min(18px,calc(var(--w)*.074));line-height:1.15}
 .ic{flex:none;display:grid;place-items:center;border-radius:11px;color:#fff;width:40px;height:40px}
 .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .in img{display:block;width:100%;height:auto;aspect-ratio:412/560;object-fit:cover;object-position:top;background:#dde2e8}
@@ -49,16 +63,18 @@ nav::-webkit-scrollbar{display:none}nav::before,nav::after{content:"";margin:aut
 nav button{flex:none;border:0;padding:2px;background:none;border-radius:14px;opacity:.65;transition:opacity .3s,transform .3s}
 nav button .ic{width:42px;height:42px;box-shadow:0 0 0 1px #ffffff40}
 nav button[aria-current]{opacity:1;transform:translateY(-4px)}nav button[aria-current] .ic{box-shadow:0 0 0 2px #fff}
-[hidden]{display:none!important}.neu{margin-left:auto;background:#14181f;color:#fff;font-size:13px;border-radius:99px;padding:3px 10px}
+[hidden]{display:none!important}.neu{position:absolute;right:10px;bottom:10px;z-index:1;border:2px solid #fff;white-space:nowrap;background:#14181f;color:#fff;font-size:13px;border-radius:99px;padding:3px 10px}
 #toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);z-index:200;background:#fff;color:#14181f;border:0;border-radius:99px;padding:12px 20px;font-weight:700;box-shadow:0 10px 30px #0008;max-width:calc(100vw - 32px)}
 .go{position:fixed;top:calc(50% - 80px);width:52px;height:52px;border-radius:50%;border:0;background:#ffffff2e;display:none;place-items:center;z-index:2}
 .go svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #prev{left:24px}#next{right:24px}
 @media(hover:hover) and (min-width:760px){.go{display:grid}}
-@media(max-height:560px){#row{--w:min(40vw,calc((100dvh - 190px)*.68))}.name{font-size:12px;gap:6px;padding:7px 8px;overflow-wrap:anywhere}.name .ic{width:26px;height:26px;border-radius:7px}.name .ic svg{width:16px;height:16px}#info p{display:none}#info{min-height:0;padding-block:0 6px}nav{display:none}}
+@media(max-height:560px){#row{--w:min(40vw,calc((100dvh - 190px)*.68))}.name{font-size:12px;gap:6px;padding:7px 8px;overflow-wrap:anywhere}.name .ic{width:26px;height:26px;border-radius:7px}.name .ic svg{width:16px;height:16px}#wo{display:none}#info p{display:none}#info{min-height:0;padding-block:0 6px}nav{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>Meine Apps</h1></header>
+<header><h1>Meine Apps</h1><button id="zurKat" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Kategorien</button></header>
+<main id="kat" hidden><h2 id="katT" tabindex="-1">Was möchtest du machen?</h2><div id="kacheln"></div></main>
+<h2 id="wo" tabindex="-1"></h2>
 <ul id="row" aria-label="Apps, seitlich wischen"></ul>
 <div id="info"><p id="txt" aria-live="polite"></p><a id="open" href="#">Öffnen</a></div>
 <nav id="dock" aria-label="Direkt zu einer App"></nav>
@@ -69,26 +85,33 @@ nav button[aria-current]{opacity:1;transform:translateY(-4px)}nav button[aria-cu
 <script>
 {
 /* Die Liste steht in apps.json. Das Programm .github/uebersicht.py ergänzt sie bei jedem Upload und macht die Bilder. */
-const RAW='https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/',LIST='uebersicht-liste';let APPS=[],sig='';
+const RAW='https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/',LIST='uebersicht-liste-2',KATKEY='uebersicht-kategorie';let ALLE=[],APPS=[],sig='',kat=null,loop=true;
+/* Kategorien: Kennung, Name, Kurztext, Farbe, Symbol. Welche App wohin gehört, steht als "kat" in apps.json. */
+const KAT=[['musik','Musik und Bühne','#a03070','M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
+ ['technik','Technik und Werkstatt','#2f6496','M14.500 6.500a4.500 4.500 0 0 0-6 5.600L3 17.600 6.400 21l5.500-5.500a4.500 4.500 0 0 0 5.600-6L14.500 12 12 9.500z'],
+ ['wissen','Lernen und Wissen','#2a6b50','M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14'],
+ ['spiele','Spiele und Familie','#b04a12','M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01'],
+ ['alle','Alle Apps','#17324d','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']];
 const $=i=>document.getElementById(i),row=$('row'),KEY='uebersicht-app',still=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* Nur saubere Einträge übernehmen */
-const read=j=>(Array.isArray(j?.apps)?j.apps:[]).filter(a=>a&&/^[A-Za-z0-9][\w-]*$/.test(a.id)).map(a=>[a.id,a.name||a.id,a.text||'',/^#[0-9a-f]{6}$/i.test(a.farbe)?a.farbe:'#3c5a78',/^[\w ,.\-]+$/.test(a.symbol)?a.symbol:'M4 4h16v16H4z',a.bild||'',a.seit||'',!!a.auto]);
+const read=j=>(Array.isArray(j?.apps)?j.apps:[]).filter(a=>a&&/^[A-Za-z0-9][\w-]*$/.test(a.id)).map(a=>[a.id,a.name||a.id,a.text||'',/^#[0-9a-f]{6}$/i.test(a.farbe)?a.farbe:'#3c5a78',/^[\w ,.\-]+$/.test(a.symbol)?a.symbol:'M4 4h16v16H4z',a.bild||'',a.seit||'',!!a.auto,KAT.some(k=>k[0]===a.kat)?a.kat:'technik']);
 const ic=a=>`<span class="ic" style="background:${a[3]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${a[4]}"/></svg></span>`;
-const fresh=a=>a[7]&&Date.now()-new Date(a[6]+'T00:00')<14*864e5;
+/* Der erste Schwung vom 27.12.2026 gilt nicht als neu */
+const fresh=a=>a[6]>'2026-12-27'&&Date.now()-new Date(a[6]+'T00:00')<14*864e5;
 let li=[],cards=[],dock=[],cur=-1;
 /* Bilder kommen direkt aus dem Repo, denn dort sind neue sofort da; sonst von dieser Seite */
 function build(list){
- APPS=list;row.innerHTML=APPS.map((a,i)=>`<li><a class="card" href="${a[0]}/" draggable="false"><span class="in"><span class="name">${ic(a)}<span>${esc(a[1])}</span>${fresh(a)?'<b class="neu">Neu</b>':''}</span><img src="${RAW}vorschau/${a[0]}.webp?v=${esc(a[5])}" data-l="vorschau/${a[0]}.webp" alt="" width="412" height="560" draggable="false"${i>2&&i<list.length-2?' loading="lazy"':''}><span class="sh"></span></span></a></li>`).join('');
+ APPS=list;loop=list.length>4;row.innerHTML=APPS.map((a,i)=>`<li><a class="card" href="${a[0]}/" draggable="false"><span class="in"><span class="name">${ic(a)}<span>${esc(a[1])}</span>${fresh(a)?'<b class="neu">Neu</b>':''}</span><img src="${RAW}vorschau/${a[0]}.webp?v=${esc(a[5])}" data-l="vorschau/${a[0]}.webp" alt="" width="412" height="560" draggable="false"${i>2&&i<list.length-2?' loading="lazy"':''}><span class="sh"></span></span></a></li>`).join('');
  row.querySelectorAll('img').forEach(m=>m.onerror=()=>{m.onerror=()=>{m.style.visibility='hidden'};m.src=m.dataset.l});
  $('dock').innerHTML=APPS.map(a=>`<button type="button" title="${esc(a[1])}" aria-label="${esc(a[1])}">${ic(a)}</button>`).join('');
  li=[...row.children];cards=li.map((l,i)=>{const c=l.firstChild,n=c.firstChild;n.style.animationDelay=-i*1.7+'s';return{a:c,sh:n.lastChild}});dock=[...$('dock').children];cur=-1;
 }
-/* pos läuft endlos weiter (…, -1, 0, 1, …); wrap() macht daraus den kürzesten Abstand im Kreis */
+/* Ab 5 Karten läuft pos endlos weiter (…, -1, 0, 1, …) und wrap() macht daraus den kürzesten Abstand im Kreis. Bei weniger Karten gibt es Anfang und Ende. */
 let pos=0,aim=0,vel=0,run=0,then=0,wide=1;
-const mod=i=>((i%li.length)+li.length)%li.length,wrap=d=>{const n=li.length;return d-n*Math.round(d/n)};
+const klemm=i=>loop?i:Math.max(0,Math.min(li.length-1,i)),mod=i=>loop?((i%li.length)+li.length)%li.length:klemm(i),wrap=d=>{const n=li.length;return loop?d-n*Math.round(d/n):d};
 function goto(i,smooth=true){if(!li.length)return;const b=Math.round(aim);aim=b+wrap(i-mod(b));if(!smooth||still.matches){pos=aim;vel=0;place()}else go()}
-const step=n=>{aim=Math.round(aim)+n;if(still.matches){pos=aim;place()}else go()};
+const step=n=>{aim=klemm(Math.round(aim)+n);if(still.matches){pos=aim;place()}else go()};
 /* Gedämpfte Feder: läuft aus jeder Bewegung ohne Ruck in die Mitte der Zielkarte */
 function go(){if(!run){then=performance.now();run=requestAnimationFrame(frame)}}
 function frame(t){
@@ -100,12 +123,12 @@ function frame(t){
 function pick(i){
  if(i===cur)return;cur=i;const a=APPS[i];
  cards.forEach((c,k)=>c.a.tabIndex=k===i?0:-1);dock.forEach((d,k)=>k===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
- document.body.style.setProperty('--c',a[3]);{const p=$('txt');clearTimeout(p.t);if(p.textContent&&p.textContent!==a[2]){p.style.opacity=0;p.t=setTimeout(()=>{p.textContent=a[2];p.style.opacity=1},150)}else{p.textContent=a[2];p.style.opacity=1}}$('open').href=a[0]+'/';$('open').setAttribute('aria-label',a[1]+' öffnen');
+ document.body.style.setProperty('--c',a[3]);{const p=$('txt');clearTimeout(p.t);if(p.textContent&&p.textContent!==a[2]){p.style.opacity=0;p.t=setTimeout(()=>{p.textContent=a[2];p.style.opacity=1},150)}else{p.textContent=a[2];p.style.opacity=1}}$('prev').hidden=!loop&&i===0;$('next').hidden=!loop&&i===li.length-1;$('open').href=a[0]+'/';$('open').setAttribute('aria-label',a[1]+' öffnen');
  const n=$('dock'),d=dock[i];n.scrollTo({left:d.offsetLeft-n.clientWidth/2+d.offsetWidth/2,behavior:still.matches?'instant':'smooth'});
  try{localStorage.setItem(KEY,a[0])}catch{}
 }
 function place(){
- const n=li.length;if(!n)return;const far=Math.min(3,n/2),w=wide;
+ const n=li.length;if(!n)return;const far=loop?Math.min(3,n/2):3,w=wide;
  for(let i=0;i<n;i++){
   const d=n>1?wrap(i-pos):-pos,m=Math.abs(d),s=li[i].style;
   if(m>=far){if(s.visibility!=='hidden')s.visibility='hidden';continue}
@@ -127,14 +150,14 @@ addEventListener('pointermove',e=>{
  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;
  if(!drag.on){if(Math.abs(dx)<6)return;drag.on=moved=true;drag.x=e.clientX;drag.p=pos;vel=0;row.setPointerCapture(e.pointerId);row.classList.add('zieht')}
  drag.log.push([e.timeStamp,e.clientX]);while(drag.log.length>2&&e.timeStamp-drag.log[0][0]>90)drag.log.shift();
- pos=drag.p-(e.clientX-drag.x)/(wide*.9);if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;place()});
+ pos=drag.p-(e.clientX-drag.x)/(wide*.9);{const k=klemm(pos);pos=k+(pos-k)*.3}if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;place()});
 });
 function drop(e){
  if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;row.classList.remove('zieht');if(!g.on)return;
  const a=g.log[0],b=g.log[g.log.length-1],still2=e.timeStamp-b[0]>90;
  vel=still2||b[0]===a[0]?0:-(b[1]-a[1])/(b[0]-a[0])*1000/(wide*.9);vel=Math.max(-14,Math.min(14,vel));
  let n=Math.round(pos+vel*.16);if(Math.abs(vel)>.7&&n===Math.round(g.p))n+=Math.sign(vel)*(Math.sign(n-pos)===Math.sign(vel)?0:1);
- aim=n;if(still.matches){pos=aim;vel=0;place()}else go();
+ aim=klemm(n);if(still.matches){pos=aim;vel=0;place()}else go();
 }
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 /* Tipp: vordere Karte öffnet, seitliche kommt erst nach vorn */
@@ -142,19 +165,38 @@ row.addEventListener('click',e=>{const l=e.target.closest('li');if(moved&&e.deta
 row.addEventListener('dragstart',e=>e.preventDefault());
 let wt=0,ws=0;row.addEventListener('wheel',e=>{
  if(e.ctrlKey)return;e.preventDefault();
- if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){vel=0;pos+=e.deltaX/(wide*.9);aim=pos;place();clearTimeout(ws);ws=setTimeout(()=>{aim=Math.round(pos);go()},110);return}
+ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){vel=0;pos=klemm(pos+e.deltaX/(wide*.9));aim=pos;place();clearTimeout(ws);ws=setTimeout(()=>{aim=klemm(Math.round(pos));go()},110);return}
  const t=Date.now();if(t-wt<200||Math.abs(e.deltaY)<4)return;wt=t;step(Math.sign(e.deltaY));
 },{passive:false});
 $('dock').onclick=e=>{const b=e.target.closest('button');if(b)goto(dock.indexOf(b))};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-addEventListener('keydown',e=>{if(document.querySelector('#app-version')?.shadowRoot.querySelector('dialog[open]'))return;const k={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Home:()=>goto(0),End:()=>goto(li.length-1)}[e.key];if(k){e.preventDefault();k()}});
+addEventListener('keydown',e=>{if(document.querySelector('#app-version')?.shadowRoot.querySelector('dialog[open]')||!kat)return;const k={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Home:()=>goto(0),End:()=>goto(li.length-1)}[e.key];if(k){e.preventDefault();k()}});
+/* Vorwahl oder Karten zeigen. Die Kategorie steht in der Adresse (#musik), damit auch die Zurück-Taste funktioniert. */
+function ansicht(start){
+ const k=KAT.find(x=>x[0]===kat)||null,l=k?ALLE.filter(a=>k[0]==='alle'||a[8]===k[0]):[];if(k&&!l.length&&ALLE.length){kat=null;return ansicht()}
+ document.body.classList.toggle('vorwahl',!k);$('kat').hidden=!!k;$('zurKat').hidden=!k;
+ if(!k){
+  document.body.style.setProperty('--c','#17324d');APPS=[];li=[];cur=-1;
+  $('kacheln').innerHTML=KAT.map(([id,n,f,s])=>{const z=ALLE.filter(a=>id==='alle'||a[8]===id),neu=z.filter(fresh).length;return z.length?`<button type="button" class="kachel${id==='alle'?' alle':''}" data-k="${id}" style="--k:${f}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${s}"/></svg><b>${n}</b><span>${z.length} ${z.length===1?'App':'Apps'}${neu&&id!=='alle'?`, ${neu} neu`:''}</span></button>`:''}).join('');
+  return;
+ }
+ $('wo').textContent=k[1];if(!l.length)return;let at=start||APPS[cur]?.[0];if(!at)try{at=localStorage.getItem(KEY)}catch{}
+ vel=0;build(l);wide=li[0].offsetWidth;pos=aim=Math.max(0,l.findIndex(a=>a[0]===at));place();
+}
+const merke=()=>{try{kat?sessionStorage.setItem(KATKEY,kat):sessionStorage.removeItem(KATKEY)}catch{}};
+function waehle(k,start){kat=k;history.pushState(null,'',k?'#'+k:location.pathname);merke();ansicht(start);$(k?'wo':'katT').focus({preventScroll:true})}
+$('kacheln').onclick=e=>{const b=e.target.closest('[data-k]');if(b)waehle(b.dataset.k)};
+$('zurKat').onclick=()=>waehle(null);
+const ausAdresse=()=>KAT.find(k=>'#'+k[0]===location.hash)?.[0]||null;
+addEventListener('popstate',()=>{kat=ausAdresse();merke();ansicht()});
+/* Zurück aus einer App über den Haus-Knopf: gleiche Kategorie wie vorher */
+kat=ausAdresse();if(!kat)try{const k=sessionStorage.getItem(KATKEY);if(KAT.some(x=>x[0]===k)){kat=k;history.replaceState(null,'','#'+k)}}catch{}
+merke();ansicht();
 /* Liste anzeigen und nach neuen Apps fragen: beim Öffnen und wenn die Seite wieder sichtbar wird */
 function show(j,tell){
  const l=read(j);if(!l.length)return false;const n=JSON.stringify(l);if(n===sig)return true;
- const known=new Set(APPS.map(a=>a[0])),add=APPS.length?l.filter(a=>!known.has(a[0])):[];sig=n;
- let at=APPS[cur]?.[0];if(!at)try{at=localStorage.getItem(KEY)}catch{}
- build(l);wide=li[0].offsetWidth;pos=aim=Math.max(0,l.findIndex(a=>a[0]===at));vel=0;place();
- if(tell&&add.length){const t=$('toast');t.textContent=(add.length===1?'Neue App: ':'Neue Apps: ')+add.map(a=>a[1]).join(', ');t.hidden=false;t.onclick=()=>{t.hidden=true;goto(APPS.findIndex(a=>a[0]===add[0][0]))};setTimeout(()=>t.hidden=true,9000)}
+ const known=new Set(ALLE.map(a=>a[0])),add=ALLE.length?l.filter(a=>!known.has(a[0])):[];sig=n;ALLE=l;ansicht();
+ if(tell&&add.length){const t=$('toast');t.textContent=(add.length===1?'Neue App: ':'Neue Apps: ')+add.map(a=>a[1]).join(', ');t.hidden=false;t.onclick=()=>{t.hidden=true;try{localStorage.setItem(KEY,add[0][0])}catch{}waehle(add[0][8],add[0][0])};setTimeout(()=>t.hidden=true,9000)}
  return true;
 }
 const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
@@ -162,7 +204,7 @@ let asked=0;
 async function look(){
  asked=Date.now();
  for(const u of[RAW+'apps.json','apps.json'])try{const j=await get(u);if(show(j,true)){try{localStorage.setItem(LIST,JSON.stringify(j))}catch{}return}}catch{}
- if(!APPS.length)$('txt').textContent='Die App-Liste ist gerade nicht erreichbar. Bitte prüfe das Internet.';
+ if(!ALLE.length)$('kacheln').textContent=$('txt').textContent='Die App-Liste ist gerade nicht erreichbar. Bitte prüfe das Internet.';
 }
 try{show(JSON.parse(localStorage.getItem(LIST)||'null'))}catch{}
 ro.observe(row);look();
@@ -172,7 +214,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 <script>
 /* Gemeinsamer Kopf aller Apps: Haus-Knopf zur Übersicht, Name, Version. Bei neuer Version A.v erhöhen (und APP_VERSION, falls vorhanden). */
 (() => {
-  const A = {"id": "uebersicht", "v": "1.3.0", "at": "header h1", "farbe": ""};
+  const A = {"id": "uebersicht", "v": "1.4.0", "at": "header h1", "farbe": ""};
   const RAW = 'https://raw.githubusercontent.com/DarM193/Easy-Apps-HTML/main/', web = /\.github\.io$/.test(location.hostname);
   const at = document.querySelector(A.at), kopf = document.createElement('div'), col = document.createElement('div'), host = document.createElement('span');
   kopf.id = 'app-kopf'; host.id = 'app-version';

@@ -5,6 +5,7 @@ Eine App kann selbst festlegen, wie ihre Karte aussieht (alles freiwillig, im <h
   <meta name="description" content="Ein kurzer Satz.">
   <meta name="theme-color" content="#2f5fc9">
   <meta name="app:symbol" content="M4 4h16v16H4z">   SVG-Pfad, 24 x 24
+  <meta name="app:kategorie" content="musik">       musik, technik, wissen oder spiele
 Von Hand gemachte Bilder ("auto": false) bleiben, automatische werden bei jeder Änderung der App erneuert.
 Bild neu machen lassen: vorschau/<ordner>.webp löschen."""
 import colorsys, datetime, functools, hashlib, html.parser, http.server, io, json, os, pathlib, re, threading
@@ -25,6 +26,14 @@ SYMBOLE = [
     (r'licht|lampe|smart|haus|home', 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6'),
 ]
 STANDARD = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+
+# Kategorien der Startseite. Ohne eigene Angabe entscheidet das erste passende Stichwort.
+KATEGORIEN = [
+    ('spiele', r'spiel|party|quiz|rätsel|familie|stammbaum|weihnacht'),
+    ('musik', r'musik|lied|song|gesang|melodie|noten|akkord|audio|licht|bühne|dmx|beamer'),
+    ('wissen', r'lern|wissen|erklär|buch|bibel|bibliothek|anki|karteikart|foto'),
+    ('technik', r''),
+]
 
 
 class Kopf(html.parser.HTMLParser):
@@ -76,8 +85,11 @@ for o in [i for i in alt if i in ordner] + [i for i in ordner if i not in alt]:
         symbol = k.meta.get('app:symbol', '')
         if not re.fullmatch(r'[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]{4,1500}', symbol):
             symbol = next((p for r, p in SYMBOLE if re.search(r, (o + ' ' + name + ' ' + text).lower())), STANDARD)
-        a = {'id': o, 'name': name, 'text': text, 'farbe': farbe(o, k.meta.get('theme-color')), 'symbol': symbol, 'auto': True, 'seit': (a or {}).get('seit', heute), 'hash': (a or {}).get('hash', '')}
+        a = {'id': o, 'name': name, 'text': text, 'farbe': farbe(o, k.meta.get('theme-color')), 'symbol': symbol, 'auto': True, 'seit': (a or {}).get('seit', heute), 'hash': (a or {}).get('hash', ''), 'kat': (a or {}).get('kat', '')}
     if not bild.is_file() or a.get('auto') and a['hash'] != h: bilder.append((a, bild))
+    if a.get('kat') not in [k for k, _ in KATEGORIEN]:
+        k = Kopf(); k.feed(s[:200000]); wunsch = k.meta.get('app:kategorie', '')
+        a['kat'] = wunsch if wunsch in [x for x, _ in KATEGORIEN] else next(x for x, p in KATEGORIEN if re.search(p, (o + ' ' + a['name'] + ' ' + a['text']).lower()))
     a['hash'] = h; apps.append(a)
     v = re.search(r'''APP_VERSION\s*=\s*["'](\d+(?:\.\d+)*)["']''', s) or re.search(r'const A = \{"id": "[\w-]+", "v": "(\d+(?:\.\d+)*)"', s)
     if v: versionen[o] = v[1]
